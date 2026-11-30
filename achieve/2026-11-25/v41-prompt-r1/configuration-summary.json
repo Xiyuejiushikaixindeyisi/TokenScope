@@ -1,0 +1,447 @@
+{
+  "release_id": "tokenscope-v41-b08-20261124",
+  "image_id": "sha256:a255356ebaa8cab8595e9d2e0ceef81dadb5fc0bc4e0fdde4da9eb54d396a18f",
+  "source_commit": "370eb67565ba496acaa24f0f9e84a56cfaa8d342",
+  "source_commit_local_only": true,
+  "models": {
+    "GLM-5.2": {
+      "settings": {
+        "model_id": "GLM-5.2",
+        "revision": 1,
+        "block_size": 128,
+        "block_size_unit": "simulation_input_tokens",
+        "cp_world_size": 1,
+        "mtp": false,
+        "prefix_cache_enabled": true,
+        "hybrid_enabled": false,
+        "cache_mode": "full_block",
+        "model_aliases": [
+          "glm-5.2",
+          "GLM-V5.2",
+          "GLM-V5.2-32K",
+          "GLM-V5.2-64K",
+          "GLM-V5.2-128K"
+        ],
+        "encoding_profile": "default"
+      },
+      "parameter_source": null
+    },
+    "Qwen3.6-27B": {
+      "settings": {
+        "model_id": "Qwen3.6-27B",
+        "revision": 1,
+        "block_size": 1536,
+        "block_size_unit": "simulation_input_tokens",
+        "cp_world_size": 1,
+        "mtp": false,
+        "prefix_cache_enabled": true,
+        "hybrid_enabled": false,
+        "cache_mode": "full_block_approximation",
+        "model_aliases": [
+          "Qwen3.6-27B",
+          "Qwen-V3.6-27B",
+          "Qwen-V3.6-27B-32K",
+          "Qwen-V3.6-27B-64K",
+          "Qwen-V3.6-27B-128K"
+        ],
+        "encoding_profile": "default"
+      },
+      "parameter_source": null
+    },
+    "DeepSeek-V4-Flash-0731": {
+      "settings": {
+        "model_id": "DeepSeek-V4-Flash-0731",
+        "revision": 1,
+        "block_size": 4096,
+        "block_size_unit": "simulation_input_tokens",
+        "cp_world_size": 1,
+        "mtp": false,
+        "prefix_cache_enabled": true,
+        "hybrid_enabled": false,
+        "cache_mode": "full_block_approximation",
+        "model_aliases": [
+          "deepseek-v4-flash-0731",
+          "DeepSeek-V4-Flash",
+          "DeepSeek-V4-Flash-8K",
+          "DeepSeek-V4-Flash-32K",
+          "DeepSeek-V4-Flash-64K",
+          "DeepSeek-V4-Flash-128K"
+        ],
+        "encoding_profile": "thinking_disabled"
+      },
+      "parameter_source": {
+        "id": "v41-model-defaults-mtp-off-20261124",
+        "reference_default_block_size": 4096,
+        "condition": "user-selected V4.1 default; historical 32 retained",
+        "provisional": false,
+        "applied_policy": "CP1 and MTP=false fresh-state defaults; optional one-block MTP deduction is an independent approximation",
+        "deployment_verified": false,
+        "block_size_overridden": false,
+        "cp_or_mtp_overridden": false,
+        "semantics": "single_block_chained_approximation"
+      }
+    },
+    "DeepSeek-V4.1-Flash": {
+      "settings": {
+        "model_id": "DeepSeek-V4.1-Flash",
+        "revision": 1,
+        "block_size": 128,
+        "block_size_unit": "simulation_input_tokens",
+        "cp_world_size": 1,
+        "mtp": false,
+        "prefix_cache_enabled": true,
+        "hybrid_enabled": false,
+        "cache_mode": "full_block_approximation",
+        "model_aliases": [
+          "deepseek-v4.1-flash",
+          "DeepSeek-V4.1-Flash-1017-Core-200K"
+        ],
+        "encoding_profile": "thinking_enabled"
+      },
+      "parameter_source": {
+        "id": "v41-ds41-mtp-off-20261124",
+        "reference_default_block_size": 128,
+        "condition": "original_input_token_span; no compression multiplier",
+        "provisional": false,
+        "applied_policy": "CP1 and MTP=false fresh-state defaults; optional one-block MTP deduction is an independent approximation",
+        "deployment_verified": false,
+        "block_size_overridden": false,
+        "cp_or_mtp_overridden": false,
+        "semantics": "single_block_chained_approximation"
+      }
+    },
+    "GLM-5.3": {
+      "settings": {
+        "model_id": "GLM-5.3",
+        "revision": 1,
+        "block_size": 128,
+        "block_size_unit": "simulation_input_tokens",
+        "cp_world_size": 1,
+        "mtp": false,
+        "prefix_cache_enabled": true,
+        "hybrid_enabled": false,
+        "cache_mode": "full_block",
+        "model_aliases": [
+          "glm-5.3",
+          "GLM-V5.3"
+        ],
+        "encoding_profile": "default"
+      },
+      "parameter_source": {
+        "id": "v41-model-defaults-mtp-off-20261124",
+        "reference_default_block_size": 128,
+        "condition": "ordinary path; CP1",
+        "provisional": false,
+        "applied_policy": "CP1 and MTP=false fresh-state defaults; optional one-block MTP deduction is an independent approximation",
+        "deployment_verified": false,
+        "block_size_overridden": false,
+        "cp_or_mtp_overridden": false,
+        "semantics": "single_block_chained_approximation"
+      }
+    },
+    "GLM-5.3-Flash": {
+      "settings": {
+        "model_id": "GLM-5.3-Flash",
+        "revision": 1,
+        "block_size": 640,
+        "block_size_unit": "simulation_input_tokens",
+        "cp_world_size": 1,
+        "mtp": false,
+        "prefix_cache_enabled": true,
+        "hybrid_enabled": false,
+        "cache_mode": "full_block_approximation",
+        "model_aliases": [
+          "glm-5.3-flash",
+          "GLM-V5.3-Flash"
+        ],
+        "encoding_profile": "default"
+      },
+      "parameter_source": {
+        "id": "v41-model-defaults-mtp-off-20261124",
+        "reference_default_block_size": 640,
+        "condition": "TP8; BF16 KV; FP32 state; reference layout without MTP",
+        "provisional": true,
+        "applied_policy": "CP1 and MTP=false fresh-state defaults; optional one-block MTP deduction is an independent approximation",
+        "deployment_verified": false,
+        "block_size_overridden": false,
+        "cp_or_mtp_overridden": false,
+        "semantics": "single_block_chained_approximation"
+      }
+    },
+    "Qwen3.8-27B": {
+      "settings": {
+        "model_id": "Qwen3.8-27B",
+        "revision": 1,
+        "block_size": 896,
+        "block_size_unit": "simulation_input_tokens",
+        "cp_world_size": 1,
+        "mtp": false,
+        "prefix_cache_enabled": true,
+        "hybrid_enabled": false,
+        "cache_mode": "full_block_approximation",
+        "model_aliases": [
+          "qwen3.8-27b",
+          "Qwen-V3.8-27B"
+        ],
+        "encoding_profile": "default"
+      },
+      "parameter_source": {
+        "id": "v41-model-defaults-mtp-off-20261124",
+        "reference_default_block_size": 896,
+        "condition": "B896 confirmed by user from deployment logs on 2026-11-24; TP4; MTP off; full encoding/cache behavior not verified",
+        "provisional": false,
+        "applied_policy": "CP1 and MTP=false fresh-state defaults; optional one-block MTP deduction is an independent approximation",
+        "deployment_verified": false,
+        "block_size_overridden": false,
+        "cp_or_mtp_overridden": false,
+        "semantics": "single_block_chained_approximation"
+      }
+    },
+    "Qwen3.8-Flash-Next": {
+      "settings": {
+        "model_id": "Qwen3.8-Flash-Next",
+        "revision": 1,
+        "block_size": 896,
+        "block_size_unit": "simulation_input_tokens",
+        "cp_world_size": 1,
+        "mtp": false,
+        "prefix_cache_enabled": true,
+        "hybrid_enabled": false,
+        "cache_mode": "full_block_approximation",
+        "model_aliases": [
+          "qwen3.8-flash-next",
+          "Qwen-Flash-Next"
+        ],
+        "encoding_profile": "default"
+      },
+      "parameter_source": {
+        "id": "v41-model-defaults-mtp-off-20261124",
+        "reference_default_block_size": 896,
+        "condition": "TP4; BF16 KV/conv; FP32 state; reference layout without MTP; deployed service name unverified",
+        "provisional": true,
+        "applied_policy": "CP1 and MTP=false fresh-state defaults; optional one-block MTP deduction is an independent approximation",
+        "deployment_verified": false,
+        "block_size_overridden": false,
+        "cp_or_mtp_overridden": false,
+        "semantics": "single_block_chained_approximation"
+      }
+    }
+  },
+  "model_assets": [
+    {
+      "model_id": "Qwen3.6-27B",
+      "source": "https://huggingface.co/Qwen/Qwen3.6-27B",
+      "revision": "6a9e13bd6fc8f0983b9b99948120bc37f49c13e9",
+      "license": "apache-2.0",
+      "files": [
+        {
+          "path": "models/qwen36-27b/6a9e13bd6fc8f0983b9b99948120bc37f49c13e9/tokenizer_config.json",
+          "role": "tokenizer_config.json",
+          "sha256": "5186f0defcd7f232382c7f0aebcd2252d073bb921ab240e407b7ae8745d2b29b",
+          "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/resolve/6a9e13bd6fc8f0983b9b99948120bc37f49c13e9/tokenizer_config.json"
+        },
+        {
+          "path": "models/qwen36-27b/6a9e13bd6fc8f0983b9b99948120bc37f49c13e9/chat_template.jinja",
+          "role": "chat_template.jinja",
+          "sha256": "e84f32a23fdda27689f868aa4a1a5621f41133e51a48d7f3efcbea2839574259",
+          "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/resolve/6a9e13bd6fc8f0983b9b99948120bc37f49c13e9/chat_template.jinja"
+        },
+        {
+          "path": "models/qwen36-27b/6a9e13bd6fc8f0983b9b99948120bc37f49c13e9/tokenizer.json",
+          "role": "tokenizer.json",
+          "sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+          "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/resolve/6a9e13bd6fc8f0983b9b99948120bc37f49c13e9/tokenizer.json"
+        }
+      ]
+    },
+    {
+      "model_id": "GLM-5.2",
+      "source": "https://huggingface.co/zai-org/GLM-5.2",
+      "revision": "cf457fa734ab149ffef225f80893eb38c6ff5cdc",
+      "license": "mit",
+      "files": [
+        {
+          "path": "models/glm52/cf457fa734ab149ffef225f80893eb38c6ff5cdc/tokenizer_config.json",
+          "role": "tokenizer_config.json",
+          "sha256": "98b1271574f41abf89427ae2dda030d94dc9478f0edc5a8bd240db213c6fd5fc",
+          "source_url": "https://huggingface.co/zai-org/GLM-5.2/resolve/cf457fa734ab149ffef225f80893eb38c6ff5cdc/tokenizer_config.json"
+        },
+        {
+          "path": "models/glm52/cf457fa734ab149ffef225f80893eb38c6ff5cdc/chat_template.jinja",
+          "role": "chat_template.jinja",
+          "sha256": "172dc74a35e1752df75ecfb2b2cf9326d2852bb1379868ebeec9571654489679",
+          "source_url": "https://huggingface.co/zai-org/GLM-5.2/resolve/cf457fa734ab149ffef225f80893eb38c6ff5cdc/chat_template.jinja"
+        },
+        {
+          "path": "models/glm52/cf457fa734ab149ffef225f80893eb38c6ff5cdc/tokenizer.json",
+          "role": "tokenizer.json",
+          "sha256": "19e773648cb4e65de8660ea6365e10acca112d42a854923df93db4a6f333a82d",
+          "source_url": "https://huggingface.co/zai-org/GLM-5.2/resolve/cf457fa734ab149ffef225f80893eb38c6ff5cdc/tokenizer.json"
+        }
+      ]
+    },
+    {
+      "model_id": "DeepSeek-V4-Flash-0731",
+      "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731",
+      "revision": "7872f01b1d1fe23eabc4c98b48bffcef5a386062",
+      "license": "MIT",
+      "files": [
+        {
+          "path": "models/deepseek-v4-flash-0731/7872f01b1d1fe23eabc4c98b48bffcef5a386062/tokenizer_config.json",
+          "role": "tokenizer_config.json",
+          "sha256": "6ac8c8dc065ed118161d02dd532749ae3f52c243deac27872134fae2f50d8547",
+          "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731/resolve/7872f01b1d1fe23eabc4c98b48bffcef5a386062/tokenizer_config.json"
+        },
+        {
+          "path": "models/deepseek-v4-flash-0731/7872f01b1d1fe23eabc4c98b48bffcef5a386062/tokenizer.json",
+          "role": "tokenizer.json",
+          "sha256": "8f9f37ca37fdc4f5fd36d5cf4d3b0e8392edb4e894fd10cc0d70b4957c8633cf",
+          "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731/resolve/7872f01b1d1fe23eabc4c98b48bffcef5a386062/tokenizer.json"
+        }
+      ]
+    },
+    {
+      "model_id": "DeepSeek-V4.1-Flash",
+      "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
+      "revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+      "license": "MIT",
+      "files": [
+        {
+          "path": "models/deepseek-v41-flash/314113f8a7dadb388215396ba5fbee2c610a04d6/tokenizer.json",
+          "role": "tokenizer.json",
+          "sha256": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b",
+          "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/314113f8a7dadb388215396ba5fbee2c610a04d6/tokenizer.json"
+        },
+        {
+          "path": "models/deepseek-v41-flash/314113f8a7dadb388215396ba5fbee2c610a04d6/tokenizer_config.json",
+          "role": "tokenizer_config.json",
+          "sha256": "6ac8c8dc065ed118161d02dd532749ae3f52c243deac27872134fae2f50d8547",
+          "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/314113f8a7dadb388215396ba5fbee2c610a04d6/tokenizer_config.json"
+        },
+        {
+          "path": "models/deepseek-v41-flash/314113f8a7dadb388215396ba5fbee2c610a04d6/chat_template.jinja",
+          "role": "chat_template.jinja",
+          "sha256": "d959d804d5101b79a49b6ff1bf3c54cd5affa9a5a78c503d925f3090040b31c3",
+          "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/314113f8a7dadb388215396ba5fbee2c610a04d6/chat_template.jinja"
+        }
+      ]
+    },
+    {
+      "model_id": "GLM-5.3",
+      "source": "https://huggingface.co/zai-org/GLM-5.3",
+      "revision": "ba32f8c19c8738e2c57c71798c601d477a7bf844",
+      "license": "other",
+      "files": [
+        {
+          "path": "models/glm53/ba32f8c19c8738e2c57c71798c601d477a7bf844/tokenizer.json",
+          "role": "tokenizer.json",
+          "sha256": "19e773648cb4e65de8660ea6365e10acca112d42a854923df93db4a6f333a82d",
+          "source_url": "https://huggingface.co/zai-org/GLM-5.3/resolve/ba32f8c19c8738e2c57c71798c601d477a7bf844/tokenizer.json"
+        },
+        {
+          "path": "models/glm53/ba32f8c19c8738e2c57c71798c601d477a7bf844/tokenizer_config.json",
+          "role": "tokenizer_config.json",
+          "sha256": "98b1271574f41abf89427ae2dda030d94dc9478f0edc5a8bd240db213c6fd5fc",
+          "source_url": "https://huggingface.co/zai-org/GLM-5.3/resolve/ba32f8c19c8738e2c57c71798c601d477a7bf844/tokenizer_config.json"
+        },
+        {
+          "path": "models/glm53/ba32f8c19c8738e2c57c71798c601d477a7bf844/chat_template.jinja",
+          "role": "chat_template.jinja",
+          "sha256": "0e2b6268ac54f04d2bc1157e8cfb896cb66f25c0b5e319ea12e56014c3914f24",
+          "source_url": "https://huggingface.co/zai-org/GLM-5.3/resolve/ba32f8c19c8738e2c57c71798c601d477a7bf844/chat_template.jinja"
+        }
+      ]
+    },
+    {
+      "model_id": "GLM-5.3-Flash",
+      "source": "https://huggingface.co/zai-org/GLM-5.3-Flash",
+      "revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+      "license": "mit",
+      "files": [
+        {
+          "path": "models/glm53-flash/46a050bec13002ad29ee795c16e61cf4fa3c4a9c/tokenizer.json",
+          "role": "tokenizer.json",
+          "sha256": "19e773648cb4e65de8660ea6365e10acca112d42a854923df93db4a6f333a82d",
+          "source_url": "https://huggingface.co/zai-org/GLM-5.3-Flash/resolve/46a050bec13002ad29ee795c16e61cf4fa3c4a9c/tokenizer.json"
+        },
+        {
+          "path": "models/glm53-flash/46a050bec13002ad29ee795c16e61cf4fa3c4a9c/tokenizer_config.json",
+          "role": "tokenizer_config.json",
+          "sha256": "98b1271574f41abf89427ae2dda030d94dc9478f0edc5a8bd240db213c6fd5fc",
+          "source_url": "https://huggingface.co/zai-org/GLM-5.3-Flash/resolve/46a050bec13002ad29ee795c16e61cf4fa3c4a9c/tokenizer_config.json"
+        },
+        {
+          "path": "models/glm53-flash/46a050bec13002ad29ee795c16e61cf4fa3c4a9c/chat_template.jinja",
+          "role": "chat_template.jinja",
+          "sha256": "2614a3c896d53e265f564c23701173c0049f985dacfbae79fc4bcd9f5ba083f4",
+          "source_url": "https://huggingface.co/zai-org/GLM-5.3-Flash/resolve/46a050bec13002ad29ee795c16e61cf4fa3c4a9c/chat_template.jinja"
+        }
+      ]
+    },
+    {
+      "model_id": "Qwen3.8-27B",
+      "source": "https://huggingface.co/Qwen/Qwen3.8-27B",
+      "revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+      "license": "apache-2.0",
+      "files": [
+        {
+          "path": "models/qwen38-27b/37561816e66b5b9153b1b64c10968c18c1e6f4a0/tokenizer.json",
+          "role": "tokenizer.json",
+          "sha256": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+          "source_url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/tokenizer.json"
+        },
+        {
+          "path": "models/qwen38-27b/37561816e66b5b9153b1b64c10968c18c1e6f4a0/tokenizer_config.json",
+          "role": "tokenizer_config.json",
+          "sha256": "207c03c41a06a9c3b0cc527d8a56115159c1eac6b59a4ffae85b646e773d074e",
+          "source_url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/tokenizer_config.json"
+        },
+        {
+          "path": "models/qwen38-27b/37561816e66b5b9153b1b64c10968c18c1e6f4a0/chat_template.jinja",
+          "role": "chat_template.jinja",
+          "sha256": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375",
+          "source_url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/chat_template.jinja"
+        }
+      ]
+    },
+    {
+      "model_id": "Qwen3.8-Flash-Next",
+      "source": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next",
+      "revision": "812d96e10a0dd82b69d749e68693698cf6c36daa",
+      "license": "other",
+      "files": [
+        {
+          "path": "models/qwen38-flash-next/812d96e10a0dd82b69d749e68693698cf6c36daa/tokenizer.json",
+          "role": "tokenizer.json",
+          "sha256": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+          "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/resolve/812d96e10a0dd82b69d749e68693698cf6c36daa/tokenizer.json"
+        },
+        {
+          "path": "models/qwen38-flash-next/812d96e10a0dd82b69d749e68693698cf6c36daa/tokenizer_config.json",
+          "role": "tokenizer_config.json",
+          "sha256": "207c03c41a06a9c3b0cc527d8a56115159c1eac6b59a4ffae85b646e773d074e",
+          "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/resolve/812d96e10a0dd82b69d749e68693698cf6c36daa/tokenizer_config.json"
+        },
+        {
+          "path": "models/qwen38-flash-next/812d96e10a0dd82b69d749e68693698cf6c36daa/chat_template.jinja",
+          "role": "chat_template.jinja",
+          "sha256": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375",
+          "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/resolve/812d96e10a0dd82b69d749e68693698cf6c36daa/chat_template.jinja"
+        }
+      ]
+    }
+  ],
+  "default_onsite_mode": "isolated offline Docker job; no published ports; old formal service untouched",
+  "onsite_budget_start": {
+    "cpus": 2,
+    "memory_gib": 6
+  },
+  "local_compose_validated": {
+    "cpus": 8,
+    "memory_gib": 32,
+    "host_port": 18002
+  },
+  "native_mode_is_independent_of_mtp": true,
+  "token_new_execution": "dormant",
+  "new_model_ttft": "unconfigured; do not inherit old tau"
+}

@@ -23,7 +23,10 @@ def test_batch_size_invariance(tmp_path, model):
     inputs = tmp_path / "input"
     inputs.mkdir()
     raw = json.dumps(
-        {"messages": [{"role": "user", "content": "shared " * 4000}], "enable_thinking": False}
+        {
+            "messages": [{"role": "user", "content": "shared " * 4000}],
+            "enable_thinking": model in {"GLM-5.3", "GLM-5.3-Flash"},
+        }
     )
     (inputs / "data.csv").write_bytes(
         csv_bytes(

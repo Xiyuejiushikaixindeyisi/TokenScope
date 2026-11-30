@@ -1,0 +1,223 @@
+{
+  "date": "2026-11-15",
+  "session_id": "01a1de7c-8ea4-7cb2-b8e6-114aeba29a60",
+  "scope": "Local document structure, reported arithmetic and source identity only; no raw CSV or production revalidation, no HTML rendering.",
+  "status": "pass",
+  "total_requests": 150698,
+  "groups": 77,
+  "unique_appids": 67,
+  "source_row_identity_and_count_matches": 77,
+  "quadrants": {
+    "ll": {
+      "groups": 14,
+      "requests": 3296,
+      "request_share_pct": 2.19
+    },
+    "sl": {
+      "groups": 23,
+      "requests": 124913,
+      "request_share_pct": 82.89
+    },
+    "lh": {
+      "groups": 31,
+      "requests": 21213,
+      "request_share_pct": 14.08
+    },
+    "sh": {
+      "groups": 9,
+      "requests": 1276,
+      "request_share_pct": 0.85
+    }
+  },
+  "short_low_unique_appids": 22,
+  "main_output_histograms": {
+    "H-24": {
+      "requests": 8675,
+      "histogram_count_sum": 8675,
+      "output_lt128": 8247,
+      "lt128_pct": 95.07
+    },
+    "H-58": {
+      "requests": 54602,
+      "histogram_count_sum": 54602,
+      "output_lt128": 45325,
+      "lt128_pct": 83.01,
+      "output_gte1024": 1161,
+      "gte1024_pct": 2.13
+    },
+    "H-60": {
+      "requests": 52098,
+      "histogram_count_sum": 52098,
+      "output_lt128": 47339,
+      "lt128_pct": 90.87
+    }
+  },
+  "selected_group_scope": {
+    "five_long_low_parent_requests": 3021,
+    "share_of_long_low_pct": 91.66,
+    "three_long_high_requests": 7621,
+    "share_of_long_high_pct": 35.93,
+    "three_large_short_low_requests": 115375,
+    "share_of_short_low_pct": 92.36
+  },
+  "source_identities": [
+    {
+      "path": "docs/huawei/HUAWEI_V4_P1_STAGE1_MIXED_SCENARIOS.md",
+      "sha256": "5e524531ff9a304937a77d6b814eaa37744aaaa25726fc5b764df025d1c490da",
+      "manifest_match": true
+    },
+    {
+      "path": "docs/huawei/HUAWEI_V4_P1_STAGE2_LONG_TAIL.md",
+      "sha256": "da1674d6aa738a6add41a1e0967a3fa9c6bff7a2f59ec14dff0015cf7314da46",
+      "manifest_match": true
+    },
+    {
+      "path": "docs/huawei/HUAWEI_V4_P1_STAGE3_OUTPUT_HISTOGRAMS.md",
+      "sha256": "110500abe21b613f7b7fadd307ff94f02990cd45848416c4864a34244f1a9847",
+      "manifest_match": true
+    },
+    {
+      "path": "docs/huawei/HUAWEI_V4_P2_MAAS_TRAFFIC_AND_FEASIBILITY.md",
+      "sha256": "d5d3c8fc6c40e16390b19e76d4865c6083cd6a2baf6ec2e84b80228d8d799b6a",
+      "manifest_match": true
+    },
+    {
+      "path": "docs/huawei/MA_TRAFFIC_PROFILE.html",
+      "sha256": "c182844ce71cda20eaebf44ec36bf49cee7d54dc82d3acb089b6600c38bd0167",
+      "manifest_match": true
+    },
+    {
+      "path": "docs/tasks/product-v3/promotion/quadrant-detail/dist/index.html",
+      "sha256": "8d76928147dd8a4f274fd0e160a916a493e7878d4ba14c7c339683877ba2a354",
+      "fixed_identity_match": true
+    }
+  ],
+  "markdown_files_checked": [
+    "docs/tasks/product-v4/traffic/CONTENT_FRAMEWORK_20261115.md",
+    "docs/tasks/product-v4/traffic/ENTRY.md",
+    "memory/tasks/product-v4-traffic.md"
+  ],
+  "tables_checked": 6,
+  "local_links_checked": [
+    {
+      "source": "docs/tasks/product-v4/traffic/CONTENT_FRAMEWORK_20261115.md",
+      "target": "../PRODUCTION_TRAFFIC_STUDY_20261114.md",
+      "resolved": true
+    },
+    {
+      "source": "docs/tasks/product-v4/traffic/CONTENT_FRAMEWORK_20261115.md",
+      "target": "../../delivery/V3_C04_SUPPLEMENT_REVIEW_AND_CLOSE_20261113.md",
+      "resolved": true
+    },
+    {
+      "source": "docs/tasks/product-v4/traffic/CONTENT_FRAMEWORK_20261115.md",
+      "target": "../../../huawei/HUAWEI_V3_C04_SUPPLEMENT_REPORT.md",
+      "resolved": true
+    },
+    {
+      "source": "docs/tasks/product-v4/traffic/CONTENT_FRAMEWORK_20261115.md",
+      "target": "../../delivery/V3_USER_ACCEPTANCE_20261113.md",
+      "resolved": true
+    },
+    {
+      "source": "docs/tasks/product-v4/traffic/CONTENT_FRAMEWORK_20261115.md",
+      "target": "../../../huawei/HUAWEI_V4_P1_STAGE1_MIXED_SCENARIOS.md",
+      "resolved": true
+    },
+    {
+      "source": "docs/tasks/product-v4/traffic/CONTENT_FRAMEWORK_20261115.md",
+      "target": "../../../huawei/HUAWEI_V4_P1_STAGE3_OUTPUT_HISTOGRAMS.md",
+      "resolved": true
+    },
+    {
+      "source": "docs/tasks/product-v4/traffic/CONTENT_FRAMEWORK_20261115.md",
+      "target": "../PRODUCTION_TRAFFIC_STUDY_20261114.md",
+      "resolved": true
+    },
+    {
+      "source": "docs/tasks/product-v4/traffic/CONTENT_FRAMEWORK_20261115.md",
+      "target": "../../../huawei/HUAWEI_V4_P1_STAGE2_LONG_TAIL.md",
+      "resolved": true
+    },
+    {
+      "source": "docs/tasks/product-v4/traffic/CONTENT_FRAMEWORK_20261115.md",
+      "target": "../PRODUCTION_TRAFFIC_STUDY_20261114.md",
+      "resolved": true
+    },
+    {
+      "source": "docs/tasks/product-v4/traffic/CONTENT_FRAMEWORK_20261115.md",
+      "target": "../../../architecture/MAAS_REFERENCE.md",
+      "resolved": true
+    },
+    {
+      "source": "docs/tasks/product-v4/traffic/CONTENT_FRAMEWORK_20261115.md",
+      "target": "validation/evidence-check-20261115.json",
+      "resolved": true
+    },
+    {
+      "source": "docs/tasks/product-v4/traffic/ENTRY.md",
+      "target": "../sessions/START_TRAFFIC_20261115.md",
+      "resolved": true
+    },
+    {
+      "source": "docs/tasks/product-v4/traffic/ENTRY.md",
+      "target": "../SESSION_COLLABORATION_20261115.md",
+      "resolved": true
+    },
+    {
+      "source": "docs/tasks/product-v4/traffic/ENTRY.md",
+      "target": "../../../../memory/tasks/product-v4-traffic.md",
+      "resolved": true
+    },
+    {
+      "source": "docs/tasks/product-v4/traffic/ENTRY.md",
+      "target": "../PRODUCTION_TRAFFIC_STUDY_20261114.md",
+      "resolved": true
+    },
+    {
+      "source": "docs/tasks/product-v4/traffic/ENTRY.md",
+      "target": "../V4_REVIEW_PACKAGE_20261115.md",
+      "resolved": true
+    },
+    {
+      "source": "docs/tasks/product-v4/traffic/ENTRY.md",
+      "target": "CONTENT_FRAMEWORK_20261115.md",
+      "resolved": true
+    },
+    {
+      "source": "docs/tasks/product-v4/traffic/ENTRY.md",
+      "target": "validation/evidence-check-20261115.json",
+      "resolved": true
+    },
+    {
+      "source": "memory/tasks/product-v4-traffic.md",
+      "target": "../../docs/tasks/product-v4/traffic/ENTRY.md",
+      "resolved": true
+    },
+    {
+      "source": "memory/tasks/product-v4-traffic.md",
+      "target": "../../docs/tasks/product-v4/sessions/START_TRAFFIC_20261115.md",
+      "resolved": true
+    },
+    {
+      "source": "memory/tasks/product-v4-traffic.md",
+      "target": "../../docs/tasks/product-v4/SESSION_COLLABORATION_20261115.md",
+      "resolved": true
+    },
+    {
+      "source": "memory/tasks/product-v4-traffic.md",
+      "target": "../../docs/tasks/product-v4/traffic/CONTENT_FRAMEWORK_20261115.md",
+      "resolved": true
+    },
+    {
+      "source": "memory/tasks/product-v4-traffic.md",
+      "target": "../../docs/tasks/product-v4/traffic/validation/evidence-check-20261115.json",
+      "resolved": true
+    }
+  ],
+  "limits": [
+    "Five long-low objects are parallel business priorities; their independent gains must not be added.",
+    "No acceptance of business semantics, online cache/TTFT/TPOT/quality/task output implied.",
+    "MA source attachments remain missing; no new MA causal claims."
+  ]
+}

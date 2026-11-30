@@ -140,11 +140,17 @@ def test_matches_direct_library_reference(encoder):
             )
         else:
             recipe = encoder.recipe
+            is_v41 = encoder.settings.model_id == "DeepSeek-V4.1-Flash"
             conversion = recipe.ConversionOptions(default_thinking_mode=False).with_model_alias(
-                encoder.settings.model_id, recipe.ModelVersion.DeepseekV4Pro
+                encoder.settings.model_id,
+                recipe.ModelVersion.DeepseekV41Flash
+                if is_v41
+                else recipe.ModelVersion.DeepseekV4Pro,
             )
             converted = recipe.ChatCompletionRequest(request).convert(conversion)
-            reference = recipe.DeepseekV4Encoding().with_tokenizer(
+            reference = (
+                recipe.DeepseekV41Encoding() if is_v41 else recipe.DeepseekV4Encoding()
+            ).with_tokenizer(
                 recipe.Tokenizer.from_str(encoder.assets.contents["tokenizer.json"].decode())
             )
             expected = reference.encode(converted.conversation)
@@ -166,7 +172,7 @@ def test_json_literal_special_token_is_plain(encoder):
         assert ids != [special_id]
 
 
-@pytest.mark.parametrize("model", ["GLM-5.2", "Qwen3.6-27B"])
+@pytest.mark.parametrize("model", ["GLM-5.2", "Qwen3.6-27B", "Qwen3.8-27B", "Qwen3.8-Flash-Next"])
 def test_template_native_default_and_explicit_thinking_change(model):
     encoder = ModelEncoder(
         AssetRegistry(ROOT).load(model),

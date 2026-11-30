@@ -1,8 +1,28 @@
 # TokenScope V4产品设计与汇报入口
 
+**2026-11-23最新：用户认可方案，两份华为七页讲稿标注Markdown已交桌面。** [优化后／优化前与核对](promotion/speech-20261123/README.md) · [审核方案](reviews/HUAWEI_SPEECH_REVIEW_PLAN_20261123.md)。优化后14分钟正文＋1分钟弹性，优化前约12分钟，均不含演示；标明重点、断句和逐页用时。P7按用户要求保留其数据口径，原稿只新增标注，HTML/PPT与11-20讲稿保持。桌面目录 `TokenScope_V4_讲稿对照_20261123`。
+
+**2026-11-20最新：用户明确PPT审批通过；配套15分钟Markdown演讲稿已完成。** [HTML／PPT与来源](promotion/huawei-report-r3/README.md) · [逐页讲稿](promotion/huawei-report-r3/speech/TOKENSCOPE_V4_SPEECH_15MIN_20261120.md) · [审批与核对](reviews/V4_HUAWEI_REPORT_R3_20261120.md)。桌面目录仍为 `TokenScope_V4_六页汇报_审批版_20261120`，目录名保留避免原链接失效，实际PPT状态已通过。讲稿为现网机会→业务目标→识别工具→改法→ICSL成果→产品协作，15分钟不含演示；用户指定仅Markdown。已批准HTML/PPT本轮未改。
+
+六页为现网机会→ICSL业务目标→识别工具→5＋3分析器→ICSL效果与演示→产品协作，保留华为风。依据[六页安排](reviews/SIX_PAGE_REPORT_ALIGNMENT_20261120.md)及[ICSL底稿](reviews/ICSL_REAL_CASE_EVIDENCE_20261120.md)，真实任务目标与用户确认的理想约35%→90%+、现网11%→70%+、P90 TTFT降低35秒以上分开。旧102条样本仅演示操作。原R2／R3初稿及研究原件保持，未改产品、启动服务、现场运行、commit或push。方案专线职责保持，通过共享文档接续，未发送消息。
+
+**2026-11-19桌面交付：三页可编辑PPT及对应HTML已完成。** 用户授权三个subagent分别处理一页，主会话合并核对；正式文件在Windows桌面 `TokenScope_V4_三页汇报_20261119`，详[文件与检查记录](promotion/huawei-report-r2/pptx/README.md)。保留华为风及三页R2内容，原HTML未改，待用户评审；无Git提交／push。
+
+**2026-11-19最新：按用户逐项评审收紧为三页，R2修改完成待继续评审。** [打开V4三页HTML](promotion/huawei-report-r2/dist/index.html) · [修改与口径](promotion/huawei-report-r2/README.md) · [文档核对](reviews/V4_HUAWEI_REPORT_R2_20261119.md)。保留华为风、主体布局和演示交互；[四页R1](promotion/huawei-report-r1/dist/index.html)及V3原版保留。
+
+最新页序为“场景与机会→ICSL案例→产品与协作”，删除业务覆盖整页。第一页补150,698请求／86模型实例／67业务appid及用户确认的业务映射，平台方向改资源池隔离；产品页先产品、后协作。本版不放日期／验收计划。员工助手工具规划迁移Qwen 3.8后命中改善30%原口径保持；ICSL显示+54.21%命中率差值，完整统计来源和试验说明留备注。
+
+两份研究仍为高优先级证据入口：[现网流量与用户协同优化R2](traffic/PRODUCTION_TRAFFIC_AND_USER_OPTIMIZATION.html)、[场景路由与MaaS架构演进R1](maas/SCENARIO_ROUTING_MAAS_ARCHITECTURE.html)；[长期资料路由](V4_REVIEW_PACKAGE_20261115.md) · [接收初审](reviews/RESEARCH_HTML_INTAKE_20261116.md)。本轮未改两研究原件／产品，未启动服务、现场实验、构建或commit／push。MaaS试点继续收口；两副线职责保持，详[分工](SESSION_COLLABORATION_20261115.md)。
+
+## 前序阶段与资料追溯（当前状态以上文为准）
+
 2026-11-13新V4产品session已由用户启动。本人实际ID `01a1d3e3-0c34-7320-bf6f-14438c120aed`，由本机Windows `CODEX_SESSION_ID`/`CODEX_THREAD_ID`核实一致；[本人记忆](../../../memory/tasks/product-v4.md) · [职责登记](../../../memory/SESSIONS.md)。首轮仅需求与方案：先汇报表达与证据口径，再模型演进的产品影响/验收要求；负责产品判断和需求一致性，不承担编码或技术测试。模型复用结论依赖开发证据，页面变化依赖差异DEMO与用户明确批准。
 
-**2026-11-15最新：用户授权fork两次，V4产品线分为主会话与两条研究副线。** [三会话分工、实际ID与文件所有权](SESSION_COLLABORATION_20261115.md)。主会话继续整理V4汇报方案、审核两线最终文档、判断融入内容并正式提交；[副本1](traffic/ENTRY.md)研究现网流量与用户三阶段优化，最终独立HTML；[副本2](maas/ENTRY.md)先讨论两DeepSeek appid简单试点，有初步结果后形成场景分类MaaS网关架构待同事粗评。两个fork已创建、待用户首次启动，不把工具登记冒作本人自核。
+**2026-11-15当前讨论：** 用户启动V4汇报主线，重点讨论第四页的方案、协作对象、节点、预期效果及两副线证据依赖。仅讨论，不改现有HTML/PPT；本轮建议尚未成为用户确定的页内方案，见[讨论记忆](../../../memory/tasks/product-v4.md)。
+
+**2026-11-15主会话已接收启动prompt。** 本人Windows SESSION/THREAD再次核实为`01a1d3e3-0c34-7320-bf6f-14438c120aed`，进入汇报统筹与待交接材料审核阶段。三prompt、两fork及一次本地提交已在`40e5301f1721c9c2a7e3aa642d8395edf8d43c26`完成，不重复执行；未push。当前共享目录尚无两线HANDOFF，不创建成品审核通过记录。后续从业务现状、优化方向、协作节点与结果证据整理汇报内容，副线正文按文件所有权维护。
+
+**2026-11-15分工：用户授权fork两次，V4产品线分为主会话与两条研究副线。** [三会话分工、实际ID与文件所有权](SESSION_COLLABORATION_20261115.md)。主会话继续整理V4汇报方案、审核两线最终文档、判断融入内容并正式提交；[副本1](traffic/ENTRY.md)研究现网流量与用户三阶段优化，最终独立HTML；[副本2](maas/ENTRY.md)先讨论两DeepSeek appid简单试点，有初步结果后形成场景分类MaaS网关架构待同事粗评。两副本现已分别在本人ENTRY／记忆记录环境自核与启动：流量线形成内容框架（用户确认五个长低对象并列推进）；MaaS线形成简单试点讨论稿（用户确认已有旧部署独占MA）。主会话按共享文件同步，尚无最终HANDOFF或试点结果。
 
 三份独立启动prompt：[主会话](sessions/START_MAIN_20261115.md) · [副本1](sessions/START_TRAFFIC_20261115.md) · [副本2](sessions/START_MAAS_20261115.md)。本轮完成创建／登记与一次本地Git提交，不执行研究／现场实验或push。[长期资料路由](V4_REVIEW_PACKAGE_20261115.md)保持：两份研究正文高优先级，原始证据／专题为重点支撑，P2为次高优先级先行试点。未来架构阶段依赖试点初步结果，Tokenization继续pending。
 

@@ -3,7 +3,8 @@ import Ajv2020 from 'ajv/dist/2020';
 import schemas from '../../src/api/v2/generated/user/hv2-schemas.json';
 import examples from '../../../../docs/contracts/user-monitoring-v2/2.1.0/examples.json';
 import contract from '../../src/api/v2/generated/user/hv2.openapi.json';
-import runtime from '../fixtures/user-runtime.openapi.json';
+import runtime from '../../../../docs/contracts/simulator-v41/eight-models-r2/runtime.openapi.json';
+import oldRuntime from '../fixtures/user-runtime.openapi.json';
 import { assertUserContract } from '../../src/api/v2/user-contract';
 import { V2Client, validateV2 } from '../../src/api/v2/client';
 import { discoverUsers, analysisSource, monitorSourceUrl } from '../../src/features/v2/user-discovery';
@@ -11,6 +12,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const page = validateV2('user', 'DiscoveryPage', examples.find(e => e.model === 'DiscoveryPage' && e.valid)!.value);
 test('2.1.0 exact fourteen operations preserves nine original signatures', () => { expect(() => assertUserContract(contract)).not.toThrow(); });
 test('actual aggregate create_app OpenAPI satisfies user contract and legacy signatures', () => { expect(() => assertUserContract(runtime)).not.toThrow(); });
+test('new model contract rejects the old three-model runtime', () => { expect(() => assertUserContract(oldRuntime)).toThrow(); });
 for (const kind of ['version', 'response', 'request', 'constraint']) test(`user handshake rejects ${kind} drift`, () => {
     const copy = structuredClone(contract);
     if (kind === 'version') copy.paths['/monitoring/user-v2/runs'].get['x-user-contract-version'] = '2.0.0';

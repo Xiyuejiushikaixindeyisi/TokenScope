@@ -120,6 +120,22 @@ def router(service: MonitoringService) -> APIRouter:
     ) -> dict[str, Any]:
         return service.views.evidence(run_id, appid, source_record_index, section, offset, limit)
 
+    @api.get("/analysis-runs/{run_id}/quality-provenance")
+    def quality_provenance(
+        run_id: str,
+        request: Request,
+        scope: str = "file",
+        appid: str | None = None,
+    ) -> Response:
+        instance = service.views.guard(request.headers.get("x-tokenscope-instance-id"))
+        from tokenscope.monitoring.view_models import canonical
+
+        return Response(
+            canonical(service.views.quality_provenance(run_id, scope=scope, appid=appid)),
+            media_type="application/json",
+            headers={"Cache-Control": "no-store", "X-TokenScope-Instance-Id": instance},
+        )
+
     @api.get("/analysis-runs/{run_id}/view-signals")
     def signals(
         run_id: str, appid: Nonempty, offset: QueryDecimal = 0, limit: int = 100

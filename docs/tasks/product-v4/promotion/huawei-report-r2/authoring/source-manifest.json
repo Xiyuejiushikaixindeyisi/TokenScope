@@ -1,0 +1,45 @@
+{
+  "date": "2026-11-19",
+  "session_id": "01a1d3e3-0c34-7320-bf6f-14438c120aed",
+  "source": "docs/tasks/product-v4/promotion/huawei-report-r1/dist/index.html",
+  "source_sha256": "ef6172e39df830e1207f5ad52acd80d1c911f09db3c86791797cbb1a6cf1f2fd",
+  "v4_sha256": "aacfec49589d14724891ae2f206de50c5cca52a84efca66b8d28687de7ec7e5c",
+  "slides": 3,
+  "point_geometry_preserved": true,
+  "source_preserved": true,
+  "model_instances": {
+    "total": 86,
+    "per_model": {
+      "DeepSeek": [
+        5,
+        2,
+        5
+      ],
+      "GLM": [
+        6,
+        9,
+        11
+      ],
+      "Qwen": [
+        26,
+        9,
+        13
+      ]
+    },
+    "source": "docs/huawei/HUAWEI_V3_C04_ACCEPTANCE_REPORT.md"
+  },
+  "business_names": {
+    "S00000000000000000000000000000773": "员工助手",
+    "S010320": "终端IT-终端BG",
+    "com.huawei.mbs.ilegal.ioc": "知识产权-销服",
+    "com.huawei.newalliance": "华为云开发者助手",
+    "com.huawei.aidp_dg06": "合规一站式作业平台-安全",
+    "com.huawei.officeit.meeting.brain": "WeLink会议",
+    "S00000000000000000000000000001679": "财经合同文档软件退税",
+    "com.huawei.ipd.tianzhou.ai": "数存AI辅助项目代码生成",
+    "com.huawei.gtsdata.datalinkpro": "GTS交付智能助手",
+    "com.huawei.owls.notify_message": "天舟人工智能平台",
+    "com.huawei.ucd.uiplus.wa": "华为UI设计系统",
+    "com.huawei.cloud.ioc.global": "云计算销售助手"
+  }
+}

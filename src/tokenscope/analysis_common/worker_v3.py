@@ -96,13 +96,18 @@ def run(spec: WorkerSpec3, ledger: BudgetLedger) -> dict[str, Any]:
             }
         )
 
-    def guard(raw: str) -> None:
+    def guard(
+        raw: str, *, target_kind: str = "unknown", source_record_index: int | None = None
+    ) -> None:
         ledger.checkpoint()
         guard_json(
             raw,
             max_bytes=max(profile.sample.max_record_bytes, profile.sample.max_metadata_bytes),
             max_depth=profile.max_json_depth,
             max_nodes=profile.max_json_nodes,
+            target_kind=target_kind,
+            source_record_index=source_record_index,
+            phase=ledger.stage,
         )
 
     def calibrate(source: Any, limits: SampleLimits) -> SampleLimits:
@@ -159,7 +164,14 @@ def run(spec: WorkerSpec3, ledger: BudgetLedger) -> dict[str, Any]:
         target = root / f"sample-{attempt}"
         try:
             manifest = prepare_snapshot(
-                resolver, spec.request.source, sample, target, io=io, calibrate=calibrate
+                resolver,
+                spec.request.source,
+                sample,
+                target,
+                io=io,
+                calibrate=calibrate,
+                max_record_json_nodes=profile.max_json_nodes,
+                max_record_json_depth=profile.max_json_depth,
             )
             ledger.reserve("checkpoints")
             checkpoint = journal.commit("sample", f"sample-{attempt}/manifest.json")
@@ -215,6 +227,8 @@ def main(job_file: Path) -> int:
         result = run(spec, ledger)
     except TaskStopped as exc:
         result = {"state": "stopped", "reason_code": exc.code}
+        if exc.diagnostics is not None:
+            result["stop_diagnostics"] = exc.diagnostics
     except TokenScopeError as exc:
         result = {"state": "failed", "reason_code": exc.code}
     except MemoryError:

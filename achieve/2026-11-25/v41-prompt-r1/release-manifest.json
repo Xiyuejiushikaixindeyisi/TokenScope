@@ -1,0 +1,94 @@
+{
+  "release_id": "tokenscope-v41-b08-20261124",
+  "source_commit": "370eb67565ba496acaa24f0f9e84a56cfaa8d342",
+  "source_branch": "refs/heads/backup/20261124-tokenscope-v41-b08-source",
+  "source_commit_local_only": true,
+  "base_git_head": "5f9d4f3d4bec4eaf986c16a431a2d2565bbdf1dd",
+  "image_tag": "tokenscope/full-service:tokenscope-v41-b08-20261124",
+  "image_id": "sha256:a255356ebaa8cab8595e9d2e0ceef81dadb5fc0bc4e0fdde4da9eb54d396a18f",
+  "platform": "linux/amd64",
+  "built_in": "WSL Ubuntu-22.04",
+  "code_archive": "tokenscope-v41-b08-20261124-code.tar.gz",
+  "image_archive": "tokenscope-v41-b08-20261124-image.tar.gz",
+  "local_backup_branch": "backup/20261124-tokenscope-v41-b08",
+  "desktop_destination": "C:\\Users\\ALIENWARE\\Desktop\\tokenscope-v41-b08-20261124",
+  "local_acceptance": "PASS",
+  "onsite_acceptance": "PENDING",
+  "onsite_prompt": "HUAWEI_AGENT_PROMPT.md",
+  "onsite_mode": "isolated_offline_no_formal_service_switch",
+  "production_data_included": false,
+  "files": {
+    "ACCEPTANCE_SUMMARY.json": {
+      "sha256": "105e69ac0abacb238dc27bf357ca892596333d6e82522dfc23c7c71440eda2e6",
+      "bytes": 672
+    },
+    "DEPLOYMENT_README.md": {
+      "sha256": "cf1c386201bd724060fb1507caab03e711ddb363673168fb235b065fc129685a",
+      "bytes": 1323
+    },
+    "HUAWEI_AGENT_PROMPT.md": {
+      "sha256": "8b488abe7a21dcf7d8116e373434e6de000f44bd0b43ad2145303ce6ee934857",
+      "bytes": 21246
+    },
+    "INDEPENDENT_REVIEW.md": {
+      "sha256": "b43da51e79a95061f5963034bd1a44e7a7cf479557889f3e2c20fbb187aaf065",
+      "bytes": 7104
+    },
+    "RELEASE_NOTES.md": {
+      "sha256": "8c618bbde957d046951dcf432efd21be9df89ed0450d85021f0ed045bf7e0300",
+      "bytes": 927
+    },
+    "archive-check.json": {
+      "sha256": "ffaf7ff41f68eeb5c8089dd902fc905a8b4cd624f27ebf88e653b2b9d2f1d882",
+      "bytes": 222
+    },
+    "candidate.json": {
+      "sha256": "770e68cfe4379cc3d47cc683061b80105bebc314423bdcaf1e68f3cc9d1098ae",
+      "bytes": 312470
+    },
+    "compose.yaml": {
+      "sha256": "134d6d9665615b4246ac472714df8d533a43c99dc0b407399a96d11ca2d56dd3",
+      "bytes": 1325
+    },
+    "configuration-summary.json": {
+      "sha256": "bcde7784efe8018ab859678d467ac52457d1527994ce4a42525a32d41d4930d6",
+      "bytes": 19183
+    },
+    "container-browser-PASS.json": {
+      "sha256": "ebf269c89e974d18f769f933cdfdba0939c3fba6721b373e1ac71c9a8325cc53",
+      "bytes": 2137
+    },
+    "container-readonly-regression.json": {
+      "sha256": "7cc83f78a5b14a034051dd7647d63719050747729d07d23c901087da24502fde",
+      "bytes": 3188
+    },
+    "container-restart.json": {
+      "sha256": "db5c3e90de0ffb80c314b3627413ea09aa8b742bcd7e36a8e2fcdfc3bf5ed175",
+      "bytes": 3599
+    },
+    "http-resources.json": {
+      "sha256": "8db57b7c58da16f502486717afcddeb1563de38909878b4e42c0e981d58acd32",
+      "bytes": 392
+    },
+    "image-load-PASS.json": {
+      "sha256": "c76010e63c5b476edef625fd4704bf92eaa1156a5aeda7ae21debd406bfcc1f6",
+      "bytes": 109
+    },
+    "runtime-hashes.json": {
+      "sha256": "9faf03a04bb1036b60966a1e1d37070d4849d663fb14b05c8c3e464dbc360b7a",
+      "bytes": 21988
+    },
+    "source-freeze.json": {
+      "sha256": "e76af0e75709b529a467f1524d823d85c469a5e3d2fcf56fd2ae7471249fd481",
+      "bytes": 82023
+    },
+    "tokenscope-v41-b08-20261124-code.tar.gz": {
+      "sha256": "404a4ccc9e4f5d266fd8b820cd77ffcfdccf3af3f453ea4edaff3d9e2cc9f1d6",
+      "bytes": 92768101
+    },
+    "tokenscope-v41-b08-20261124-image.tar.gz": {
+      "sha256": "d4dd6dce3beeb168c42cf58677f0ceeca77b91b21011801a6d2be69cd107c3a5",
+      "bytes": 219681000
+    }
+  }
+}

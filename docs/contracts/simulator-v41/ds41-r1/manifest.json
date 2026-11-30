@@ -1,0 +1,34 @@
+{
+  "contract_revision": "ds41-r1",
+  "status": "backend_verified_frozen",
+  "models": [
+    "GLM-5.2",
+    "Qwen3.6-27B",
+    "DeepSeek-V4-Flash-0731",
+    "DeepSeek-V4.1-Flash"
+  ],
+  "files": {
+    "ma.schema.json": "842d883cc77f50c8f22671b0bc4d4a7934e21d49f2106a44804e53fc16adc546",
+    "models.json": "80cc3f134acc14fd17f383573cbb4c91afcf1136dca530acd30d93ffd7f885d7",
+    "runtime.openapi.json": "03dd1f78f4b6f491d5c77523a3760b86a551443ed6dd0b6665c8391f9dc1b936",
+    "user-discovery.schema.json": "e8792658a665ea963f699a7c86e2245248c64959482b7832eb13bc79ba75a65f",
+    "user-original-operations.openapi.json": "d3ba15b1de8f9e5ce549cea6552579251e0ce62cbe74c1962d2f446c3ec49d42",
+    "user.openapi.json": "13d757b14dd48cb983cc5c41128b22561df1c82decae2d619064213e2a76f8b2",
+    "user.schema.json": "dceed8fc50e399f9944c6a8173307275f08370dd062465a9826c36ada40cec1a",
+    "view.openapi.json": "f47b78ba465e883cb98568db947763c81ca7deca9d9b8ea910ed6e0820d19630",
+    "view.schema.json": "770ee18b4ca195d96e1532903849e14f25c0c03d6408e7dfb7c3f93165b1147e"
+  },
+  "historical_inputs": {
+    "docs/contracts/schemas/monitoring-view-v1.schema.json": "dcbd50142d2fedcac32d68c76228f2db2e9a9d8a212d7e92b4ae674b53e8ccc5",
+    "src/tokenscope/api/monitoring_view_openapi.json": "65638c2d62090c0e5a9707ff2a7112b0c2c1ea4bfa3dfa4fbc082270bb5fcf27",
+    "docs/contracts/user-monitoring-v2/2.0.0/schema.json": "3eee4349acefb3f30d62e4e80cf6ae6f7b94d08fa9003316803218e21999749d",
+    "docs/contracts/user-monitoring-v2/2.1.0/schema.json": "bafca55ae1cba4087435046f2c08896f39d50a3f63eaa8d74681a0315d5ad497",
+    "docs/contracts/ma-monitoring-v2/schema.json": "726a65e2a485cbec8655b3065178d41de4c7cea030d98005b1ea117db121d364"
+  },
+  "validation": [
+    "artifacts/validation/simulator-v41/V41-B02/pytest-03.xml (48 pass, old default count test corrected next)",
+    "artifacts/validation/simulator-v41/V41-B02/pytest-04.xml (17 pass)",
+    "artifacts/validation/simulator-v41/V41-B02/contract-check-01.json",
+    "mypy 143 source files passed"
+  ]
+}

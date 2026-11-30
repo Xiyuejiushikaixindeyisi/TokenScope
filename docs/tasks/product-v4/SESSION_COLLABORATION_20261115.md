@@ -1,14 +1,20 @@
 # V4主会话与两条研究副线
 
+**2026-11-20补充：新增独立汇报方案session。** 用户要求准备上下文与启动prompt交新会话，现已创建“TokenScope V4领导汇报方案”，实际工具ID `01a1f721-4f1d-7361-ab3a-a3e2734e750b`，本人自核由其个人记忆记录。[职责与文件所有权](report-planning/ENTRY.md) · [上下文](report-planning/CONTEXT_20261120.md)。当前只讨论总—分—总故事、逐页目的／布局／证据，不制作HTML/PPT；不再固定旧三页页数。新线只写report-planning目录及product-v4-report-planning个人记忆，主会话维护全局登记与审核。两研究副线职责和证据所有权不变，历史三会话约定据此增补。此次只授权这个新session及启动交接，不自动追加跨线消息或更多会话。
+
+**2026-11-16当前交接：** 两副本已本人自核并完成独立研究HTML，[流量R2／HANDOFF](traffic/HANDOFF.md)、[MaaS R1／HANDOFF](maas/HANDOFF.md)均已由主会话接收。用户指定两HTML为新的高优先级文档；[内容初审](reviews/RESEARCH_HTML_INTAKE_20261116.md)记录可纳入范围，具体四页取舍仍讨论。文件所有权不变，主会话不并行改两成品。
+
+副本2已按用户后续授权完成单轮试点及架构HTML，交接明确实验收口、不再继续实验；下文“先设计／等待初步结果／副本尚未启动”仅保留11-15建立协作时的顺序，不再驱动执行。两研究HTML采用四象限式简洁风格，既有V3 HTML/PPT不自动修改；未来生产架构／Tokenization仍未获实施授权。
+
 2026-11-15用户明确授权：从当前主会话fork两次，准备三份启动prompt，登记身份／任务，更新记忆并做一次Git提交。本文是本次三会话的职责与交接依据，覆盖旧“仅固化资料、暂不设计试点”的阶段表述；V3验收、产品页面审批与现场执行边界保持。
 
 ## 1. 三条线及启动路由
 
 | 角色 | 实际ID与状态 | 启动与任务入口 | 最终负责 |
 | --- | --- | --- | --- |
-| 主会话：V4汇报统筹与审核 | `01a1d3e3-0c34-7320-bf6f-14438c120aed`；本人环境与应用列表已核实 | [主prompt](sessions/START_MAIN_20261115.md) · [产品ENTRY](ENTRY.md) · [本人记忆](../../../memory/tasks/product-v4.md) | V4汇报方案、两线成品审核、融入汇报判断、正式Git提交 |
-| 副本1：现网流量研究 | `01a1de7c-8ea4-7cb2-b8e6-114aeba29a60`；应用标题“TokenScope V4现网流量研究”，fork／read工具已确认、idle，待本人环境复核 | [启动prompt](sessions/START_TRAFFIC_20261115.md) · [ENTRY](traffic/ENTRY.md) · [记忆](../../../memory/tasks/product-v4-traffic.md) | 现网业务与证据、用户三阶段协同优化、节点和有依据的效果，形成独立HTML |
-| 副本2：MaaS架构与试点 | `01a1de7c-a6fd-7043-baa7-987f03d5af3c`；应用标题“TokenScope V4 MaaS架构与试点”，fork／read工具已确认、idle，待本人环境复核 | [启动prompt](sessions/START_MAAS_20261115.md) · [ENTRY](maas/ENTRY.md) · [记忆](../../../memory/tasks/product-v4-maas.md) | 两DeepSeek appid简单试点设计；有初步结果后形成待同事粗评的场景分类MaaS架构材料 |
+| 主会话：V4汇报统筹与审核 | `01a1d3e3-0c34-7320-bf6f-14438c120aed`；本人环境与应用列表已核实；11-15已接收主启动prompt并再次自核，汇报统筹／两HTML已接收并作内容初审 | [主prompt](sessions/START_MAIN_20261115.md) · [产品ENTRY](ENTRY.md) · [本人记忆](../../../memory/tasks/product-v4.md) | V4汇报方案、两线成品审核、融入汇报判断、正式Git提交 |
+| 副本1：现网流量研究 | `01a1de7c-8ea4-7cb2-b8e6-114aeba29a60`；应用标题“TokenScope V4现网流量研究”，fork／read工具已确认；11-15个人ENTRY／记忆记录本人环境自核、已启动；11-16 HTML R2及HANDOFF完成、主会话已接收 | [启动prompt](sessions/START_TRAFFIC_20261115.md) · [ENTRY](traffic/ENTRY.md) · [记忆](../../../memory/tasks/product-v4-traffic.md) | 现网业务与证据、用户三阶段协同优化、节点和有依据的效果，形成独立HTML |
+| 副本2：MaaS架构与试点 | `01a1de7c-a6fd-7043-baa7-987f03d5af3c`；应用标题“TokenScope V4 MaaS架构与试点”，fork／read工具已确认；11-15个人ENTRY／记忆记录本人环境自核，11-16架构HTML R1及HANDOFF完成、试点收口、主会话已接收 | [启动prompt](sessions/START_MAAS_20261115.md) · [ENTRY](maas/ENTRY.md) · [记忆](../../../memory/tasks/product-v4-maas.md) | 两DeepSeek appid简单试点设计；有初步结果后形成待同事粗评的场景分类MaaS架构材料 |
 
 使用同一项目目录，不创建新工作树；文档按下节分工避免双写。fork工具返回的ID先由主会话登记，并明确其来源；副本首次进入再从本人环境复核，不能把主会话登记写成副本已自核或已开工。主会话不将fork继承的中断turn当作副本已接收任务。
 

@@ -1,4 +1,4 @@
-/* Generated from frozen user 2.1.0; do not edit. */
+/* Generated from verified V4.1 eight-models-r2; do not edit. */
 
 export type EvaluationId = string;
 export type ServiceInstanceId = string;
@@ -13,7 +13,15 @@ export type Comparator = "le" | "lt";
 export type Scenario = Scenario1 | BatchScenario;
 export type ScenarioId1 = string;
 export type Revision = string;
-export type ModelId = "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+export type ModelId =
+  | "GLM-5.2"
+  | "Qwen3.6-27B"
+  | "DeepSeek-V4-Flash-0731"
+  | "DeepSeek-V4.1-Flash"
+  | "GLM-5.3"
+  | "GLM-5.3-Flash"
+  | "Qwen3.8-27B"
+  | "Qwen3.8-Flash-Next";
 export type CommonName = string;
 export type Deployment = string;
 export type Source = "user_assumption" | "verified_measurement";
@@ -32,7 +40,15 @@ export type CalibrationNotes = string;
 export type TimingModel = "batch_reference_total_noncompute_v1";
 export type ScenarioId2 = string;
 export type Revision1 = string;
-export type ModelId1 = "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+export type ModelId1 =
+  | "GLM-5.2"
+  | "Qwen3.6-27B"
+  | "DeepSeek-V4-Flash-0731"
+  | "DeepSeek-V4.1-Flash"
+  | "GLM-5.3"
+  | "GLM-5.3-Flash"
+  | "Qwen3.8-27B"
+  | "Qwen3.8-Flash-Next";
 export type CommonName1 = string;
 export type Deployment1 = string;
 export type Source1 = "user_assumption" | "verified_measurement";

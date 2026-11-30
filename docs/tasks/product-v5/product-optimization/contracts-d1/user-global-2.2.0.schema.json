@@ -1,0 +1,364 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tokenscope.invalid/contracts/v5-opt/user-global-2.2.0.schema.json",
+  "title": "TokenScope User Monitoring Global Ranking & Quality Provenance (2.2.0)",
+  "$defs": {
+    "UInt": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$",
+      "maxLength": 128
+    },
+    "PositiveIntText": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$",
+      "maxLength": 128
+    },
+    "Revision": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$",
+      "maxLength": 18
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "Text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "DecimalText": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$",
+      "maxLength": 128
+    },
+    "ModelId": {
+      "type": "string",
+      "enum": [
+        "GLM-5.2",
+        "Qwen3.6-27B",
+        "DeepSeek-V4-Flash-0731",
+        "DeepSeek-V4.1-Flash",
+        "GLM-5.3",
+        "GLM-5.3-Flash",
+        "Qwen3.8-27B",
+        "Qwen3.8-Flash-Next"
+      ]
+    },
+    "Width": {
+      "type": "integer",
+      "enum": [1000, 2000, 5000]
+    },
+    "RatioOrNull": {
+      "anyOf": [
+        { "type": "number", "minimum": 0, "maximum": 1 },
+        { "type": "null" }
+      ]
+    },
+    "Fraction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["numerator", "denominator"],
+      "properties": {
+        "numerator": { "$ref": "#/$defs/UInt" },
+        "denominator": { "$ref": "#/$defs/PositiveIntText" }
+      }
+    },
+    "FractionOrNull": {
+      "anyOf": [
+        { "$ref": "#/$defs/Fraction" },
+        { "type": "null" }
+      ]
+    },
+    "ModeBin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lower", "upper", "count", "sum_compute_tokens", "share", "mean"],
+      "properties": {
+        "lower": { "$ref": "#/$defs/UInt" },
+        "upper": { "$ref": "#/$defs/PositiveIntText" },
+        "count": { "$ref": "#/$defs/PositiveIntText" },
+        "sum_compute_tokens": { "$ref": "#/$defs/UInt" },
+        "share": { "type": "number", "minimum": 0, "maximum": 1 },
+        "mean": { "$ref": "#/$defs/Fraction" }
+      }
+    },
+    "TraceSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataset_kind",
+        "source_kind",
+        "base_run_id",
+        "user_run_id",
+        "common_name",
+        "model_id",
+        "index_revision",
+        "input_sha256",
+        "manifest_sha256",
+        "settings_sha256",
+        "encoder_identity",
+        "asset_identity",
+        "file_observed_time_range_utc",
+        "range_kind"
+      ],
+      "properties": {
+        "dataset_kind": { "const": "trace" },
+        "source_kind": { "const": "user_v2" },
+        "base_run_id": { "$ref": "#/$defs/Text" },
+        "user_run_id": { "$ref": "#/$defs/Text" },
+        "common_name": { "$ref": "#/$defs/Text" },
+        "model_id": { "$ref": "#/$defs/ModelId" },
+        "index_revision": { "$ref": "#/$defs/Digest" },
+        "input_sha256": { "$ref": "#/$defs/Digest" },
+        "manifest_sha256": { "$ref": "#/$defs/Digest" },
+        "settings_sha256": { "$ref": "#/$defs/Digest" },
+        "encoder_identity": { "$ref": "#/$defs/Text" },
+        "asset_identity": { "$ref": "#/$defs/Text" },
+        "file_observed_time_range_utc": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "anyOf": [{ "$ref": "#/$defs/Text" }, { "type": "null" }]
+          }
+        },
+        "range_kind": { "const": "entire_appid_valid_set" }
+      }
+    },
+    "LongLowRecommendation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recommended",
+        "rule_version",
+        "mean_gt_10000",
+        "hit_lt_50pct",
+        "sample_count",
+        "small_sample_notice"
+      ],
+      "properties": {
+        "recommended": { "type": "boolean" },
+        "rule_version": { "const": "long-low-v1" },
+        "mean_gt_10000": { "type": "boolean" },
+        "hit_lt_50pct": { "type": "boolean" },
+        "sample_count": { "$ref": "#/$defs/UInt" },
+        "small_sample_notice": { "type": "boolean" }
+      }
+    },
+    "GlobalRankRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "appid",
+        "registration_order",
+        "is_default",
+        "history_run_count",
+        "request_count",
+        "total_prompt_tokens",
+        "total_ideal_cached_tokens",
+        "total_ideal_compute_tokens",
+        "mean_input_tokens",
+        "ideal_hit_rate",
+        "ideal_hit_rate_exact",
+        "prompt_p90",
+        "typical_compute_tokens",
+        "representative_bin",
+        "tie_count",
+        "long_low_recommendation"
+      ],
+      "properties": {
+        "source": { "$ref": "#/$defs/TraceSource" },
+        "appid": { "$ref": "#/$defs/Text" },
+        "registration_order": { "$ref": "#/$defs/PositiveIntText" },
+        "is_default": { "const": true },
+        "history_run_count": { "$ref": "#/$defs/PositiveIntText" },
+        "request_count": { "$ref": "#/$defs/PositiveIntText" },
+        "total_prompt_tokens": { "$ref": "#/$defs/UInt" },
+        "total_ideal_cached_tokens": { "$ref": "#/$defs/UInt" },
+        "total_ideal_compute_tokens": { "$ref": "#/$defs/UInt" },
+        "mean_input_tokens": { "$ref": "#/$defs/FractionOrNull" },
+        "ideal_hit_rate": { "$ref": "#/$defs/RatioOrNull" },
+        "ideal_hit_rate_exact": { "$ref": "#/$defs/FractionOrNull" },
+        "prompt_p90": { "$ref": "#/$defs/UInt" },
+        "typical_compute_tokens": { "$ref": "#/$defs/Fraction" },
+        "representative_bin": { "$ref": "#/$defs/ModeBin" },
+        "tie_count": { "$ref": "#/$defs/PositiveIntText" },
+        "long_low_recommendation": { "$ref": "#/$defs/LongLowRecommendation" }
+      }
+    },
+    "ServiceCoverageSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["common_name", "model_id", "default_group_count"],
+      "properties": {
+        "common_name": { "$ref": "#/$defs/Text" },
+        "model_id": { "$ref": "#/$defs/ModelId" },
+        "default_group_count": { "$ref": "#/$defs/UInt" }
+      }
+    },
+    "GlobalCatalogCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "published_user_runs",
+        "default_group_count",
+        "unbound_base_runs_count",
+        "corrupted_or_pending_runs_count",
+        "available_services"
+      ],
+      "properties": {
+        "status": { "type": "string", "enum": ["complete", "partial_degraded"] },
+        "published_user_runs": { "$ref": "#/$defs/UInt" },
+        "default_group_count": { "$ref": "#/$defs/UInt" },
+        "unbound_base_runs_count": { "$ref": "#/$defs/UInt" },
+        "corrupted_or_pending_runs_count": { "$ref": "#/$defs/UInt" },
+        "available_services": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ServiceCoverageSummary" }
+        }
+      }
+    },
+    "GlobalRankingPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "service_instance_id",
+        "contract_version",
+        "catalog_revision",
+        "default_policy",
+        "bin_width",
+        "sort",
+        "direction",
+        "total",
+        "next_offset",
+        "coverage",
+        "rows"
+      ],
+      "properties": {
+        "service_instance_id": { "$ref": "#/$defs/Text" },
+        "contract_version": { "const": "2.2.0" },
+        "catalog_revision": { "$ref": "#/$defs/Revision" },
+        "default_policy": {
+          "const": "latest_registered_published_run_per_appid_model_service"
+        },
+        "bin_width": { "$ref": "#/$defs/Width" },
+        "sort": {
+          "type": "string",
+          "enum": [
+            "mean_input_tokens",
+            "request_count",
+            "ideal_hit_rate",
+            "total_ideal_compute_tokens",
+            "typical_ideal_compute_tokens"
+          ]
+        },
+        "direction": { "type": "string", "enum": ["asc", "desc"] },
+        "total": { "$ref": "#/$defs/UInt" },
+        "next_offset": {
+          "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }]
+        },
+        "coverage": { "$ref": "#/$defs/GlobalCatalogCoverage" },
+        "rows": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/GlobalRankRow" }
+        }
+      }
+    },
+    "RejectedByStage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["csv", "syntax", "schema", "encoding"],
+      "properties": {
+        "csv": { "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] },
+        "syntax": { "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] },
+        "schema": { "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] },
+        "encoding": { "$ref": "#/$defs/UInt" }
+      }
+    },
+    "NormalizationProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule_version",
+        "repaired_fields",
+        "syntax_repaired_leading_zero",
+        "repaired_and_encoded",
+        "repaired_then_rejected_schema",
+        "repaired_then_rejected_encoding"
+      ],
+      "properties": {
+        "rule_version": {
+          "anyOf": [{ "const": "leading-zero-v1" }, { "type": "null" }]
+        },
+        "repaired_fields": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["temperature", "top_p"] }
+        },
+        "syntax_repaired_leading_zero": {
+          "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }]
+        },
+        "repaired_and_encoded": {
+          "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }]
+        },
+        "repaired_then_rejected_schema": {
+          "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }]
+        },
+        "repaired_then_rejected_encoding": {
+          "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }]
+        }
+      }
+    },
+    "QualityProvenanceV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "service_instance_id",
+        "provenance_version",
+        "scope",
+        "base_run_id",
+        "user_run_id",
+        "index_revision",
+        "appid",
+        "records_read",
+        "encoded_valid",
+        "skipped_rows",
+        "duplicate_hash_id_rows",
+        "unattributed_file_skips_in_file_scope",
+        "rejected_by_stage",
+        "normalization"
+      ],
+      "properties": {
+        "service_instance_id": { "$ref": "#/$defs/Text" },
+        "provenance_version": {
+          "type": "string",
+          "enum": ["quality-provenance-2", "legacy_v1_compat"]
+        },
+        "scope": { "type": "string", "enum": ["file", "appid"] },
+        "base_run_id": { "$ref": "#/$defs/Text" },
+        "user_run_id": {
+          "anyOf": [{ "$ref": "#/$defs/Text" }, { "type": "null" }]
+        },
+        "index_revision": {
+          "anyOf": [{ "$ref": "#/$defs/Digest" }, { "type": "null" }]
+        },
+        "appid": {
+          "anyOf": [{ "$ref": "#/$defs/Text" }, { "type": "null" }]
+        },
+        "records_read": {
+          "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }]
+        },
+        "encoded_valid": { "$ref": "#/$defs/UInt" },
+        "skipped_rows": {
+          "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }]
+        },
+        "duplicate_hash_id_rows": { "$ref": "#/$defs/UInt" },
+        "unattributed_file_skips_in_file_scope": { "type": "boolean" },
+        "rejected_by_stage": { "$ref": "#/$defs/RejectedByStage" },
+        "normalization": { "$ref": "#/$defs/NormalizationProvenance" }
+      }
+    }
+  }
+}

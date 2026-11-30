@@ -1,0 +1,60 @@
+{
+  "date": "2026-11-20",
+  "status": "讲稿初版待用户使用及反馈；PPT已获用户审批通过",
+  "source_html_sha256": "0e6d2c834699bc64df4623d53e3f6b8351bb975685752bc2a23ac0d448c3b01e",
+  "source_pptx_sha256": "7228081d362f0cac81743e513fd71b71f4d1940471e87ec6d0011d2e6bcf06d4",
+  "timings_seconds": [
+    180,
+    120,
+    180,
+    150,
+    120,
+    150
+  ],
+  "total_minutes": 15,
+  "demonstration_included": false,
+  "timing_method": "逐页预算共15分钟；约3400汉字另含英文，预留翻页与结果停顿；未做实人口播计时",
+  "pages": [
+    {
+      "slide": 1,
+      "chinese_characters": 729,
+      "body_characters": 902,
+      "title": "第1页 现网流量分析与优化机会"
+    },
+    {
+      "slide": 2,
+      "chinese_characters": 470,
+      "body_characters": 554,
+      "title": "第2页 ICSL业务现状与优化目标"
+    },
+    {
+      "slide": 3,
+      "chinese_characters": 648,
+      "body_characters": 803,
+      "title": "第3页 缺乏识别问题的工具"
+    },
+    {
+      "slide": 4,
+      "chinese_characters": 588,
+      "body_characters": 695,
+      "title": "第4页 缺乏可执行的优化方案"
+    },
+    {
+      "slide": 5,
+      "chinese_characters": 420,
+      "body_characters": 520,
+      "title": "第5页 ICSL动态字段治理与优化效果"
+    },
+    {
+      "slide": 6,
+      "chinese_characters": 550,
+      "body_characters": 715,
+      "title": "第6页 产品与协作"
+    }
+  ],
+  "total_chinese_characters": 3405,
+  "desktop_markdown": "C:\\Users\\ALIENWARE\\Desktop\\TokenScope_V4_六页汇报_审批版_20261120\\TokenScope_V4_15分钟演讲稿.md",
+  "format": "Markdown only, as explicitly requested by user",
+  "markdown_sha256": "014ac2c79e095648978adce9ce7ba6fd29b418e2e5b00d5edca4b1ef8081b7cf",
+  "source_review": "Against approved six-page HTML and page notes; numeric scopes checked; no new performance claims"
+}

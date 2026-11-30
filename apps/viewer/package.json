@@ -10,7 +10,7 @@
   "packageManager": "npm@10.9.7",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "generate": "node scripts/generate-contract.mjs",
+    "generate": "node scripts/generate-v41.mjs eight-models-r2",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests vite.config.ts",
     "test": "vitest run",

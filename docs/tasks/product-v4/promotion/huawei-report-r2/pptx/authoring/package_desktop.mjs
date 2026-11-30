@@ -1,0 +1,21 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+const here=path.dirname(fileURLToPath(import.meta.url)),projectDir=path.resolve(here,'..');
+const src=path.resolve(here,'../../dist/index.html');
+const desktop='C:/Users/ALIENWARE/Desktop/TokenScope_V4_三页汇报_20261119';
+const html=await fs.readFile(src,'utf8');
+const refs=[];
+const portable=html.replace(/href="(\.\.\/[^\"]+)"/g,(all,href)=>{
+ const target=path.resolve(path.dirname(src),href);refs.push(target);
+ return 'href="'+pathToFileURL(target).href+'"';
+});
+for(const ref of refs)await fs.access(ref);
+const htmlPath=path.join(desktop,'TokenScope_V4_三页汇报.html');
+await fs.writeFile(htmlPath,portable,{encoding:'utf8',flag:'wx'});
+const pptxPath=path.join(desktop,'TokenScope_V4_三页汇报_可编辑.pptx');
+const hash=b=>createHash('sha256').update(b).digest('hex');
+const receipt={date:'2026-11-19',pptx:pptxPath,pptx_sha256:hash(await fs.readFile(pptxPath)),html:htmlPath,html_sha256:hash(Buffer.from(portable)),source_html:src,source_html_sha256:hash(Buffer.from(html)),reference_links:refs,source_preserved:true};
+await fs.writeFile(path.join(projectDir,'build/desktop-delivery.json'),JSON.stringify(receipt,null,2));
+console.log(JSON.stringify(receipt,null,2));

@@ -41,21 +41,10 @@ class Execution3(Contract):
 
 
 def available_memory() -> int:
-    """Include a visible cgroup limit, never assume host RAM belongs to this job."""
-    available = 0
-    for line in Path("/proc/meminfo").read_text().splitlines():
-        if line.startswith("MemAvailable:"):
-            available = int(line.split()[1]) * 1024
-            break
-    cgroup = Path("/sys/fs/cgroup")
-    maximum, current = cgroup / "memory.max", cgroup / "memory.current"
-    if maximum.is_file() and current.is_file():
-        text = maximum.read_text().strip()
-        if text != "max":
-            available = min(available, max(0, int(text) - int(current.read_text())))
-    if available <= 0:
-        raise TokenScopeError("RESOURCE_ENFORCEMENT_UNAVAILABLE", "No available memory bound", 503)
-    return available
+    """Include visible cgroup v2 or cgroup v1 limit, never assume host RAM belongs to this job."""
+    from tokenscope.resources import available_memory as resources_available_memory
+
+    return resources_available_memory()
 
 
 def automatic_profile(

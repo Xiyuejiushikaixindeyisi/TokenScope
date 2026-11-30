@@ -8,20 +8,28 @@ from pathlib import Path
 from typing import Any
 
 from tokenscope import ALGORITHM_VERSION, __version__
-from tokenscope.domain import capability
+from tokenscope.domain import capability, parameter_source
 from tokenscope.encoding.batch import EncodingBatchService
+from tokenscope.encoding.cache import EncodingCacheStore, finalize_cache_stats, new_cache_stats
 from tokenscope.encoding.models import ModelEncoder
 from tokenscope.errors import TokenScopeError
 from tokenscope.monitoring.ma.contracts import Receipt
 from tokenscope.monitoring.ma.ingest import connect, ingest, initialize
 from tokenscope.monitoring.ma.replay import encode, replay
+from tokenscope.monitoring.ma.single_source import (
+    MaSingleSourceSubmit,
+    ingest_single_source,
+    scan_and_resolve_single_source_windows,
+)
 from tokenscope.monitoring.ma.statistics import aggregate, file_quality
 from tokenscope.monitoring.ma.storage import Store
 from tokenscope.monitoring.pipeline import file_digest, profile_for, sync_directory, write_json
 from tokenscope.monitoring.service import MonitoringService
+from tokenscope.resources import collect_resource_telemetry, state_free_bytes
+from tokenscope.storage.content_store import InputContentStore
 
 
-def seal(directory: Path, run_id: str) -> None:
+def seal(directory: Path, run_id: str, *, schema_version: str = "1.0.0") -> None:
     files = []
     for path in sorted(directory.rglob("*")):
         if path.is_file():
@@ -35,7 +43,8 @@ def seal(directory: Path, run_id: str) -> None:
                 )
             )
     write_json(
-        directory / "manifest.json", dict(schema_version="1.0.0", ma_run_id=run_id, files=files)
+        directory / "manifest.json",
+        dict(schema_version=schema_version, ma_run_id=run_id, files=files),
     )
     for child in sorted((p for p in directory.rglob("*") if p.is_dir()), reverse=True):
         sync_directory(child)
@@ -45,15 +54,16 @@ def seal(directory: Path, run_id: str) -> None:
 def verify(directory: Path, run_id: str) -> dict[str, Any]:
     try:
         manifest = json.loads((directory / "manifest.json").read_text())
-        if manifest["ma_run_id"] != run_id or manifest["schema_version"] != "1.0.0":
+        version = manifest["schema_version"]
+        if manifest["ma_run_id"] != run_id or version not in ("1.0.0", "1.1.0"):
             raise ValueError("invalid manifest identity")
         names = [item["path"] for item in manifest["files"]]
-        if len(names) != len(set(names)) or not {
-            "pre.csv",
-            "now.csv",
-            "requests.sqlite3",
-            "summary.json",
-        } <= set(names):
+        required = (
+            {"source.csv", "window_manifest.json", "requests.sqlite3", "summary.json"}
+            if version == "1.1.0"
+            else {"pre.csv", "now.csv", "requests.sqlite3", "summary.json"}
+        )
+        if len(names) != len(set(names)) or not required <= set(names):
             raise ValueError("incomplete seal")
         for entry in manifest["files"]:
             path = (directory / entry["path"]).resolve(strict=True)
@@ -116,6 +126,7 @@ class Processor:
 
     def execute(self, receipt: Receipt) -> None:
         started = time.monotonic()
+        free_before = state_free_bytes(self.base.state_root)
         run_id, binding = receipt.ma_run_id, receipt.binding
         settings = self.store.settings(run_id)
         if not capability(settings).executable:
@@ -133,24 +144,73 @@ class Processor:
         assets = self.base.assets.load(settings.model_id)
         profile = profile_for(settings, self.base.cpu_budget)
         encoder = EncodingBatchService(ModelEncoder(assets, settings, profile))
-        sources = {}
-        for role, ref in (("pre", binding.pre_file_ref), ("now", binding.now_file_ref)):
-            checksum = self.base.inputs.snapshot(ref, directory / f"{role}.csv")
-            sources[role] = dict(
-                sha256=checksum, bytes=str((directory / f"{role}.csv").stat().st_size)
+        content_store = InputContentStore(self.base.state_root)
+        single_spec = self.store.single_source_spec(run_id)
+        sources: dict[str, Any] = {}
+        snapshot_mode = "copy"
+        seal_version = "1.0.0"
+        window_manifest: dict[str, Any] | None = None
+        if single_spec is not None:
+            seal_version = "1.1.0"
+            req = MaSingleSourceSubmit.model_validate(single_spec["request"])
+            checksum, snapshot_mode = content_store.snapshot_dedup(
+                self.base.inputs,
+                req.file_ref,
+                directory / "source.csv",
+                consumer_kind="ma_run",
+                consumer_id=f"{run_id}:source",
             )
-        checkpoint("assets_and_snapshots")
-        facts = directory / "requests.sqlite3"
-        initialize(facts)
-        for role in ("pre", "now"):
-            ingest(facts, directory / f"{role}.csv", role, binding, settings)
+            sources["source"] = dict(
+                sha256=checksum, bytes=str((directory / "source.csv").stat().st_size)
+            )
+            with (directory / "source.csv").open("rb") as stream:
+                _, _, _, window_manifest = scan_and_resolve_single_source_windows(
+                    stream, req, source_file_sha256=checksum
+                )
+            write_json(directory / "window_manifest.json", window_manifest)
+            checkpoint("assets_and_snapshots")
+            facts = directory / "requests.sqlite3"
+            initialize(facts)
+            ingest_single_source(
+                facts,
+                directory / "source.csv",
+                pre_start_utc=binding.pre_start,
+                now_start_utc=binding.now_start,
+                now_end_utc=binding.now_end,
+                model_standard_name=binding.model_standard_name,
+                settings=settings,
+                outside_window_policy=req.outside_window_policy,
+            )
+        else:
+            for role, ref in (("pre", binding.pre_file_ref), ("now", binding.now_file_ref)):
+                checksum, mode = content_store.snapshot_dedup(
+                    self.base.inputs,
+                    ref,
+                    directory / f"{role}.csv",
+                    consumer_kind="ma_run",
+                    consumer_id=f"{run_id}:{role}",
+                )
+                snapshot_mode = mode
+                sources[role] = dict(
+                    sha256=checksum, bytes=str((directory / f"{role}.csv").stat().st_size)
+                )
+            checkpoint("assets_and_snapshots")
+            facts = directory / "requests.sqlite3"
+            initialize(facts)
+            for role in ("pre", "now"):
+                ingest(facts, directory / f"{role}.csv", role, binding, settings)
         checkpoint("ingestion")
+        cache_mode = os.environ.get("TOKENSCOPE_ENCODING_CACHE_MODE", "auto")
+        enc_cache = EncodingCacheStore(self.base.state_root, mode=cache_mode)
+        cache_stats = new_cache_stats(cache_mode)
         encode(
             facts,
             directory / "tokens",
             encoder,
             self.base.processor.batch_rows,
             self.base.processor.batch_bytes,
+            cache=enc_cache,
+            cache_stats=cache_stats,
         )
         checkpoint("encoding")
         replay(
@@ -172,6 +232,23 @@ class Processor:
                 )
             ]
         checkpoint("statistics")
+        sqlite_bytes = facts.stat().st_size
+        tok_dir = directory / "tokens"
+        token_shards_bytes = (
+            sum(p.stat().st_size for p in tok_dir.rglob("*") if p.is_file())
+            if tok_dir.exists()
+            else 0
+        )
+        run_dir_bytes = sum(p.stat().st_size for p in directory.rglob("*") if p.is_file())
+        telemetry = collect_resource_telemetry(
+            state_root_free_before=free_before,
+            state_root_free_after=state_free_bytes(self.base.state_root),
+            run_directory_bytes=run_dir_bytes,
+            sqlite_bytes=sqlite_bytes,
+            token_shards_bytes=token_shards_bytes,
+            input_snapshot_mode=snapshot_mode,
+            encoding_cache=finalize_cache_stats(cache_stats),
+        )
         runtime = dict(
             settings=settings.model_dump(mode="json"),
             profile=profile.model_dump(mode="json"),
@@ -187,10 +264,15 @@ class Processor:
             ),
             sources=sources,
             timings_seconds=timing,
+            resource_telemetry=telemetry,
             cpu_budget=self.base.cpu_budget,
             batch_rows=self.base.processor.batch_rows,
             batch_bytes=self.base.processor.batch_bytes,
         )
+        if source := parameter_source(settings):
+            runtime["parameter_source"] = source
+        if window_manifest is not None:
+            runtime["window_manifest"] = window_manifest
         summary = dict(
             ma_run_id=run_id,
             binding=binding.model_dump(mode="json"),
@@ -204,7 +286,7 @@ class Processor:
             else None,
         )
         write_json(directory / "summary.json", summary)
-        seal(directory, run_id)
+        seal(directory, run_id, schema_version=seal_version)
         final = self.runs / run_id
         directory.rename(final)
         sync_directory(self.runs)

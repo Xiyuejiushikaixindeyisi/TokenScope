@@ -1,11 +1,19 @@
-/* Generated from S0 1.0.0. Do not edit; npm run generate. */
+/* Generated from verified V4.1 eight-models-r2; do not edit. */
 
 /**
  * This interface was referenced by `ContractTypes`'s JSON-Schema
  * via the `definition` "Settings".
  */
 export type Settings = {
-  model_id: "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+  model_id:
+    | "GLM-5.2"
+    | "Qwen3.6-27B"
+    | "DeepSeek-V4-Flash-0731"
+    | "DeepSeek-V4.1-Flash"
+    | "GLM-5.3"
+    | "GLM-5.3-Flash"
+    | "Qwen3.8-27B"
+    | "Qwen3.8-Flash-Next";
   revision: string;
   block_size: string;
   block_size_unit: "simulation_input_tokens";
@@ -23,7 +31,15 @@ export type Settings = {
  */
 export type Rule = {
   appid: string;
-  model_id: "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+  model_id:
+    | "GLM-5.2"
+    | "Qwen3.6-27B"
+    | "DeepSeek-V4-Flash-0731"
+    | "DeepSeek-V4.1-Flash"
+    | "GLM-5.3"
+    | "GLM-5.3-Flash"
+    | "Qwen3.8-27B"
+    | "Qwen3.8-Flash-Next";
   rule_id: string;
   revision: string;
   metric:
@@ -56,7 +72,15 @@ export type Rule = {
  */
 export type RuleUpdate = {
   appid: string;
-  model_id: "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+  model_id:
+    | "GLM-5.2"
+    | "Qwen3.6-27B"
+    | "DeepSeek-V4-Flash-0731"
+    | "DeepSeek-V4.1-Flash"
+    | "GLM-5.3"
+    | "GLM-5.3-Flash"
+    | "Qwen3.8-27B"
+    | "Qwen3.8-Flash-Next";
   rule_id: string;
   metric:
     | "request_count"
@@ -119,7 +143,15 @@ export type EvidencePage =
       next_offset: string | null;
       run_id: string;
       appid: string;
-      model_id: "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+      model_id:
+        | "GLM-5.2"
+        | "Qwen3.6-27B"
+        | "DeepSeek-V4-Flash-0731"
+        | "DeepSeek-V4.1-Flash"
+        | "GLM-5.3"
+        | "GLM-5.3-Flash"
+        | "Qwen3.8-27B"
+        | "Qwen3.8-Flash-Next";
       request_ref: RequestRef;
       summary: EvidenceSummary;
       section: "special_ranges";
@@ -140,7 +172,15 @@ export type EvidencePage =
       next_offset: string | null;
       run_id: string;
       appid: string;
-      model_id: "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+      model_id:
+        | "GLM-5.2"
+        | "Qwen3.6-27B"
+        | "DeepSeek-V4-Flash-0731"
+        | "DeepSeek-V4.1-Flash"
+        | "GLM-5.3"
+        | "GLM-5.3-Flash"
+        | "Qwen3.8-27B"
+        | "Qwen3.8-Flash-Next";
       request_ref: RequestRef;
       summary: EvidenceSummary;
       section: "source_fields";
@@ -153,7 +193,15 @@ export type EvidencePage =
 export type Signal = {
   run_id: string;
   appid: string;
-  model_id: "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+  model_id:
+    | "GLM-5.2"
+    | "Qwen3.6-27B"
+    | "DeepSeek-V4-Flash-0731"
+    | "DeepSeek-V4.1-Flash"
+    | "GLM-5.3"
+    | "GLM-5.3-Flash"
+    | "Qwen3.8-27B"
+    | "Qwen3.8-Flash-Next";
   event_id: string;
   metric:
     | "request_count"
@@ -191,7 +239,15 @@ export type Receipt = {
   view_schema_version: "1";
   submission_key: string;
   run_id: string;
-  model_id: "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+  model_id:
+    | "GLM-5.2"
+    | "Qwen3.6-27B"
+    | "DeepSeek-V4-Flash-0731"
+    | "DeepSeek-V4.1-Flash"
+    | "GLM-5.3"
+    | "GLM-5.3-Flash"
+    | "Qwen3.8-27B"
+    | "Qwen3.8-Flash-Next";
   status: "queued" | "running" | "completed" | "no_valid_rows" | "failed" | "interrupted";
   created_at: string;
   started_at: string | null;
@@ -207,7 +263,15 @@ export type Location = (string | number)[];
 export type Message = string;
 export type ErrorType = string;
 export type Detail = ValidationError[];
-export type ModelId = "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+export type ModelId =
+  | "GLM-5.2"
+  | "Qwen3.6-27B"
+  | "DeepSeek-V4-Flash-0731"
+  | "DeepSeek-V4.1-Flash"
+  | "GLM-5.3"
+  | "GLM-5.3-Flash"
+  | "Qwen3.8-27B"
+  | "Qwen3.8-Flash-Next";
 export type Revision = number;
 export type BlockSize = number;
 export type BlockSizeUnit = "simulation_input_tokens";
@@ -219,7 +283,15 @@ export type CacheMode = "full_block" | "full_block_approximation" | "qwen_hybrid
 export type ModelAliases = string[];
 export type EncodingProfile = string;
 export type Appid = string;
-export type ModelId1 = "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+export type ModelId1 =
+  | "GLM-5.2"
+  | "Qwen3.6-27B"
+  | "DeepSeek-V4-Flash-0731"
+  | "DeepSeek-V4.1-Flash"
+  | "GLM-5.3"
+  | "GLM-5.3-Flash"
+  | "Qwen3.8-27B"
+  | "Qwen3.8-Flash-Next";
 export type RuleId = string;
 export type ExpectedRevision = number;
 export type Metric = string;
@@ -230,7 +302,15 @@ export type Route = ("prefix_analysis" | "length_analysis" | "signal_only") | nu
 export type MeasurementSignature = string;
 export type RunId = string;
 export type FileRef = string;
-export type ModelId2 = "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+export type ModelId2 =
+  | "GLM-5.2"
+  | "Qwen3.6-27B"
+  | "DeepSeek-V4-Flash-0731"
+  | "DeepSeek-V4.1-Flash"
+  | "GLM-5.3"
+  | "GLM-5.3-Flash"
+  | "Qwen3.8-27B"
+  | "Qwen3.8-Flash-Next";
 export type Status1 = "queued" | "running" | "completed" | "no_valid_rows" | "failed" | "interrupted";
 export type CreatedAt = string;
 export type StartedAt = string | null;
@@ -243,7 +323,15 @@ export type Result = {
   [k: string]: unknown;
 } | null;
 export type FileRef1 = string;
-export type ModelId3 = "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+export type ModelId3 =
+  | "GLM-5.2"
+  | "Qwen3.6-27B"
+  | "DeepSeek-V4-Flash-0731"
+  | "DeepSeek-V4.1-Flash"
+  | "GLM-5.3"
+  | "GLM-5.3-Flash"
+  | "Qwen3.8-27B"
+  | "Qwen3.8-Flash-Next";
 export type BlockSize1 = number | null;
 export type CpWorldSize1 = number | null;
 export type Mtp1 = boolean | null;
@@ -489,7 +577,15 @@ export interface MeasurementSignatures {
  */
 export interface GroupMetrics {
   appid: string;
-  model_id: "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+  model_id:
+    | "GLM-5.2"
+    | "Qwen3.6-27B"
+    | "DeepSeek-V4-Flash-0731"
+    | "DeepSeek-V4.1-Flash"
+    | "GLM-5.3"
+    | "GLM-5.3-Flash"
+    | "Qwen3.8-27B"
+    | "Qwen3.8-Flash-Next";
   request_count: string;
   totals: Totals;
   quantiles: {
@@ -651,7 +747,15 @@ export interface SnapshotIdentity {
   view_schema_version: "1";
   run_id: string;
   appid: string;
-  model_id: "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+  model_id:
+    | "GLM-5.2"
+    | "Qwen3.6-27B"
+    | "DeepSeek-V4-Flash-0731"
+    | "DeepSeek-V4.1-Flash"
+    | "GLM-5.3"
+    | "GLM-5.3-Flash"
+    | "Qwen3.8-27B"
+    | "Qwen3.8-Flash-Next";
   publish_seq: string;
 }
 /**
@@ -727,7 +831,15 @@ export interface ViewSnapshot {
  */
 export interface CatalogItem {
   appid: string;
-  model_id: "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+  model_id:
+    | "GLM-5.2"
+    | "Qwen3.6-27B"
+    | "DeepSeek-V4-Flash-0731"
+    | "DeepSeek-V4.1-Flash"
+    | "GLM-5.3"
+    | "GLM-5.3-Flash"
+    | "Qwen3.8-27B"
+    | "Qwen3.8-Flash-Next";
   active_run_id: string;
   publish_seq: string;
   published_at: string;
@@ -764,7 +876,15 @@ export interface CatalogResponse {
  */
 export interface PublishedRun {
   run_id: string;
-  model_id: "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+  model_id:
+    | "GLM-5.2"
+    | "Qwen3.6-27B"
+    | "DeepSeek-V4-Flash-0731"
+    | "DeepSeek-V4.1-Flash"
+    | "GLM-5.3"
+    | "GLM-5.3-Flash"
+    | "Qwen3.8-27B"
+    | "Qwen3.8-Flash-Next";
   publish_seq: string;
   published_at: string;
   status: "completed" | "no_valid_rows";
@@ -807,7 +927,15 @@ export interface ResultPublishedEvent {
   service_instance_id: string;
   view_schema_version: "1";
   run_id: string;
-  model_id: "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+  model_id:
+    | "GLM-5.2"
+    | "Qwen3.6-27B"
+    | "DeepSeek-V4-Flash-0731"
+    | "DeepSeek-V4.1-Flash"
+    | "GLM-5.3"
+    | "GLM-5.3-Flash"
+    | "Qwen3.8-27B"
+    | "Qwen3.8-Flash-Next";
   publish_seq: string;
   published_at: string;
   status: "completed" | "no_valid_rows";
@@ -820,7 +948,15 @@ export interface RunTerminalEvent {
   service_instance_id: string;
   view_schema_version: "1";
   run_id: string;
-  model_id: "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+  model_id:
+    | "GLM-5.2"
+    | "Qwen3.6-27B"
+    | "DeepSeek-V4-Flash-0731"
+    | "DeepSeek-V4.1-Flash"
+    | "GLM-5.3"
+    | "GLM-5.3-Flash"
+    | "Qwen3.8-27B"
+    | "Qwen3.8-Flash-Next";
   event_seq: string;
   status: "failed" | "interrupted";
   error_code: string;
@@ -952,7 +1088,15 @@ export interface RequestsPage {
   next_offset: string | null;
   run_id: string;
   appid: string;
-  model_id: "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+  model_id:
+    | "GLM-5.2"
+    | "Qwen3.6-27B"
+    | "DeepSeek-V4-Flash-0731"
+    | "DeepSeek-V4.1-Flash"
+    | "GLM-5.3"
+    | "GLM-5.3-Flash"
+    | "Qwen3.8-27B"
+    | "Qwen3.8-Flash-Next";
   filter: LengthFilter;
   sort: RequestSort;
   items: RequestRow[];
@@ -1011,7 +1155,15 @@ export interface RequestDetail {
   view_schema_version: "1";
   run_id: string;
   appid: string;
-  model_id: "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+  model_id:
+    | "GLM-5.2"
+    | "Qwen3.6-27B"
+    | "DeepSeek-V4-Flash-0731"
+    | "DeepSeek-V4.1-Flash"
+    | "GLM-5.3"
+    | "GLM-5.3-Flash"
+    | "Qwen3.8-27B"
+    | "Qwen3.8-Flash-Next";
   request: RequestFact;
   body_preview: BodyPreview;
   evidence_summary: EvidenceSummary;
@@ -1074,7 +1226,15 @@ export interface SignalsPage {
   next_offset: string | null;
   run_id: string;
   appid: string;
-  model_id: "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+  model_id:
+    | "GLM-5.2"
+    | "Qwen3.6-27B"
+    | "DeepSeek-V4-Flash-0731"
+    | "DeepSeek-V4.1-Flash"
+    | "GLM-5.3"
+    | "GLM-5.3-Flash"
+    | "Qwen3.8-27B"
+    | "Qwen3.8-Flash-Next";
   items: Signal[];
 }
 /**
@@ -1083,7 +1243,15 @@ export interface SignalsPage {
  */
 export interface Submission {
   file_ref: string;
-  model_id: "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+  model_id:
+    | "GLM-5.2"
+    | "Qwen3.6-27B"
+    | "DeepSeek-V4-Flash-0731"
+    | "DeepSeek-V4.1-Flash"
+    | "GLM-5.3"
+    | "GLM-5.3-Flash"
+    | "Qwen3.8-27B"
+    | "Qwen3.8-Flash-Next";
   submission_key?: string;
 }
 /**
@@ -1107,7 +1275,15 @@ export interface ExportMetadata {
   view_schema_version: "1";
   run_id: string;
   appid: string;
-  model_id: "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+  model_id:
+    | "GLM-5.2"
+    | "Qwen3.6-27B"
+    | "DeepSeek-V4-Flash-0731"
+    | "DeepSeek-V4.1-Flash"
+    | "GLM-5.3"
+    | "GLM-5.3-Flash"
+    | "Qwen3.8-27B"
+    | "Qwen3.8-Flash-Next";
   input_sha256: string;
   settings_sha256: string;
   data_range_utc: DataRange;

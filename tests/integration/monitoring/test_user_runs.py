@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from conftest import csv_bytes, valid_row
 
+from tokenscope.domain import DEFAULT_SETTINGS
 from tokenscope.errors import TokenScopeError
 from tokenscope.monitoring.pipeline import file_digest
 from tokenscope.user_monitoring.contracts import Bind, Submit
@@ -11,7 +12,16 @@ from tokenscope.user_monitoring.service import UserRunService
 
 
 def submitted(service, model="GLM-5.2", common="GLM-V5.2"):
-    raw = json.dumps({"messages": [{"role": "user", "content": "shared prefix " * 2000}]})
+    raw = json.dumps(
+        {
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "shared prefix " * max(2000, DEFAULT_SETTINGS[model].block_size * 3),
+                }
+            ]
+        }
+    )
     (service.inputs.root / "user.csv").write_bytes(
         csv_bytes(
             [valid_row(hash_id="dup", appid=appid, request_input=raw) for appid in ("a", "b", "a")]

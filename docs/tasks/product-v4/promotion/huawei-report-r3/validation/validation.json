@@ -1,0 +1,327 @@
+{
+  "date": "2026-11-20",
+  "errors": [],
+  "network": [],
+  "layouts": [
+    {
+      "page": "page-1",
+      "viewport": {
+        "width": 1664,
+        "height": 1040
+      },
+      "overflow": [],
+      "outside": [],
+      "documentOverflow": false
+    },
+    {
+      "page": "page-2",
+      "viewport": {
+        "width": 1664,
+        "height": 1040
+      },
+      "overflow": [],
+      "outside": [],
+      "documentOverflow": false
+    },
+    {
+      "page": "page-3",
+      "viewport": {
+        "width": 1664,
+        "height": 1040
+      },
+      "overflow": [],
+      "outside": [],
+      "documentOverflow": false
+    },
+    {
+      "page": "page-4",
+      "viewport": {
+        "width": 1664,
+        "height": 1040
+      },
+      "overflow": [],
+      "outside": [],
+      "documentOverflow": false
+    },
+    {
+      "page": "page-5",
+      "viewport": {
+        "width": 1664,
+        "height": 1040
+      },
+      "overflow": [],
+      "outside": [],
+      "documentOverflow": false
+    },
+    {
+      "page": "page-6",
+      "viewport": {
+        "width": 1664,
+        "height": 1040
+      },
+      "overflow": [],
+      "outside": [],
+      "documentOverflow": false
+    },
+    {
+      "page": "page-1",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "overflow": [],
+      "outside": [],
+      "documentOverflow": false
+    },
+    {
+      "page": "page-2",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "overflow": [],
+      "outside": [],
+      "documentOverflow": false
+    },
+    {
+      "page": "page-3",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "overflow": [],
+      "outside": [],
+      "documentOverflow": false
+    },
+    {
+      "page": "page-4",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "overflow": [],
+      "outside": [],
+      "documentOverflow": false
+    },
+    {
+      "page": "page-5",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "overflow": [],
+      "outside": [],
+      "documentOverflow": false
+    },
+    {
+      "page": "page-6",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "overflow": [],
+      "outside": [],
+      "documentOverflow": false
+    },
+    {
+      "page": "page-1",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "overflow": [],
+      "outside": [],
+      "documentOverflow": false
+    },
+    {
+      "page": "page-2",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "overflow": [],
+      "outside": [],
+      "documentOverflow": false
+    },
+    {
+      "page": "page-3",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "overflow": [],
+      "outside": [],
+      "documentOverflow": false
+    },
+    {
+      "page": "page-4",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "overflow": [],
+      "outside": [],
+      "documentOverflow": false
+    },
+    {
+      "page": "page-5",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "overflow": [],
+      "outside": [],
+      "documentOverflow": false
+    },
+    {
+      "page": "page-6",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "overflow": [],
+      "outside": [],
+      "documentOverflow": false
+    }
+  ],
+  "interactions": {
+    "3": true,
+    "6": true,
+    "Home": true,
+    "ArrowRight": true,
+    "ArrowLeft": true,
+    "End": true,
+    "PageDown": true,
+    "PageUp": true,
+    "endDisabled": true,
+    "previous": true,
+    "next": true,
+    "notes-0": true,
+    "notes-1": true,
+    "notes-2": true,
+    "notes-3": true,
+    "notes-4": true,
+    "notes-5": true,
+    "escape": true,
+    "fullscreen": true,
+    "exitFullscreen": true,
+    "printButton": true,
+    "printSix": true,
+    "hash": true
+  },
+  "structure": {
+    "slides": 6,
+    "points": 77,
+    "notes": 6,
+    "tabs": 6,
+    "duplicateIds": [],
+    "titles": [
+      "现网流量分析与优化机会",
+      "ICSL：业务现状与优化目标",
+      "缺乏识别问题的工具",
+      "缺乏可执行的优化方案",
+      "ICSL：动态字段治理与优化效果",
+      "TokenScope:面向KV Cache优化Token吞吐效率与业务体验"
+    ],
+    "links": [
+      "http://localhost:18002/#/users?run=ur-104155b7b5e947d6ac4504e5e5637fd8&appid=com.huawei.icsl.base&revision=66f89935ddcae6efdf5eea6786765ff112c21005f3e9b04c5883c6d75630dc82",
+      "../../../traffic/PRODUCTION_TRAFFIC_AND_USER_OPTIMIZATION.html",
+      "../../../maas/SCENARIO_ROUTING_MAAS_ARCHITECTURE.html",
+      "../../../../delivery/V3_C04_SUPPLEMENT_REVIEW_AND_CLOSE_20261113.md",
+      "../../../../../huawei/HUAWEI_V4_TRAFFIC_R2_STAGE2_TOOL_EVIDENCE.md",
+      "../../../../../huawei/HUAWEI_V4_P3_5_TWO_HOUR_REPLAY_RESULTS.md",
+      "../../../../../huawei/HUAWEI_V3_C04_ACCEPTANCE_REPORT.md",
+      "../../../../../huawei/TOKENSCOPE_PROMOTION_READONLY_20261109.md",
+      "http://localhost:18002/#/users?run=ur-07c8abc2e3ea49438cb018cf53bcaa97&appid=S00000000000000000000000000000773&revision=4eaa33edb665be3e709af4fa3fc2bf75c98d96e122dbb4a79bdf5788c90ded63",
+      "../../../reviews/SIX_PAGE_REPORT_ALIGNMENT_20261120.md",
+      "../../../reviews/ICSL_REAL_CASE_EVIDENCE_20261120.md",
+      "../../../../../../evidence/huawei/2026-11-20/ICSL_PEICT_IPA_IDEAL_KV_ANALYSIS_ORIGINAL.md",
+      "../../../../monitoring/v2-user/TTFT_FRONTEND_HANDOFF.md",
+      "../../../reviews/SIX_PAGE_REPORT_ALIGNMENT_20261120.md",
+      "../../../reviews/ICSL_REAL_CASE_EVIDENCE_20261120.md",
+      "../../../../../../evidence/huawei/2026-11-20/ICSL_PEICT_IPA_IDEAL_KV_ANALYSIS_ORIGINAL.md",
+      "../../../../monitoring/v2-user/TTFT_FRONTEND_HANDOFF.md",
+      "../../../reviews/SIX_PAGE_REPORT_ALIGNMENT_20261120.md",
+      "../../../reviews/ICSL_REAL_CASE_EVIDENCE_20261120.md",
+      "../../../../../../evidence/huawei/2026-11-20/ICSL_PEICT_IPA_IDEAL_KV_ANALYSIS_ORIGINAL.md",
+      "../../../../monitoring/v2-user/TTFT_FRONTEND_HANDOFF.md",
+      "../../../../../../../llm-slo-scheduler/docs/reports/FGJSQ_COLLEAGUE_BRIEF_20261118.html",
+      "../../../reviews/SIX_PAGE_REPORT_ALIGNMENT_20261120.md",
+      "../../../reviews/ICSL_REAL_CASE_EVIDENCE_20261120.md",
+      "../../../../../../evidence/huawei/2026-11-20/ICSL_PEICT_IPA_IDEAL_KV_ANALYSIS_ORIGINAL.md",
+      "../../../../monitoring/v2-user/TTFT_FRONTEND_HANDOFF.md",
+      "../../../reviews/SIX_PAGE_REPORT_ALIGNMENT_20261120.md",
+      "../../../reviews/ICSL_REAL_CASE_EVIDENCE_20261120.md",
+      "../../../../../../evidence/huawei/2026-11-20/ICSL_PEICT_IPA_IDEAL_KV_ANALYSIS_ORIGINAL.md",
+      "../../../../monitoring/v2-user/TTFT_FRONTEND_HANDOFF.md",
+      "../../../reviews/SIX_PAGE_REPORT_ALIGNMENT_20261120.md",
+      "../../../reviews/ICSL_REAL_CASE_EVIDENCE_20261120.md",
+      "../../../../../../evidence/huawei/2026-11-20/ICSL_PEICT_IPA_IDEAL_KV_ANALYSIS_ORIGINAL.md",
+      "../../../../monitoring/v2-user/TTFT_FRONTEND_HANDOFF.md"
+    ]
+  },
+  "links": [
+    {
+      "href": "../../../traffic/PRODUCTION_TRAFFIC_AND_USER_OPTIMIZATION.html",
+      "exists": true
+    },
+    {
+      "href": "../../../maas/SCENARIO_ROUTING_MAAS_ARCHITECTURE.html",
+      "exists": true
+    },
+    {
+      "href": "../../../../delivery/V3_C04_SUPPLEMENT_REVIEW_AND_CLOSE_20261113.md",
+      "exists": true
+    },
+    {
+      "href": "../../../../../huawei/HUAWEI_V4_TRAFFIC_R2_STAGE2_TOOL_EVIDENCE.md",
+      "exists": true
+    },
+    {
+      "href": "../../../../../huawei/HUAWEI_V4_P3_5_TWO_HOUR_REPLAY_RESULTS.md",
+      "exists": true
+    },
+    {
+      "href": "../../../../../huawei/HUAWEI_V3_C04_ACCEPTANCE_REPORT.md",
+      "exists": true
+    },
+    {
+      "href": "../../../../../huawei/TOKENSCOPE_PROMOTION_READONLY_20261109.md",
+      "exists": true
+    },
+    {
+      "href": "../../../reviews/SIX_PAGE_REPORT_ALIGNMENT_20261120.md",
+      "exists": true
+    },
+    {
+      "href": "../../../reviews/ICSL_REAL_CASE_EVIDENCE_20261120.md",
+      "exists": true
+    },
+    {
+      "href": "../../../../../../evidence/huawei/2026-11-20/ICSL_PEICT_IPA_IDEAL_KV_ANALYSIS_ORIGINAL.md",
+      "exists": true
+    },
+    {
+      "href": "../../../../monitoring/v2-user/TTFT_FRONTEND_HANDOFF.md",
+      "exists": true
+    },
+    {
+      "href": "../../../../../../../llm-slo-scheduler/docs/reports/FGJSQ_COLLEAGUE_BRIEF_20261118.html",
+      "exists": true
+    }
+  ],
+  "content": {
+    "opening": true,
+    "smallCoverage": true,
+    "target": true,
+    "tools": true,
+    "analyzers": true,
+    "outcomes": true,
+    "noSyntheticNumbers": true,
+    "title": true,
+    "notesScope": true
+  },
+  "sha256": "0e6d2c834699bc64df4623d53e3f6b8351bb975685752bc2a23ac0d448c3b01e",
+  "originalPreserved": true,
+  "pass": true
+}

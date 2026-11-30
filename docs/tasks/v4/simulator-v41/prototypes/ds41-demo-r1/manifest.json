@@ -1,0 +1,26 @@
+{
+  "scope": "standalone_demo_only_not_product_e2e",
+  "session_id": "01a1f7b1-dedb-7791-aa6d-e37ecbd505d4",
+  "head": "40e5301f1721c9c2a7e3aa642d8395edf8d43c26",
+  "demo": {
+    "check.cjs": "135bad9d8b96f70a11e36988e02fd639a8f41e8f206f59ce8589bf80712e7880",
+    "demo.css": "612d73a1c75e2cc67123af3fa7930540db009a253c39c985c6008455c17a49c6",
+    "demo.js": "eb20e88b362b66b2124be971c352254f49fd45cecaa75e9c649b46341b985cf9",
+    "index.html": "4be7b50646bac91fad1669a11874d53f49cd2104ff44de80d1fb6329855c217f",
+    "package.json": "68eaf9e317c85d106ad2a62fea035f014c235d36dfd5e35ef43e97f8cd413940"
+  },
+  "read_only_references": {
+    "apps/viewer/src/styles/base.css": "777d3cdc0120f3261494303400e8d3b53ebc0990eb1cd4177d2d02c84f23c51e",
+    "apps/viewer/src/components/app-shell.css": "610f418857bd39783cb297cdfeb5f82595f1df1ee4485ec9bade534207583f20",
+    "apps/viewer/src/features/v2/v2.css": "5155637e9ab6a23e4ef591954eae7e4006b8dd4f449bb2463f2fd22ee5afe265",
+    "src/tokenscope/domain.py": "b235a9f554ab6273e5bf414f81b1d4476f04b0d29e1169a6616d7bfd4f4655a4",
+    "src/tokenscope/monitoring/simulation.py": "10e6d20ee0b8e2886e57d241a80bae69a1f0aa607896f484827df47550a0be17",
+    "env/encoding-assets.lock.json": "be74503d8a507066cb7a3d6797ba6481b0b9fd716bbbfcff8003c3cddd4e5c98"
+  },
+  "validation": {
+    "attempt": "artifacts/validation/simulator-v41/V41-B00/demo-r1-20261124-02",
+    "check_sha256": "5c9b0d16e544dafb615d057fca187621baa03625ab28476e884f69739ceb7fdb",
+    "status": "PASS",
+    "checks": 19
+  }
+}

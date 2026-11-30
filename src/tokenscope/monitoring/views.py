@@ -13,10 +13,23 @@ from tokenscope.monitoring.view_models import canonical, page, sha, utc_ns, wire
 from tokenscope.monitoring.view_projection import SORTS, location
 
 
+EVIDENCE_SUMMARY_KEYS = (
+    "raw_json_sha256",
+    "rendered_sha256",
+    "rendered_characters",
+    "rendered_utf8_bytes",
+    "special_ranges_unit",
+    "special_ranges_semantics",
+    "source_attribution",
+    "source_attribution_status",
+)
+
+
 class MonitoringViewService:
-    def __init__(self, control: Any, root: Path) -> None:
+    def __init__(self, control: Any, root: Path, assets: Any | None = None) -> None:
         self.control = control
         self.root = root
+        self.assets = assets
 
     def group(self, run_id: str, appid: str) -> dict[str, Any]:
         with self.control.connect() as db:
@@ -194,17 +207,39 @@ class MonitoringViewService:
         if row is None:
             raise TokenScopeError("VIEW_ARTIFACT_UNAVAILABLE", "Stored evidence unavailable", 503)
         evidence = json.loads(row[0])
-        summary = {
-            k: wire(v)
-            for k, v in evidence.items()
-            if k not in ("special_ranges", "source_fields", "effective_options")
-        }
+        summary = {k: wire(evidence[k]) for k in EVIDENCE_SUMMARY_KEYS if k in evidence}
+        special_count = (
+            evidence["special_ranges_count"]
+            if "special_ranges_count" in evidence
+            else len(evidence["special_ranges"])
+        )
+        fields_count = (
+            evidence["source_fields_count"]
+            if "source_fields_count" in evidence
+            else len(evidence["source_fields"])
+        )
         summary.update(
-            special_ranges_count=str(len(evidence["special_ranges"])),
-            source_fields_count=str(len(evidence["source_fields"])),
+            special_ranges_count=str(special_count),
+            source_fields_count=str(fields_count),
             effective_options_json=canonical(evidence["effective_options"]).decode(),
         )
         return summary, evidence
+
+    def _derive_evidence_section(self, run_id: str, index: int, section: str) -> list[Any]:
+        """Pure read-only on-demand derivation for slim evidence_schema_version=2 (never runs ModelEncoder)."""
+        if section != "source_fields":
+            raise TokenScopeError(
+                "VIEW_ARTIFACT_UNAVAILABLE", "Stored special_ranges unavailable", 503
+            )
+        with self.original(run_id) as db:
+            row = db.execute(
+                "SELECT request_input FROM request_records WHERE source_record_index=?", (index,)
+            ).fetchone()
+        if row is None:
+            raise TokenScopeError("VIEW_ARTIFACT_UNAVAILABLE", "Stored request unavailable", 503)
+        from tokenscope.encoding.models import source_fields
+
+        return list(source_fields(json.loads(row[0])))
 
     def detail(self, run_id: str, appid: str, index: int) -> dict[str, Any]:
         ident, fact = self.request_identity(run_id, appid, index)
@@ -261,7 +296,11 @@ class MonitoringViewService:
         page(offset, limit, 0)
         ident, fact = self.request_identity(run_id, appid, index)
         summary, original = self.stored_evidence(run_id, index)
-        values = original[section]
+        values = (
+            original[section]
+            if section in original
+            else self._derive_evidence_section(run_id, index, section)
+        )
         items = values[offset : offset + limit]
         if section == "special_ranges":
             items = [dict(start=str(x[0]), end=str(x[1])) for x in items]
@@ -274,6 +313,178 @@ class MonitoringViewService:
             "section": section,
             "summary": summary,
             "items": items,
+        }
+
+    def quality_provenance(
+        self,
+        run_id: str,
+        *,
+        scope: str = "file",
+        appid: str | None = None,
+        user_run_id: str | None = None,
+        index_revision: str | None = None,
+    ) -> dict[str, Any]:
+        """D1 P2 QualityProvenanceV2 with legacy v1 read-only compatibility."""
+        if scope not in ("file", "appid"):
+            raise TokenScopeError("INVALID_ARGUMENT", "scope must be file or appid", 422)
+        if scope == "appid" and not appid:
+            raise TokenScopeError("INVALID_ARGUMENT", "appid is required when scope=appid", 422)
+        if scope == "file" and appid is not None:
+            raise TokenScopeError("INVALID_ARGUMENT", "appid must be omitted when scope=file", 422)
+        with self.control.connect() as db:
+            instance_id = identity(db, require_ready=False)["service_instance_id"]
+        result = self.control.result(run_id)
+        file_prov = result.get("quality_provenance")
+        if scope == "file":
+            if isinstance(file_prov, dict) and (
+                file_prov.get("provenance_version") == "quality-provenance-2"
+            ):
+                return {
+                    "service_instance_id": instance_id,
+                    "provenance_version": "quality-provenance-2",
+                    "scope": "file",
+                    "base_run_id": run_id,
+                    "user_run_id": user_run_id,
+                    "index_revision": index_revision,
+                    "appid": None,
+                    "records_read": str(file_prov["records_read"]),
+                    "encoded_valid": str(file_prov["encoded_valid"]),
+                    "skipped_rows": str(file_prov["skipped_rows"]),
+                    "duplicate_hash_id_rows": str(file_prov["duplicate_hash_id_rows"]),
+                    "unattributed_file_skips_in_file_scope": False,
+                    "rejected_by_stage": {
+                        k: str(file_prov["rejected_by_stage"][k])
+                        for k in ("csv", "syntax", "schema", "encoding")
+                    },
+                    "normalization": dict(file_prov["normalization"]),
+                }
+            # Legacy V4.1 run without staged provenance
+            q = result["quality"]
+            enc_rejected = 0
+            try:
+                with self.original(run_id) as db:
+                    enc_rejected = db.execute(
+                        "SELECT count(*) FROM request_records r LEFT JOIN encoded_requests e "
+                        "USING(source_record_index) WHERE e.source_record_index IS NULL"
+                    ).fetchone()[0]
+            except sqlite3.Error:
+                pass
+            return {
+                "service_instance_id": instance_id,
+                "provenance_version": "legacy_v1_compat",
+                "scope": "file",
+                "base_run_id": run_id,
+                "user_run_id": user_run_id,
+                "index_revision": index_revision,
+                "appid": None,
+                "records_read": str(q["records_read"]),
+                "encoded_valid": str(q["valid_requests"]),
+                "skipped_rows": str(q["skipped_rows"]),
+                "duplicate_hash_id_rows": str(q["duplicate_hash_id_rows"]),
+                "unattributed_file_skips_in_file_scope": False,
+                "rejected_by_stage": {
+                    "csv": None,
+                    "syntax": None,
+                    "schema": None,
+                    "encoding": str(enc_rejected),
+                },
+                "normalization": {
+                    "rule_version": None,
+                    "repaired_fields": [],
+                    "syntax_repaired_leading_zero": None,
+                    "repaired_and_encoded": None,
+                    "repaired_then_rejected_schema": None,
+                    "repaired_then_rejected_encoding": None,
+                },
+            }
+
+        # scope == "appid": strictly known-appid rows only, never apportion file-level bad lines.
+        assert appid is not None
+        with self.original(run_id) as db:
+            cols = {row[1] for row in db.execute("PRAGMA table_info(request_records)")}
+            has_norm = "normalization_json" in cols
+            encoded_valid = db.execute(
+                "SELECT count(*) FROM request_records r JOIN encoded_requests e "
+                "USING(source_record_index) WHERE r.appid=?",
+                (appid,),
+            ).fetchone()[0]
+            distinct = db.execute(
+                "SELECT count(DISTINCT r.hash_id) FROM request_records r JOIN encoded_requests e "
+                "USING(source_record_index) WHERE r.appid=?",
+                (appid,),
+            ).fetchone()[0]
+            enc_rejected = db.execute(
+                "SELECT count(*) FROM request_records r LEFT JOIN encoded_requests e "
+                "USING(source_record_index) WHERE r.appid=? AND e.source_record_index IS NULL",
+                (appid,),
+            ).fetchone()[0]
+            if not has_norm or not isinstance(file_prov, dict):
+                return {
+                    "service_instance_id": instance_id,
+                    "provenance_version": "legacy_v1_compat",
+                    "scope": "appid",
+                    "base_run_id": run_id,
+                    "user_run_id": user_run_id,
+                    "index_revision": index_revision,
+                    "appid": appid,
+                    "records_read": None,
+                    "encoded_valid": str(encoded_valid),
+                    "skipped_rows": None,
+                    "duplicate_hash_id_rows": str(encoded_valid - distinct),
+                    "unattributed_file_skips_in_file_scope": True,
+                    "rejected_by_stage": {
+                        "csv": None,
+                        "syntax": None,
+                        "schema": None,
+                        "encoding": str(enc_rejected),
+                    },
+                    "normalization": {
+                        "rule_version": None,
+                        "repaired_fields": [],
+                        "syntax_repaired_leading_zero": None,
+                        "repaired_and_encoded": None,
+                        "repaired_then_rejected_schema": None,
+                        "repaired_then_rejected_encoding": None,
+                    },
+                }
+            rep_enc = db.execute(
+                "SELECT count(*) FROM request_records r JOIN encoded_requests e "
+                "USING(source_record_index) WHERE r.appid=? AND r.normalization_json IS NOT NULL",
+                (appid,),
+            ).fetchone()[0]
+            rep_rej_enc = db.execute(
+                "SELECT count(*) FROM request_records r LEFT JOIN encoded_requests e "
+                "USING(source_record_index) WHERE r.appid=? AND e.source_record_index IS NULL "
+                "AND r.normalization_json IS NOT NULL",
+                (appid,),
+            ).fetchone()[0]
+        return {
+            "service_instance_id": instance_id,
+            "provenance_version": "quality-provenance-2",
+            "scope": "appid",
+            "base_run_id": run_id,
+            "user_run_id": user_run_id,
+            "index_revision": index_revision,
+            "appid": appid,
+            "records_read": None,
+            "encoded_valid": str(encoded_valid),
+            "skipped_rows": None,
+            "duplicate_hash_id_rows": str(encoded_valid - distinct),
+            "unattributed_file_skips_in_file_scope": True,
+            "rejected_by_stage": {
+                "csv": None,
+                "syntax": None,
+                "schema": None,
+                "encoding": str(enc_rejected),
+            },
+            "normalization": {
+                "rule_version": "leading-zero-v1",
+                "repaired_fields": ["temperature", "top_p"],
+                "syntax_repaired_leading_zero": str(rep_enc + rep_rej_enc),
+                "repaired_and_encoded": str(rep_enc),
+                "repaired_then_rejected_schema": None,
+                "repaired_then_rejected_encoding": str(rep_rej_enc),
+            },
         }
 
     def signals(self, run_id: str, appid: str, offset: int, limit: int) -> dict[str, Any]:

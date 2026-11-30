@@ -127,7 +127,12 @@
           "enum": [
             "GLM-5.2",
             "Qwen3.6-27B",
-            "DeepSeek-V4-Flash-0731"
+            "DeepSeek-V4-Flash-0731",
+            "DeepSeek-V4.1-Flash",
+            "GLM-5.3",
+            "GLM-5.3-Flash",
+            "Qwen3.8-27B",
+            "Qwen3.8-Flash-Next"
           ]
         },
         "revision": {
@@ -250,6 +255,99 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "model_id": {
+                "const": "DeepSeek-V4.1-Flash"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "cache_mode": {
+                "enum": [
+                  "full_block_approximation",
+                  "deepseek_hybrid"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "model_id": {
+                "const": "GLM-5.3"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "cache_mode": {
+                "enum": [
+                  "full_block"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "model_id": {
+                "const": "GLM-5.3-Flash"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "cache_mode": {
+                "enum": [
+                  "full_block_approximation"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "model_id": {
+                "const": "Qwen3.8-27B"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "cache_mode": {
+                "enum": [
+                  "full_block_approximation",
+                  "qwen_hybrid"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "model_id": {
+                "const": "Qwen3.8-Flash-Next"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "cache_mode": {
+                "enum": [
+                  "full_block_approximation",
+                  "qwen_hybrid"
+                ]
+              }
+            }
+          }
         }
       ]
     },
@@ -356,7 +454,12 @@
           "enum": [
             "GLM-5.2",
             "Qwen3.6-27B",
-            "DeepSeek-V4-Flash-0731"
+            "DeepSeek-V4-Flash-0731",
+            "DeepSeek-V4.1-Flash",
+            "GLM-5.3",
+            "GLM-5.3-Flash",
+            "Qwen3.8-27B",
+            "Qwen3.8-Flash-Next"
           ]
         },
         "rule_id": {
@@ -515,7 +618,12 @@
           "enum": [
             "GLM-5.2",
             "Qwen3.6-27B",
-            "DeepSeek-V4-Flash-0731"
+            "DeepSeek-V4-Flash-0731",
+            "DeepSeek-V4.1-Flash",
+            "GLM-5.3",
+            "GLM-5.3-Flash",
+            "Qwen3.8-27B",
+            "Qwen3.8-Flash-Next"
           ]
         },
         "rule_id": {
@@ -980,7 +1088,12 @@
           "enum": [
             "GLM-5.2",
             "Qwen3.6-27B",
-            "DeepSeek-V4-Flash-0731"
+            "DeepSeek-V4-Flash-0731",
+            "DeepSeek-V4.1-Flash",
+            "GLM-5.3",
+            "GLM-5.3-Flash",
+            "Qwen3.8-27B",
+            "Qwen3.8-Flash-Next"
           ]
         },
         "request_count": {
@@ -1455,7 +1568,12 @@
           "enum": [
             "GLM-5.2",
             "Qwen3.6-27B",
-            "DeepSeek-V4-Flash-0731"
+            "DeepSeek-V4-Flash-0731",
+            "DeepSeek-V4.1-Flash",
+            "GLM-5.3",
+            "GLM-5.3-Flash",
+            "Qwen3.8-27B",
+            "Qwen3.8-Flash-Next"
           ]
         },
         "publish_seq": {
@@ -1686,7 +1804,12 @@
           "enum": [
             "GLM-5.2",
             "Qwen3.6-27B",
-            "DeepSeek-V4-Flash-0731"
+            "DeepSeek-V4-Flash-0731",
+            "DeepSeek-V4.1-Flash",
+            "GLM-5.3",
+            "GLM-5.3-Flash",
+            "Qwen3.8-27B",
+            "Qwen3.8-Flash-Next"
           ]
         },
         "active_run_id": {
@@ -1800,7 +1923,12 @@
           "enum": [
             "GLM-5.2",
             "Qwen3.6-27B",
-            "DeepSeek-V4-Flash-0731"
+            "DeepSeek-V4-Flash-0731",
+            "DeepSeek-V4.1-Flash",
+            "GLM-5.3",
+            "GLM-5.3-Flash",
+            "Qwen3.8-27B",
+            "Qwen3.8-Flash-Next"
           ]
         },
         "publish_seq": {
@@ -1931,7 +2059,12 @@
           "enum": [
             "GLM-5.2",
             "Qwen3.6-27B",
-            "DeepSeek-V4-Flash-0731"
+            "DeepSeek-V4-Flash-0731",
+            "DeepSeek-V4.1-Flash",
+            "GLM-5.3",
+            "GLM-5.3-Flash",
+            "Qwen3.8-27B",
+            "Qwen3.8-Flash-Next"
           ]
         },
         "publish_seq": {
@@ -1981,7 +2114,12 @@
           "enum": [
             "GLM-5.2",
             "Qwen3.6-27B",
-            "DeepSeek-V4-Flash-0731"
+            "DeepSeek-V4-Flash-0731",
+            "DeepSeek-V4.1-Flash",
+            "GLM-5.3",
+            "GLM-5.3-Flash",
+            "Qwen3.8-27B",
+            "Qwen3.8-Flash-Next"
           ]
         },
         "event_seq": {
@@ -2316,7 +2454,12 @@
           "enum": [
             "GLM-5.2",
             "Qwen3.6-27B",
-            "DeepSeek-V4-Flash-0731"
+            "DeepSeek-V4-Flash-0731",
+            "DeepSeek-V4.1-Flash",
+            "GLM-5.3",
+            "GLM-5.3-Flash",
+            "Qwen3.8-27B",
+            "Qwen3.8-Flash-Next"
           ]
         },
         "filter": {
@@ -2470,7 +2613,12 @@
           "enum": [
             "GLM-5.2",
             "Qwen3.6-27B",
-            "DeepSeek-V4-Flash-0731"
+            "DeepSeek-V4-Flash-0731",
+            "DeepSeek-V4.1-Flash",
+            "GLM-5.3",
+            "GLM-5.3-Flash",
+            "Qwen3.8-27B",
+            "Qwen3.8-Flash-Next"
           ]
         },
         "request": {
@@ -2639,7 +2787,12 @@
               "enum": [
                 "GLM-5.2",
                 "Qwen3.6-27B",
-                "DeepSeek-V4-Flash-0731"
+                "DeepSeek-V4-Flash-0731",
+                "DeepSeek-V4.1-Flash",
+                "GLM-5.3",
+                "GLM-5.3-Flash",
+                "Qwen3.8-27B",
+                "Qwen3.8-Flash-Next"
               ]
             },
             "request_ref": {
@@ -2728,7 +2881,12 @@
               "enum": [
                 "GLM-5.2",
                 "Qwen3.6-27B",
-                "DeepSeek-V4-Flash-0731"
+                "DeepSeek-V4-Flash-0731",
+                "DeepSeek-V4.1-Flash",
+                "GLM-5.3",
+                "GLM-5.3-Flash",
+                "Qwen3.8-27B",
+                "Qwen3.8-Flash-Next"
               ]
             },
             "request_ref": {
@@ -2783,7 +2941,12 @@
           "enum": [
             "GLM-5.2",
             "Qwen3.6-27B",
-            "DeepSeek-V4-Flash-0731"
+            "DeepSeek-V4-Flash-0731",
+            "DeepSeek-V4.1-Flash",
+            "GLM-5.3",
+            "GLM-5.3-Flash",
+            "Qwen3.8-27B",
+            "Qwen3.8-Flash-Next"
           ]
         },
         "event_id": {
@@ -3045,7 +3208,12 @@
           "enum": [
             "GLM-5.2",
             "Qwen3.6-27B",
-            "DeepSeek-V4-Flash-0731"
+            "DeepSeek-V4-Flash-0731",
+            "DeepSeek-V4.1-Flash",
+            "GLM-5.3",
+            "GLM-5.3-Flash",
+            "Qwen3.8-27B",
+            "Qwen3.8-Flash-Next"
           ]
         },
         "items": {
@@ -3080,7 +3248,12 @@
           "enum": [
             "GLM-5.2",
             "Qwen3.6-27B",
-            "DeepSeek-V4-Flash-0731"
+            "DeepSeek-V4-Flash-0731",
+            "DeepSeek-V4.1-Flash",
+            "GLM-5.3",
+            "GLM-5.3-Flash",
+            "Qwen3.8-27B",
+            "Qwen3.8-Flash-Next"
           ]
         },
         "submission_key": {
@@ -3118,7 +3291,12 @@
           "enum": [
             "GLM-5.2",
             "Qwen3.6-27B",
-            "DeepSeek-V4-Flash-0731"
+            "DeepSeek-V4-Flash-0731",
+            "DeepSeek-V4.1-Flash",
+            "GLM-5.3",
+            "GLM-5.3-Flash",
+            "Qwen3.8-27B",
+            "Qwen3.8-Flash-Next"
           ]
         },
         "status": {
@@ -3311,7 +3489,12 @@
           "enum": [
             "GLM-5.2",
             "Qwen3.6-27B",
-            "DeepSeek-V4-Flash-0731"
+            "DeepSeek-V4-Flash-0731",
+            "DeepSeek-V4.1-Flash",
+            "GLM-5.3",
+            "GLM-5.3-Flash",
+            "Qwen3.8-27B",
+            "Qwen3.8-Flash-Next"
           ]
         },
         "input_sha256": {
@@ -3503,19 +3686,24 @@
           "enum": [
             "GLM-5.2",
             "Qwen3.6-27B",
-            "DeepSeek-V4-Flash-0731"
+            "DeepSeek-V4-Flash-0731",
+            "DeepSeek-V4.1-Flash",
+            "GLM-5.3",
+            "GLM-5.3-Flash",
+            "Qwen3.8-27B",
+            "Qwen3.8-Flash-Next"
           ],
           "title": "Model Id"
         },
         "revision": {
           "type": "integer",
-          "exclusiveMinimum": 0.0,
+          "exclusiveMinimum": 0,
           "title": "Revision",
           "default": 1
         },
         "block_size": {
           "type": "integer",
-          "exclusiveMinimum": 0.0,
+          "exclusiveMinimum": 0,
           "title": "Block Size"
         },
         "block_size_unit": {
@@ -3526,7 +3714,7 @@
         },
         "cp_world_size": {
           "type": "integer",
-          "exclusiveMinimum": 0.0,
+          "exclusiveMinimum": 0,
           "title": "Cp World Size",
           "default": 1
         },
@@ -3607,7 +3795,12 @@
           "enum": [
             "GLM-5.2",
             "Qwen3.6-27B",
-            "DeepSeek-V4-Flash-0731"
+            "DeepSeek-V4-Flash-0731",
+            "DeepSeek-V4.1-Flash",
+            "GLM-5.3",
+            "GLM-5.3-Flash",
+            "Qwen3.8-27B",
+            "Qwen3.8-Flash-Next"
           ],
           "title": "Model Id"
         },
@@ -3618,8 +3811,8 @@
         },
         "expected_revision": {
           "type": "integer",
-          "maximum": 9.223372036854776e+18,
-          "minimum": 0.0,
+          "maximum": 9223372036854776000,
+          "minimum": 0,
           "title": "Expected Revision"
         },
         "metric": {
@@ -3703,7 +3896,12 @@
           "enum": [
             "GLM-5.2",
             "Qwen3.6-27B",
-            "DeepSeek-V4-Flash-0731"
+            "DeepSeek-V4-Flash-0731",
+            "DeepSeek-V4.1-Flash",
+            "GLM-5.3",
+            "GLM-5.3-Flash",
+            "Qwen3.8-27B",
+            "Qwen3.8-Flash-Next"
           ],
           "title": "Model Id"
         },
@@ -3814,7 +4012,12 @@
           "enum": [
             "GLM-5.2",
             "Qwen3.6-27B",
-            "DeepSeek-V4-Flash-0731"
+            "DeepSeek-V4-Flash-0731",
+            "DeepSeek-V4.1-Flash",
+            "GLM-5.3",
+            "GLM-5.3-Flash",
+            "Qwen3.8-27B",
+            "Qwen3.8-Flash-Next"
           ],
           "title": "Model Id"
         }
@@ -3833,7 +4036,7 @@
           "anyOf": [
             {
               "type": "integer",
-              "exclusiveMinimum": 0.0
+              "exclusiveMinimum": 0
             },
             {
               "type": "null"
@@ -3845,7 +4048,7 @@
           "anyOf": [
             {
               "type": "integer",
-              "exclusiveMinimum": 0.0
+              "exclusiveMinimum": 0
             },
             {
               "type": "null"
@@ -3937,7 +4140,7 @@
       "properties": {
         "expected_revision": {
           "type": "integer",
-          "exclusiveMinimum": 0.0,
+          "exclusiveMinimum": 0,
           "title": "Expected Revision"
         },
         "changes": {

@@ -1,9 +1,40 @@
 # V4副本1：现网流量研究
 
-2026-11-15用户授权的独立研究副线。实际fork ID `01a1de7c-8ea4-7cb2-b8e6-114aeba29a60`，应用标题“TokenScope V4现网流量研究”；主会话通过fork／read工具核实同项目目录、idle，本人环境核验待首次启动，不能沿用父ID。首次按[启动prompt](../sessions/START_TRAFFIC_20261115.md)接收任务；[协作／所有权](../SESSION_COLLABORATION_20261115.md) · [本人记忆](../../../../memory/tasks/product-v4-traffic.md)。
+2026-11-15已由用户在本副本首次启动。本人Windows环境`CODEX_SESSION_ID`与`CODEX_THREAD_ID`均为`01a1de7c-8ea4-7cb2-b8e6-114aeba29a60`，与工具登记一致；应用标题“TokenScope V4现网流量研究”。职责仅副本1，不继承父会话fork／Git任务。已按[启动prompt](../sessions/START_TRAFFIC_20261115.md)接收；[协作／所有权](../SESSION_COLLABORATION_20261115.md) · [本人记忆](../../../../memory/tasks/product-v4-traffic.md)。共享SESSIONS由主会话同步，本线不代改。
 
 目标：现网流量现状与证据、用户三阶段优化协作、时间／验收节点与有依据的效果，最终形成独立HTML文档。三阶段为长输入低命中、短输入低命中、长输入高命中长尾；不与旧探索prompt编号混用。
 
 高优先级主资料：[现网流量研究](../PRODUCTION_TRAFFIC_STUDY_20261114.md)。[完整证据路由](../V4_REVIEW_PACKAGE_20261115.md)包含四象限HTML、P1原回传、MA画像、MaaS基准与专题；原件保持，缺口不能写成已通过。
 
-本线负责本目录、流量研究正文及本人记忆。首轮先对齐内容框架与证据；计划成品路径`PRODUCTION_TRAFFIC_AND_USER_OPTIMIZATION.html`，交接文件`HANDOFF.md`，目前尚未生成。不改旧HTML／产品，不现场执行、不Git提交；最终交主会话评估审核与提交。
+本线负责本目录、流量研究正文及本人记忆。首轮已形成[HTML内容框架、三阶段协作与证据缺口](CONTENT_FRAMEWORK_20261115.md)。**用户已明确：第一阶段五个已测长低对象并列推进。** 各组分别保留证据强度与业务节点；日期、语义安全与线上效果尚待对应业务验证，不预先许诺。
+
+当前阶段：**2026-11-16按用户意见完成HTML修订R2，待评审。** [打开研究HTML](PRODUCTION_TRAFFIC_AND_USER_OPTIMIZATION.html) · [交接摘要](HANDOFF.md) · [R2离线验证](validation/html-r2/validation.json) · [R1留存](PRODUCTION_TRAFFIC_AND_USER_OPTIMIZATION_R1_20261115.html)。用户不满意R1呈现，明确本研究不沿用华为风，改用四象限HTML的简洁卡片、分组切换和证据展开。主线现为“四象限与Chat bot／Agent调用混杂→三阶段问题、证据、改法、预期效果→MaaS作为信息中枢协同AI治理，适合的Chat bot逐步演进Agent”。五个长低对象并列；完成日期仍待讨论，既有证据足以制作，不要求新增补证／收益回放作为前置。桌面／窄屏、三阶段切换／证据跳转、28个本地链接及零外部请求已核对，原四象限和R1字节保持。这是文档验证，不是生产或收益复验；未改产品、未现场执行或Git提交。下方旧“先讨论／不生成HTML”为历史边界，最新决定优先。
+
+R2保留现有实测与目标的区别：四象限说明负载，任务指令直接支持调用目的差异，不从象限推算Chat bot／Agent占比；独立回放27.67%对混合28.02%保留，分类不能冒充新增收益。MaaS的真实KV cache hit／TTFT／TPOT与业务准确率／任务成功率列为协同目标，不编实测提升。Agent化是用户提出的演进愿景，按业务需要推进，不扩展成网关、资源池或Agent实现任务。11-16环境SESSION／THREAD再次核实均为本人既有ID。
+
+最新证据目标：短低与长高长尾也须形成类似长低的“具体请求证据＋修改方案＋量化预期”。员工助手先证实不同调用目的、按场景小范围核算理想复用；用户已牵引部分特定业务迁往Qwen 3.8 Flash并观察到真实命中显著提升，待其提供新数据，不能先补造数值或归因。Tokenizer／Template优先复用但须资产与有效模式核查，当前没有兼容结论。长高长尾须定位到工具调用／返回／消息内容，检验减少长尾后向短输入高命中迁移的可能性；不是全部长任务必能变短的承诺。**用户所指节点为具体完成日期，仍pending；2026年底仅为举例，未定为截止日。** 详见[本人记忆的证据目标补充](../../../../memory/tasks/product-v4-traffic.md)。
+
+**最新推进顺序：先看理想命中率收益，再配合真实收益。** 本线当前聚焦请求证据、场景／改法及同条件理想before/after；MaaS架构试点正在另一线进行实验设计，真实效果后续对接，不作为当前理想收益研究的前置门槛。
+
+## 当前可转发探索prompt（2026-11-15，R2两阶段）
+
+用户已明确要求生成以下两份独立prompt；本机仅编写并核对，现场由用户转交执行。每阶段只回传一份Markdown，关键原文／计量／源码嵌正文。
+
+1. [阶段1：短低调用混杂证据与分场景理想命中](prompts/HUAWEI_TRAFFIC_R2_STAGE1_SCENARIO_REPLAY_20261115.md)：仅员工助手末773与合同审查末1679 × Qwen3.6-27B，重点员工助手。排除meeting.brain、alpha_voc及Qwen3.8新数据。包含有界独立离线编码／回放，区分原结果场景聚合、同窗口混合回放、分场景独立回放，保留零／负收益。
+2. [阶段2：长高长尾具体工具证据](prompts/HUAWEI_TRAFFIC_R2_STAGE2_TOOL_EVIDENCE_20261115.md)：天舟、datalinkpro、notify_message，重点天舟。定位工具调用／返回／后续用途及必要反例，形成具体治理候选；本阶段不自动删改或新回放收益。
+
+R2编号不替代旧P1三阶段，也不是三阶段用户协同优化的编号。两份回传`HUAWEI_V4_TRAFFIC_R2_STAGE1_SCENARIO_REPLAY.md`和`HUAWEI_V4_TRAFFIC_R2_STAGE2_TOOL_EVIDENCE.md`均已读取、核对，关键结论已纳入R1。两份现场prompt均不要求重跑全量监控、不改变已验收服务、不生成HTML或MaaS生产实验；这不限制用户随后授权的本机研究HTML。
+
+**阶段1最新补充优先：** [直接复用现有仿真，BLOCK SIZE=1536](prompts/HUAWEI_TRAFFIC_R2_STAGE1_SIMULATION_ADDENDUM_20261115.md)。用户称现场似乎正在计算，要求收敛为各场景理想命中率，不展示、不分析请求分布。保留已选样本及合规结果，A/B完整对照与扩展分析不再强制；典型任务证据及唯一Markdown回传保留。此为补充转发材料，本机未远程核实或干预现场进程。
+
+## R2阶段1回传：核对后先讨论（2026-11-15）
+
+已读[原报告](../../../huawei/HUAWEI_V4_TRAFFIC_R2_STAGE1_SCENARIO_REPLAY.md)，SHA256 `46dd8be088ea31990b0ebe5f19663fc5204c69b230ad2fd1ae1f0c8c8848b5ab`；[本机算术／固定源码核对](validation/r2-stage1-report-check-20261115.json)。原件不改。员工助手典型任务原文支持多调用目的；报告按12类目的描述、细分为17个回放组，不能称12个独立业务。120条样本工具规划器28条H/P=56.28%；独立合计27.67%，同样本混合28.02%，差−0.354693个百分点／−3,072命中Token。整数加总和三个源码文件SHA与V3固定commit一致；没有本机重放或原始token IDs复验。
+
+关键解释修正：`block_size=1536, CP=1, mtp=true`下，源码H=`max(matched_blocks−1,0)×1536`，零H不能证明无共同完整块，正H至少需两个可查询匹配块。原报告未测分叉位置，不能据零值确定每类“首块内分叉”；不采纳为命中而扩写／填充提示至1536的建议。具体模板重排／统一尚未实算，收益待证；分类可支持业务区分与保护工具规划稳定前缀。样本不代表全量，历史41.87%不能直接对比。本轮仅讨论，不生成HTML或自动派发补证。
+
+## R2阶段2回传：内容线索增加，关键定位仍待澄清（2026-11-15）
+
+已读[原报告](../../../huawei/HUAWEI_V4_TRAFFIC_R2_STAGE2_TOOL_EVIDENCE.md)，SHA256 `83f4889dd7bfc0fb339e05cbd999c2978f7790407dd457758ae28d9e7922fbbb`；[本机算术与一致性核对](validation/r2-stage2-report-check-20261115.json)。研究样本天舟17／datalinkpro12／notify_message10条，偏向最长请求，不外推异常率。七组P/H/C守恒、三个结构表字符加总一致；消息计数、位置和若干解释存在冲突。
+
+本线讨论判断：天舟继续为重点，但优先查SRI17079的大tool返回与大user材料；已列短提示合计按次数×长度为2665字符，仅占其列示总字符约0.80%，不是Token收益，不能作大幅降长尾主方案。最大返回msg[4]与错误占位列表msg[4]矛盾，工具名／参数／原文未补齐；SRI1801同一重复组旧称model_list、新称SSH横幅，内容差异尚未解释。datalinkpro SRI22095的202071字符grep结果有较大治理线索，但缺查询参数／命中行原文／后续用途；notify的短成功提示不足以证明应去重，大历史必要性也未证明。当前没有具体删改理想收益，不把正常提示或不同call ID当完整执行链，不直接承诺转为短高。保留原件，先与用户讨论，不生成HTML或自动新补证prompt。

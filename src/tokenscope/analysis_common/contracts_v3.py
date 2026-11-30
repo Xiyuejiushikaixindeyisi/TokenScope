@@ -123,7 +123,4 @@ class SampleManifest3(Contract):
     @property
     def sample_id(self) -> str:
         # Execution telemetry does not change the reproducible sample identity.
-        return stable_id(
-            "sample",
-            self.model_dump(exclude={"verification_bytes"}),
-        )
+        return stable_id("sample", self.model_dump(exclude={"verification_bytes"}))

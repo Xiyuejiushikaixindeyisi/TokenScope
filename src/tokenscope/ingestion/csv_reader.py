@@ -12,6 +12,11 @@ from typing import Any, BinaryIO
 
 from tokenscope.domain import ModelSettings
 from tokenscope.errors import TokenScopeError
+from tokenscope.ingestion.normalizer import (
+    NormalizationResult,
+    measure_json_complexity,
+    normalize_leading_zero_json,
+)
 
 REQUIRED_COLUMNS = (
     "hash_id",
@@ -28,9 +33,13 @@ EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 
 
 class InvalidRow(ValueError):
-    def __init__(self, code: str, field: str) -> None:
+    def __init__(
+        self, code: str, field: str, *, stage: str = "schema", repaired: bool = False
+    ) -> None:
         self.code = code
         self.field = field
+        self.stage = stage
+        self.repaired = repaired
         super().__init__(code)
 
 
@@ -41,6 +50,8 @@ class RowIssue:
     physical_line_end: int
     code: str
     field: str
+    stage: str = "schema"
+    repaired: bool = False
 
 
 @dataclass(frozen=True)
@@ -54,6 +65,11 @@ class RequestRecord:
     time_utc: str
     completion_tokens: int
     request_input: str
+    raw_sha256: str = ""
+    effective_sha256: str = ""
+    normalization_json: str | None = None
+    json_nodes: int | None = None
+    json_depth: int | None = None
 
 
 def parse_utc(
@@ -110,14 +126,14 @@ def validate_request(raw: str, settings: ModelSettings) -> None:
         # SQLite UTF-8 and Rust encoders reject lone surrogate code points.
         raw.encode("utf-8")
     except (ValueError, UnicodeError, RecursionError) as exc:
-        raise InvalidRow("INVALID_JSON", "request_input") from exc
+        raise InvalidRow("INVALID_JSON", "request_input", stage="syntax") from exc
     if not isinstance(request, dict):
-        raise InvalidRow("INVALID_REQUEST", "request_input")
+        raise InvalidRow("INVALID_REQUEST", "request_input", stage="schema")
     if "model" in request and request["model"] not in (settings.model_id, *settings.model_aliases):
-        raise InvalidRow("MODEL_MISMATCH", "request_input.model")
+        raise InvalidRow("MODEL_MISMATCH", "request_input.model", stage="schema")
     messages = request.get("messages")
     if not isinstance(messages, list) or not messages:
-        raise InvalidRow("INVALID_MESSAGES", "request_input.messages")
+        raise InvalidRow("INVALID_MESSAGES", "request_input.messages", stage="schema")
     for message in messages:
         if not isinstance(message, dict) or message.get("role") not in (
             "system",
@@ -127,22 +143,30 @@ def validate_request(raw: str, settings: ModelSettings) -> None:
             "tool",
             "function",
         ):
-            raise InvalidRow("INVALID_MESSAGE", "request_input.messages")
+            raise InvalidRow("INVALID_MESSAGE", "request_input.messages", stage="schema")
         content = message.get("content")
         calls = message.get("tool_calls")
         legacy_call = message.get("function_call")
         if isinstance(content, list):
             for part in content:
                 if not isinstance(part, dict) or part.get("type") not in ("text", "input_text"):
-                    raise InvalidRow("NON_TEXT_CONTENT", "request_input.messages.content")
+                    raise InvalidRow(
+                        "NON_TEXT_CONTENT", "request_input.messages.content", stage="schema"
+                    )
                 if not isinstance(part.get("text"), str):
-                    raise InvalidRow("INVALID_CONTENT", "request_input.messages.content")
+                    raise InvalidRow(
+                        "INVALID_CONTENT", "request_input.messages.content", stage="schema"
+                    )
         elif not isinstance(content, str):
             if content is not None or not (calls or legacy_call):
-                raise InvalidRow("INVALID_CONTENT", "request_input.messages.content")
+                raise InvalidRow(
+                    "INVALID_CONTENT", "request_input.messages.content", stage="schema"
+                )
         if calls is not None:
             if not isinstance(calls, list) or not calls:
-                raise InvalidRow("INVALID_TOOL_CALL", "request_input.messages.tool_calls")
+                raise InvalidRow(
+                    "INVALID_TOOL_CALL", "request_input.messages.tool_calls", stage="schema"
+                )
             for call in calls:
                 if (
                     not isinstance(call, dict)
@@ -150,24 +174,28 @@ def validate_request(raw: str, settings: ModelSettings) -> None:
                     or not isinstance(call.get("id"), str)
                     or not call["id"]
                 ):
-                    raise InvalidRow("INVALID_TOOL_CALL", "request_input.messages.tool_calls")
+                    raise InvalidRow(
+                        "INVALID_TOOL_CALL", "request_input.messages.tool_calls", stage="schema"
+                    )
                 validate_function(call.get("function"), calling=True)
         if legacy_call is not None:
             validate_function(legacy_call, calling=True)
         if message["role"] == "tool" and (
             not isinstance(message.get("tool_call_id"), str) or not message["tool_call_id"]
         ):
-            raise InvalidRow("INVALID_TOOL_RETURN", "request_input.messages.tool_call_id")
+            raise InvalidRow(
+                "INVALID_TOOL_RETURN", "request_input.messages.tool_call_id", stage="schema"
+            )
     if "tools" in request:
         if not isinstance(request["tools"], list):
-            raise InvalidRow("INVALID_TOOLS", "request_input.tools")
+            raise InvalidRow("INVALID_TOOLS", "request_input.tools", stage="schema")
         for tool in request["tools"]:
             if not isinstance(tool, dict) or tool.get("type") != "function":
-                raise InvalidRow("INVALID_TOOLS", "request_input.tools")
+                raise InvalidRow("INVALID_TOOLS", "request_input.tools", stage="schema")
             validate_function(tool.get("function"), calling=False)
     if "functions" in request:
         if not isinstance(request["functions"], list):
-            raise InvalidRow("INVALID_TOOLS", "request_input.functions")
+            raise InvalidRow("INVALID_TOOLS", "request_input.functions", stage="schema")
         for function in request["functions"]:
             validate_function(function, calling=False)
     # Escaped JSON surrogates can survive raw.encode; check all decoded strings too.
@@ -178,14 +206,29 @@ def validate_request(raw: str, settings: ModelSettings) -> None:
             try:
                 value.encode("utf-8")
             except UnicodeError as exc:
-                raise InvalidRow("INVALID_JSON", "request_input") from exc
+                raise InvalidRow("INVALID_JSON", "request_input", stage="syntax") from exc
         elif isinstance(value, dict):
             stack.extend(value.keys())
             stack.extend(value.values())
         elif isinstance(value, list):
             stack.extend(value)
         elif isinstance(value, float) and not math.isfinite(value):
-            raise InvalidRow("INVALID_JSON", "request_input")
+            raise InvalidRow("INVALID_JSON", "request_input", stage="syntax")
+
+
+def validate_and_normalize_request(
+    raw: str, settings: ModelSettings
+) -> tuple[NormalizationResult, int, int]:
+    """Apply targeted leading-zero repair (if needed), then full strict validation."""
+    norm = normalize_leading_zero_json(raw)
+    try:
+        validate_request(norm.effective_body, settings)
+    except InvalidRow as exc:
+        raise InvalidRow(
+            exc.code, exc.field, stage=exc.stage, repaired=norm.repaired
+        ) from exc
+    nodes, depth = measure_json_complexity(norm.effective_body)
+    return norm, nodes, depth
 
 
 def validate_function(function: Any, *, calling: bool) -> None:
@@ -231,21 +274,30 @@ class CsvBatchReader:
                 index += 1
                 try:
                     if len(cells) != len(header):
-                        raise InvalidRow("COLUMN_COUNT", "csv")
+                        raise InvalidRow("COLUMN_COUNT", "csv", stage="csv")
                     values = dict(zip(header, cells, strict=True))
                     for name in ("hash_id", "appid"):
                         if not values[name].strip() or "\x00" in values[name]:
-                            raise InvalidRow("INVALID_ID", name)
+                            raise InvalidRow("INVALID_ID", name, stage="csv")
                     completion = values["completion_tokens"].strip()
                     if re.fullmatch(r"[0-9]+", completion):
                         completion = completion.lstrip("0") or "0"
                     if not re.fullmatch(r"[0-9]+", completion) or len(completion) > 19:
-                        raise InvalidRow("INVALID_COMPLETION_TOKENS", "completion_tokens")
+                        raise InvalidRow(
+                            "INVALID_COMPLETION_TOKENS", "completion_tokens", stage="csv"
+                        )
                     output_tokens = int(completion)
                     if output_tokens > 2**63 - 1:
-                        raise InvalidRow("INVALID_COMPLETION_TOKENS", "completion_tokens")
-                    time_ns, time_utc = parse_utc(values["model_handle_start_time"])
-                    validate_request(values["request_input"], self.settings)
+                        raise InvalidRow(
+                            "INVALID_COMPLETION_TOKENS", "completion_tokens", stage="csv"
+                        )
+                    try:
+                        time_ns, time_utc = parse_utc(values["model_handle_start_time"])
+                    except InvalidRow as exc:
+                        raise InvalidRow(exc.code, exc.field, stage="csv") from exc
+                    norm, json_nodes, json_depth = validate_and_normalize_request(
+                        values["request_input"], self.settings
+                    )
                     yield RequestRecord(
                         index,
                         start,
@@ -255,10 +307,23 @@ class CsvBatchReader:
                         time_ns,
                         time_utc,
                         output_tokens,
-                        values["request_input"],
+                        norm.effective_body,
+                        raw_sha256=norm.raw_sha256,
+                        effective_sha256=norm.effective_sha256,
+                        normalization_json=norm.to_json(),
+                        json_nodes=json_nodes,
+                        json_depth=json_depth,
                     )
                 except InvalidRow as exc:
-                    yield RowIssue(index, start, reader.line_num, exc.code, exc.field)
+                    yield RowIssue(
+                        index,
+                        start,
+                        reader.line_num,
+                        exc.code,
+                        exc.field,
+                        stage=exc.stage,
+                        repaired=exc.repaired,
+                    )
         except (csv.Error, UnicodeError) as exc:
             raise TokenScopeError("UNREADABLE_CSV", "CSV encoding or quoting is invalid") from exc
         finally:

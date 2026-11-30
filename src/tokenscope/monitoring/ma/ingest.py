@@ -9,7 +9,11 @@ from pathlib import Path
 
 from tokenscope.domain import ModelSettings
 from tokenscope.errors import TokenScopeError
-from tokenscope.ingestion.csv_reader import InvalidRow, parse_utc, validate_request
+from tokenscope.ingestion.csv_reader import (
+    InvalidRow,
+    parse_utc,
+    validate_and_normalize_request,
+)
 from tokenscope.monitoring.ma.contracts import Submit
 
 COLUMNS = (
@@ -139,7 +143,8 @@ def ingest(path: Path, source: Path, role: str, binding: Submit, settings: Model
                 raw = values.get("request_input", "")
                 raw_ok = True
                 try:
-                    validate_request(raw, settings)
+                    norm, _, _ = validate_and_normalize_request(raw, settings)
+                    raw = norm.effective_body
                 except InvalidRow as exc:
                     raw_ok = False
                     errors.append((exc.field, exc.code))

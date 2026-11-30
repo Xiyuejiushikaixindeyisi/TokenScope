@@ -10,9 +10,10 @@ from pathlib import Path
 from typing import Any
 
 from tokenscope import ALGORITHM_VERSION, __version__
-from tokenscope.domain import ModelSettings, RunState, capability
+from tokenscope.domain import ModelSettings, RunState, capability, parameter_source
 from tokenscope.encoding.assets import AssetRegistry
 from tokenscope.encoding.batch import EncodingBatchService
+from tokenscope.encoding.cache import EncodingCacheStore, finalize_cache_stats, new_cache_stats
 from tokenscope.encoding.models import EncodingProfile, ModelEncoder
 from tokenscope.encoding.stage import encode_input
 from tokenscope.errors import TokenScopeError
@@ -24,6 +25,8 @@ from tokenscope.monitoring.statistics import aggregate
 from tokenscope.monitoring.storage import ControlStore, RawRequestStore
 from tokenscope.monitoring.view_models import utc_ns
 from tokenscope.paths import InputRoot
+from tokenscope.resources import collect_resource_telemetry, state_free_bytes
+from tokenscope.storage.content_store import InputContentStore
 
 
 def profile_for(settings: ModelSettings, cpu_budget: int) -> EncodingProfile:
@@ -35,7 +38,11 @@ def profile_for(settings: ModelSettings, cpu_budget: int) -> EncodingProfile:
     return EncodingProfile(
         name=settings.encoding_profile,
         cpu_budget=cpu_budget,
-        default_thinking=profiles[settings.encoding_profile],
+        default_thinking=(
+            True
+            if settings.model_id == "DeepSeek-V4.1-Flash" and settings.encoding_profile == "default"
+            else profiles[settings.encoding_profile]
+        ),
     )
 
 
@@ -69,6 +76,7 @@ def verify_seal(
     digest: Callable[[Path], str] | None = None,
     read_metadata: Callable[[Path], Any] | None = None,
     include_signals: bool = True,
+    files_filter: set[str] | None = None,
 ) -> dict[str, Any]:
     digest = digest or file_digest
     read_metadata = read_metadata or (lambda path: json.loads(path.read_text()))
@@ -86,8 +94,13 @@ def verify_seal(
             raise ValueError("Incomplete manifest")
         for item in manifest["files"]:
             path = (directory / item["path"]).resolve(strict=True)
-            if not path.is_relative_to(directory.resolve()) or digest(path) != item["sha256"]:
+            if not path.is_relative_to(directory.resolve()):
                 raise ValueError("Invalid seal")
+            if "bytes" in item and path.stat().st_size != item["bytes"]:
+                raise ValueError("Invalid seal size")
+            if files_filter is None or item["path"] in files_filter:
+                if digest(path) != item["sha256"]:
+                    raise ValueError("Invalid seal")
         summary = read_metadata(directory / "summary.json")
         if summary["run_id"] != run_id:
             raise ValueError("Wrong summary")
@@ -213,6 +226,7 @@ class RunProcessor:
 
     def execute(self, run: RunState) -> None:
         started = time.monotonic()
+        free_before = state_free_bytes(self.root)
         settings = run.settings
         if settings is None:
             raise TokenScopeError("SNAPSHOT_NOT_READY", "Missing settings snapshot", 500)
@@ -238,19 +252,33 @@ class RunProcessor:
             code_version=__version__,
             algorithm_version=ALGORITHM_VERSION,
         )
+        if source := parameter_source(settings):
+            runtime["parameter_source"] = source
         self.control.bind_runtime(run.run_id, runtime)
         frozen = self.control.snapshot(run.run_id)
-        checksum = self.inputs.snapshot(run.file_ref, directory / "input.csv")
+        content_store = InputContentStore(self.root)
+        checksum, snapshot_mode = content_store.snapshot_dedup(
+            self.inputs,
+            run.file_ref,
+            directory / "input.csv",
+            consumer_kind="monitoring_run",
+            consumer_id=run.run_id,
+        )
         checkpoint("assets_and_snapshot")
         store = RawRequestStore(directory / "requests.sqlite3")
         store.ingest(directory / "input.csv", CsvBatchReader(settings))
         checkpoint("ingestion")
+        cache_mode = os.environ.get("TOKENSCOPE_ENCODING_CACHE_MODE", "auto")
+        enc_cache = EncodingCacheStore(self.root, mode=cache_mode)
+        cache_stats = new_cache_stats(cache_mode)
         quality = encode_input(
             store,
             encoder,
             directory / "tokens",
             batch_rows=self.batch_rows,
             batch_bytes=self.batch_bytes,
+            cache=enc_cache,
+            cache_stats=cache_stats,
         )
         checkpoint("encoding")
         replay(store, directory / "tokens", settings, assets.identity, directory / "ledger.sqlite3")
@@ -283,10 +311,29 @@ class RunProcessor:
             bounds = db.execute(
                 "SELECT min(time_ns),max(time_ns),count(DISTINCT appid) FROM facts"
             ).fetchone()
+            prov_row = db.execute("SELECT provenance_json FROM encoding_status").fetchone()
+            quality_provenance = json.loads(prov_row[0]) if prov_row and prov_row[0] else None
         with store.connect() as db:
             db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
             db.execute("PRAGMA journal_mode=DELETE")
         checkpoint("statistics")
+        sqlite_bytes = (directory / "requests.sqlite3").stat().st_size
+        token_dir = directory / "tokens"
+        token_shards_bytes = (
+            sum(p.stat().st_size for p in token_dir.rglob("*") if p.is_file())
+            if token_dir.exists()
+            else 0
+        )
+        run_dir_bytes = sum(p.stat().st_size for p in directory.rglob("*") if p.is_file())
+        telemetry = collect_resource_telemetry(
+            state_root_free_before=free_before,
+            state_root_free_after=state_free_bytes(self.root),
+            run_directory_bytes=run_dir_bytes,
+            sqlite_bytes=sqlite_bytes,
+            token_shards_bytes=token_shards_bytes,
+            input_snapshot_mode=snapshot_mode,
+            encoding_cache=finalize_cache_stats(cache_stats),
+        )
         summary = dict(
             run_id=run.run_id,
             input_sha256=checksum,
@@ -296,6 +343,8 @@ class RunProcessor:
             runtime=runtime,
             rules=frozen["rules"],
             quality=quality.model_dump(),
+            quality_provenance=quality_provenance,
+            resource_telemetry=telemetry,
             timings_seconds=timing,
             time_range_utc=[utc_ns(bounds[0]), utc_ns(bounds[1])],
             appid_count=bounds[2],

@@ -128,7 +128,15 @@ def keys_digest(keys: Iterable[RequestKey]) -> str:
     return digest.hexdigest()
 
 
-def select_windows(rows: Iterable[SampleMetadata], limits: SampleLimits) -> SamplingDecision:
+def select_windows(
+    rows: Iterable[SampleMetadata],
+    limits: SampleLimits,
+    *,
+    extra_excluded: dict[RequestKey, str] | None = None,
+    record_complexity: dict[RequestKey, tuple[int | None, int | None]] | None = None,
+    max_record_json_nodes: int | None = None,
+    max_record_json_depth: int | None = None,
+) -> SamplingDecision:
     split = 2 if limits.review_requested and limits.max_requests > 1 else 1
     count_limit = max(1, limits.max_requests // split)
     byte_limit = limits.max_raw_bytes // split
@@ -153,12 +161,28 @@ def select_windows(rows: Iterable[SampleMetadata], limits: SampleLimits) -> Samp
         total += 1
         digest.update(canonical_metadata(row.key) + b"\n")
         reason = None
-        if row.prompt_tokens is None:
+        if extra_excluded and row.key in extra_excluded:
+            reason = extra_excluded[row.key]
+        elif row.prompt_tokens is None:
             reason = "UNENCODED_RECORD"
         elif row.raw_bytes > min(limits.max_record_bytes, byte_limit):
             reason = "RECORD_BYTE_LIMIT"
         elif row.prompt_tokens > min(limits.max_record_tokens, token_limit):
             reason = "RECORD_TOKEN_LIMIT"
+        elif record_complexity and row.key in record_complexity:
+            rec_nodes, rec_depth = record_complexity[row.key]
+            if (
+                max_record_json_nodes is not None
+                and rec_nodes is not None
+                and rec_nodes > max_record_json_nodes
+            ):
+                reason = "RECORD_JSON_NODE_LIMIT"
+            elif (
+                max_record_json_depth is not None
+                and rec_depth is not None
+                and rec_depth > max_record_json_depth
+            ):
+                reason = "RECORD_JSON_DEPTH_LIMIT"
         if reason is not None:
             excluded[reason] += 1
             if len(examples) < limits.max_exclusion_examples:

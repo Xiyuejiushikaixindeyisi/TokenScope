@@ -1,0 +1,6377 @@
+{
+  "page": 3,
+  "canvas": {
+    "width": 1600,
+    "height": 900
+  },
+  "title": "TokenScope：以KV Cache优化连接业务效果与算力效率",
+  "visibleText": "TOKEN SCOPE / 企业MaaS流量洞察与缓存复用优化\nTokenScope：以KV Cache优化连接业务效果与算力效率\n机会\n案例\n产品\n现网数据分析\n业务请求 · 实例流量\n→\n识别复用与效率问题\n调用需求 · 命中率 · 工作量\n→\n提供证据与改进方向\n定位问题 · 评估方案\n→\n协同改进\n业务效果 · 服务效率 · 结果复核\n产品架构\nTokenScope提供证据与评估，业务与平台共同优化\n01\n用户现网数据分析\n纯 CPU\n数据转化\nQwen\nDeepSeek\nGLM\nJSON → Token ID\n仿真器\nMLA\nGDA\nCSA\nToken ID → 理想命中率\n数据统计\n请求长度直方图\n刻画真实请求分布与业务行为\nP90 TTFT ↔ 命中率\nSLO 要求 + 时延参数\n结合现网负载\n↓\nXGBoost\n↓\n满足 P90 TTFT 的\n最低参考命中率\n为目标设定与异常筛选提供依据\n02\n异常分析\n低命中率分析\n前缀与请求结构差异\n定位复用受损的原因\nToken异常分析\n工具内容、重复与历史负担\n识别可改进的内容组织\n证据 → 修改方案 → 收益评估\n03\nMaaS数据监控\n⇄\n命中率对比\n理想命中 VS 实际报告命中\n↗\n流量趋势\nreq/s · Token/s\n▥\n长度分布\n支撑压测与实例配置讨论\n业务团队\n提供任务目标、Prompt与工具语义\n优化请求与工作流，反馈准确率和任务效果\n平台团队\nMaaS连接业务需求与AI Infra承载能力\n结合缓存与负载，改善命中、TTFT和吞吐\n共同目标\n改善KV Cache复用与服务效率，提升单位算力的有效任务产出\nTokenScope\nMaaS信息中枢：连接业务需求、调用行为与模型服务能力\n03 / 03",
+  "notes": "建议讲解3分钟。TokenScope的核心是帮助企业改善KV cache复用，通过服务效率改善，服务于单位算力的有效任务产出。企业既有问答，也有判断、提取、工具规划和多轮Agent；请求与完整任务分开理解。业务方解释任务目标、模板和工具语义，并反馈准确率与任务质量；TokenScope提供流量证据、原因分析、候选改法和效果评估；MaaS与AI Infra负责模型服务和承载策略。MaaS作为信息中枢，牵引适合业务从Chatbot走向Agent，是协作方向。理想命中、实际cached、req/s与任务／卡分钟各有口径。准确率及单卡任务产出是共同目标，不用命中率改善替代其实测结果。保留原产品架构位置：XGBoost、Hybrid为演进能力；图中的MLA/GDA/CSA名称不表示所有新模型资产和模式均已核验兼容。",
+  "elements": [
+    {
+      "i": 0,
+      "tag": "SECTION",
+      "class": "slide",
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1600,
+        "height": 900
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgb(255, 255, 255)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "32px 46px 20px",
+        "display": "flex"
+      },
+      "text": "TOKEN SCOPE / 企业MaaS流量洞察与缓存复用优化\nTokenScope：以KV Cache优化连接业务效果与算力效率\n机会\n案例\n产品\n现网数据分析\n业务请求 · 实例流量\n→\n识别复用与效率问题\n调用需求 · 命中率 · 工作量\n→\n提供证据与改进方向\n定位问题 · 评估方案\n→\n协同改进\n业务效果 · 服务效率 · 结果复核\n产品架构\nTokenScope提供证据与评估，业务与平台共同优化\n01\n用户现网数据分析\n纯 CPU\n数据转化\nQwen\nDeepSeek\nGLM\nJSON → Token ID\n仿真器\nMLA\nGDA\nCSA\nToken ID → 理想命中率\n数据统计\n请求长度直方图\n刻画真实请求分布与业务行为\nP90 TTFT ↔ 命中率\nSLO 要求 + 时延参数\n结合现网负载\n↓\nXGBoost\n↓\n满足 P90 TTFT 的\n最低参考命中率\n为目标设定与异常筛选提供依据\n02\n异常分析\n低命中率分析\n前缀与请求结构差异\n定位复用受损的原因\nToken异常分析\n工具内容、重复与历史负担\n识别可改进的内容组织\n证据 → 修改方案 → 收益评估\n03\nMaaS数据监控\n⇄\n命中率对比\n理想命中 VS 实际报告命中\n↗\n流量趋势\nreq/s · Token/s\n▥\n长度分布\n支撑压测与实例配置讨论\n业务团队\n提供任务目标、Prompt与工具语义\n优化请求与工作流，反馈准确率和任务效果\n平台团队\nMaaS连接业务需求与AI Infra承载能力\n结合缓存与负载，改善命中、TTFT和吞吐\n共同目标\n改善KV Cache复用与服务效率，提升单位算力的有效任务产出\nTokenScope\nMaaS信息中枢：连接业务需求、调用行为与模型服务能力\n03 / 03"
+    },
+    {
+      "i": 1,
+      "tag": "HEADER",
+      "class": "slide-head",
+      "rect": {
+        "left": 46,
+        "top": 32,
+        "width": 1508,
+        "height": 104
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "3px solid rgb(192, 0, 0)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px 0px 17px",
+        "display": "flex"
+      },
+      "text": "TOKEN SCOPE / 企业MaaS流量洞察与缓存复用优化\nTokenScope：以KV Cache优化连接业务效果与算力效率\n机会\n案例\n产品"
+    },
+    {
+      "i": 2,
+      "tag": "DIV",
+      "class": "",
+      "rect": {
+        "left": 46,
+        "top": 32,
+        "width": 854.656,
+        "height": 69.5
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "TOKEN SCOPE / 企业MaaS流量洞察与缓存复用优化\nTokenScope：以KV Cache优化连接业务效果与算力效率"
+    },
+    {
+      "i": 3,
+      "tag": "DIV",
+      "class": "eyebrow",
+      "rect": {
+        "left": 46,
+        "top": 32,
+        "width": 854.656,
+        "height": 19
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(115, 121, 133)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "1px",
+        "borderTop": "0px none rgb(115, 121, 133)",
+        "borderRight": "0px none rgb(115, 121, 133)",
+        "borderBottom": "0px none rgb(115, 121, 133)",
+        "borderLeft": "0px none rgb(115, 121, 133)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "TOKEN SCOPE / 企业MaaS流量洞察与缓存复用优化"
+    },
+    {
+      "i": 4,
+      "tag": "H1",
+      "class": "",
+      "rect": {
+        "left": 46,
+        "top": 59,
+        "width": 854.656,
+        "height": 42.5
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 34,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "42.5px",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "-0.6px",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "TokenScope：以KV Cache优化连接业务效果与算力效率"
+    },
+    {
+      "i": 5,
+      "tag": "EM",
+      "class": "",
+      "rect": {
+        "left": 600.047,
+        "top": 57,
+        "width": 300.609,
+        "height": 45
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 34,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "42.5px",
+        "color": "rgb(192, 0, 0)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "-0.6px",
+        "borderTop": "0px none rgb(192, 0, 0)",
+        "borderRight": "0px none rgb(192, 0, 0)",
+        "borderBottom": "0px none rgb(192, 0, 0)",
+        "borderLeft": "0px none rgb(192, 0, 0)",
+        "padding": "0px",
+        "display": "inline"
+      },
+      "text": "业务效果与算力效率"
+    },
+    {
+      "i": 6,
+      "tag": "DIV",
+      "class": "location",
+      "rect": {
+        "left": 1412,
+        "top": 39,
+        "width": 142,
+        "height": 33
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(217, 220, 225)",
+        "borderRight": "1px solid rgb(217, 220, 225)",
+        "borderBottom": "1px solid rgb(217, 220, 225)",
+        "borderLeft": "1px solid rgb(217, 220, 225)",
+        "padding": "0px",
+        "display": "flex"
+      },
+      "text": "机会\n案例\n产品"
+    },
+    {
+      "i": 7,
+      "tag": "SPAN",
+      "class": "",
+      "rect": {
+        "left": 1413,
+        "top": 40,
+        "width": 47,
+        "height": 31
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 13,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(125, 130, 138)",
+        "backgroundColor": "rgb(247, 247, 248)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(125, 130, 138)",
+        "borderRight": "1px solid rgb(217, 220, 225)",
+        "borderBottom": "0px none rgb(125, 130, 138)",
+        "borderLeft": "0px none rgb(125, 130, 138)",
+        "padding": "7px 10px",
+        "display": "block"
+      },
+      "text": "机会"
+    },
+    {
+      "i": 8,
+      "tag": "SPAN",
+      "class": "",
+      "rect": {
+        "left": 1460,
+        "top": 40,
+        "width": 47,
+        "height": 31
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 13,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(125, 130, 138)",
+        "backgroundColor": "rgb(247, 247, 248)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(125, 130, 138)",
+        "borderRight": "1px solid rgb(217, 220, 225)",
+        "borderBottom": "0px none rgb(125, 130, 138)",
+        "borderLeft": "0px none rgb(125, 130, 138)",
+        "padding": "7px 10px",
+        "display": "block"
+      },
+      "text": "案例"
+    },
+    {
+      "i": 9,
+      "tag": "SPAN",
+      "class": "on",
+      "rect": {
+        "left": 1507,
+        "top": 40,
+        "width": 46,
+        "height": 31
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 13,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(255, 255, 255)",
+        "backgroundColor": "rgb(192, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(255, 255, 255)",
+        "borderRight": "0px none rgb(255, 255, 255)",
+        "borderBottom": "0px none rgb(255, 255, 255)",
+        "borderLeft": "0px none rgb(255, 255, 255)",
+        "padding": "7px 10px",
+        "display": "block"
+      },
+      "text": "产品"
+    },
+    {
+      "i": 10,
+      "tag": "DIV",
+      "class": "slide-body",
+      "rect": {
+        "left": 46,
+        "top": 136,
+        "width": 1508,
+        "height": 701
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "19px 0px 0px",
+        "display": "flex"
+      },
+      "text": "现网数据分析\n业务请求 · 实例流量\n→\n识别复用与效率问题\n调用需求 · 命中率 · 工作量\n→\n提供证据与改进方向\n定位问题 · 评估方案\n→\n协同改进\n业务效果 · 服务效率 · 结果复核\n产品架构\nTokenScope提供证据与评估，业务与平台共同优化\n01\n用户现网数据分析\n纯 CPU\n数据转化\nQwen\nDeepSeek\nGLM\nJSON → Token ID\n仿真器\nMLA\nGDA\nCSA\nToken ID → 理想命中率\n数据统计\n请求长度直方图\n刻画真实请求分布与业务行为\nP90 TTFT ↔ 命中率\nSLO 要求 + 时延参数\n结合现网负载\n↓\nXGBoost\n↓\n满足 P90 TTFT 的\n最低参考命中率\n为目标设定与异常筛选提供依据\n02\n异常分析\n低命中率分析\n前缀与请求结构差异\n定位复用受损的原因\nToken异常分析\n工具内容、重复与历史负担\n识别可改进的内容组织\n证据 → 修改方案 → 收益评估\n03\nMaaS数据监控\n⇄\n命中率对比\n理想命中 VS 实际报告命中\n↗\n流量趋势\nreq/s · Token/s\n▥\n长度分布\n支撑压测与实例配置讨论\n业务团队\n提供任务目标、Prompt与工具语义\n优化请求与工作流，反馈准确率和任务效果\n平台团队\nMaaS连接业务需求与AI Infra承载能力\n结合缓存与负载，改善命中、TTFT和吞吐\n共同目标\n改善KV Cache复用与服务效率，提升单位算力的有效任务产出"
+    },
+    {
+      "i": 11,
+      "tag": "DIV",
+      "class": "flowbar",
+      "rect": {
+        "left": 46,
+        "top": 155,
+        "width": 1508,
+        "height": 81
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "grid"
+      },
+      "text": "现网数据分析\n业务请求 · 实例流量\n→\n识别复用与效率问题\n调用需求 · 命中率 · 工作量\n→\n提供证据与改进方向\n定位问题 · 评估方案\n→\n协同改进\n业务效果 · 服务效率 · 结果复核"
+    },
+    {
+      "i": 12,
+      "tag": "DIV",
+      "class": "flowstep",
+      "rect": {
+        "left": 46,
+        "top": 155,
+        "width": 347,
+        "height": 81
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgb(242, 243, 245)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(222, 223, 227)",
+        "borderRight": "1px solid rgb(222, 223, 227)",
+        "borderBottom": "1px solid rgb(222, 223, 227)",
+        "borderLeft": "1px solid rgb(222, 223, 227)",
+        "padding": "14px 18px",
+        "display": "block"
+      },
+      "text": "现网数据分析\n业务请求 · 实例流量"
+    },
+    {
+      "i": 13,
+      "tag": "STRONG",
+      "class": "",
+      "rect": {
+        "left": 65,
+        "top": 170,
+        "width": 309,
+        "height": 27
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 21,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "现网数据分析"
+    },
+    {
+      "i": 14,
+      "tag": "SMALL",
+      "class": "",
+      "rect": {
+        "left": 65,
+        "top": 202,
+        "width": 309,
+        "height": 19
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(109, 115, 124)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(109, 115, 124)",
+        "borderRight": "0px none rgb(109, 115, 124)",
+        "borderBottom": "0px none rgb(109, 115, 124)",
+        "borderLeft": "0px none rgb(109, 115, 124)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "业务请求 · 实例流量"
+    },
+    {
+      "i": 15,
+      "tag": "DIV",
+      "class": "flow-arrow",
+      "rect": {
+        "left": 393,
+        "top": 177.5,
+        "width": 40,
+        "height": 36
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 27,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(149, 155, 163)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(149, 155, 163)",
+        "borderRight": "0px none rgb(149, 155, 163)",
+        "borderBottom": "0px none rgb(149, 155, 163)",
+        "borderLeft": "0px none rgb(149, 155, 163)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "→"
+    },
+    {
+      "i": 16,
+      "tag": "DIV",
+      "class": "flowstep",
+      "rect": {
+        "left": 433,
+        "top": 155,
+        "width": 347,
+        "height": 81
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgb(242, 243, 245)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(222, 223, 227)",
+        "borderRight": "1px solid rgb(222, 223, 227)",
+        "borderBottom": "1px solid rgb(222, 223, 227)",
+        "borderLeft": "1px solid rgb(222, 223, 227)",
+        "padding": "14px 18px",
+        "display": "block"
+      },
+      "text": "识别复用与效率问题\n调用需求 · 命中率 · 工作量"
+    },
+    {
+      "i": 17,
+      "tag": "STRONG",
+      "class": "",
+      "rect": {
+        "left": 452,
+        "top": 170,
+        "width": 309,
+        "height": 27
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 21,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "识别复用与效率问题"
+    },
+    {
+      "i": 18,
+      "tag": "SMALL",
+      "class": "",
+      "rect": {
+        "left": 452,
+        "top": 202,
+        "width": 309,
+        "height": 19
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(109, 115, 124)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(109, 115, 124)",
+        "borderRight": "0px none rgb(109, 115, 124)",
+        "borderBottom": "0px none rgb(109, 115, 124)",
+        "borderLeft": "0px none rgb(109, 115, 124)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "调用需求 · 命中率 · 工作量"
+    },
+    {
+      "i": 19,
+      "tag": "DIV",
+      "class": "flow-arrow",
+      "rect": {
+        "left": 780,
+        "top": 177.5,
+        "width": 40,
+        "height": 36
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 27,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(149, 155, 163)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(149, 155, 163)",
+        "borderRight": "0px none rgb(149, 155, 163)",
+        "borderBottom": "0px none rgb(149, 155, 163)",
+        "borderLeft": "0px none rgb(149, 155, 163)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "→"
+    },
+    {
+      "i": 20,
+      "tag": "DIV",
+      "class": "flowstep",
+      "rect": {
+        "left": 820,
+        "top": 155,
+        "width": 347,
+        "height": 81
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgb(242, 243, 245)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(222, 223, 227)",
+        "borderRight": "1px solid rgb(222, 223, 227)",
+        "borderBottom": "1px solid rgb(222, 223, 227)",
+        "borderLeft": "1px solid rgb(222, 223, 227)",
+        "padding": "14px 18px",
+        "display": "block"
+      },
+      "text": "提供证据与改进方向\n定位问题 · 评估方案"
+    },
+    {
+      "i": 21,
+      "tag": "STRONG",
+      "class": "",
+      "rect": {
+        "left": 839,
+        "top": 170,
+        "width": 309,
+        "height": 27
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 21,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "提供证据与改进方向"
+    },
+    {
+      "i": 22,
+      "tag": "SMALL",
+      "class": "",
+      "rect": {
+        "left": 839,
+        "top": 202,
+        "width": 309,
+        "height": 19
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(109, 115, 124)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(109, 115, 124)",
+        "borderRight": "0px none rgb(109, 115, 124)",
+        "borderBottom": "0px none rgb(109, 115, 124)",
+        "borderLeft": "0px none rgb(109, 115, 124)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "定位问题 · 评估方案"
+    },
+    {
+      "i": 23,
+      "tag": "DIV",
+      "class": "flow-arrow",
+      "rect": {
+        "left": 1167,
+        "top": 177.5,
+        "width": 40,
+        "height": 36
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 27,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(149, 155, 163)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(149, 155, 163)",
+        "borderRight": "0px none rgb(149, 155, 163)",
+        "borderBottom": "0px none rgb(149, 155, 163)",
+        "borderLeft": "0px none rgb(149, 155, 163)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "→"
+    },
+    {
+      "i": 24,
+      "tag": "DIV",
+      "class": "flowstep",
+      "rect": {
+        "left": 1207,
+        "top": 155,
+        "width": 347,
+        "height": 81
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgb(255, 243, 242)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(232, 188, 188)",
+        "borderRight": "1px solid rgb(232, 188, 188)",
+        "borderBottom": "1px solid rgb(232, 188, 188)",
+        "borderLeft": "1px solid rgb(232, 188, 188)",
+        "padding": "14px 18px",
+        "display": "block"
+      },
+      "text": "协同改进\n业务效果 · 服务效率 · 结果复核"
+    },
+    {
+      "i": 25,
+      "tag": "STRONG",
+      "class": "",
+      "rect": {
+        "left": 1226,
+        "top": 170,
+        "width": 309,
+        "height": 27
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 21,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "协同改进"
+    },
+    {
+      "i": 26,
+      "tag": "SMALL",
+      "class": "",
+      "rect": {
+        "left": 1226,
+        "top": 202,
+        "width": 309,
+        "height": 19
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(109, 115, 124)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(109, 115, 124)",
+        "borderRight": "0px none rgb(109, 115, 124)",
+        "borderBottom": "0px none rgb(109, 115, 124)",
+        "borderLeft": "0px none rgb(109, 115, 124)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "业务效果 · 服务效率 · 结果复核"
+    },
+    {
+      "i": 27,
+      "tag": "DIV",
+      "class": "section-label",
+      "rect": {
+        "left": 46,
+        "top": 253,
+        "width": 1508,
+        "height": 25
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 19,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "flex"
+      },
+      "text": "产品架构\nTokenScope提供证据与评估，业务与平台共同优化"
+    },
+    {
+      "i": 28,
+      "tag": "SPAN",
+      "class": "minor",
+      "rect": {
+        "left": 1235.844,
+        "top": 255,
+        "width": 318.156,
+        "height": 21
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "21px",
+        "color": "rgb(104, 112, 123)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(104, 112, 123)",
+        "borderRight": "0px none rgb(104, 112, 123)",
+        "borderBottom": "0px none rgb(104, 112, 123)",
+        "borderLeft": "0px none rgb(104, 112, 123)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "TokenScope提供证据与评估，业务与平台共同优化"
+    },
+    {
+      "i": 29,
+      "tag": "DIV",
+      "class": "architecture",
+      "rect": {
+        "left": 46,
+        "top": 295,
+        "width": 1508,
+        "height": 387.938
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "grid"
+      },
+      "text": "01\n用户现网数据分析\n纯 CPU\n数据转化\nQwen\nDeepSeek\nGLM\nJSON → Token ID\n仿真器\nMLA\nGDA\nCSA\nToken ID → 理想命中率\n数据统计\n请求长度直方图\n刻画真实请求分布与业务行为\nP90 TTFT ↔ 命中率\nSLO 要求 + 时延参数\n结合现网负载\n↓\nXGBoost\n↓\n满足 P90 TTFT 的\n最低参考命中率\n为目标设定与异常筛选提供依据\n02\n异常分析\n低命中率分析\n前缀与请求结构差异\n定位复用受损的原因\nToken异常分析\n工具内容、重复与历史负担\n识别可改进的内容组织\n证据 → 修改方案 → 收益评估\n03\nMaaS数据监控\n⇄\n命中率对比\n理想命中 VS 实际报告命中\n↗\n流量趋势\nreq/s · Token/s\n▥\n长度分布\n支撑压测与实例配置讨论"
+    },
+    {
+      "i": 30,
+      "tag": "DIV",
+      "class": "module",
+      "rect": {
+        "left": 46,
+        "top": 295,
+        "width": 514.828,
+        "height": 387.938
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(188, 197, 207)",
+        "borderRight": "1px solid rgb(188, 197, 207)",
+        "borderBottom": "1px solid rgb(188, 197, 207)",
+        "borderLeft": "1px solid rgb(188, 197, 207)",
+        "padding": "0px",
+        "display": "flex"
+      },
+      "text": "01\n用户现网数据分析\n纯 CPU\n数据转化\nQwen\nDeepSeek\nGLM\nJSON → Token ID\n仿真器\nMLA\nGDA\nCSA\nToken ID → 理想命中率\n数据统计\n请求长度直方图\n刻画真实请求分布与业务行为"
+    },
+    {
+      "i": 31,
+      "tag": "DIV",
+      "class": "module-head",
+      "rect": {
+        "left": 47,
+        "top": 296,
+        "width": 512.828,
+        "height": 50
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 19,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgb(237, 241, 245)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "1px solid rgb(212, 219, 226)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "12px 13px",
+        "display": "flex"
+      },
+      "text": "01\n用户现网数据分析\n纯 CPU"
+    },
+    {
+      "i": 32,
+      "tag": "SPAN",
+      "class": "module-num",
+      "rect": {
+        "left": 60,
+        "top": 310.344,
+        "width": 28.047,
+        "height": 20.297
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 13,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "14.3px",
+        "color": "rgb(49, 92, 134)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(180, 195, 210)",
+        "borderRight": "1px solid rgb(180, 195, 210)",
+        "borderBottom": "1px solid rgb(180, 195, 210)",
+        "borderLeft": "1px solid rgb(180, 195, 210)",
+        "padding": "2px 5px",
+        "display": "block"
+      },
+      "text": "01"
+    },
+    {
+      "i": 33,
+      "tag": "SPAN",
+      "class": "tag",
+      "rect": {
+        "left": 490.938,
+        "top": 308.5,
+        "width": 55.891,
+        "height": 24
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(102, 113, 126)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(215, 221, 226)",
+        "borderRight": "1px solid rgb(215, 221, 226)",
+        "borderBottom": "1px solid rgb(215, 221, 226)",
+        "borderLeft": "1px solid rgb(215, 221, 226)",
+        "padding": "3px 7px",
+        "display": "block"
+      },
+      "text": "纯 CPU"
+    },
+    {
+      "i": 34,
+      "tag": "DIV",
+      "class": "module-content",
+      "rect": {
+        "left": 47,
+        "top": 346,
+        "width": 512.828,
+        "height": 335.938
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "12px",
+        "display": "flex"
+      },
+      "text": "数据转化\nQwen\nDeepSeek\nGLM\nJSON → Token ID\n仿真器\nMLA\nGDA\nCSA\nToken ID → 理想命中率\n数据统计\n请求长度直方图\n刻画真实请求分布与业务行为"
+    },
+    {
+      "i": 35,
+      "tag": "DIV",
+      "class": "conversion-row",
+      "rect": {
+        "left": 59,
+        "top": 358,
+        "width": 488.828,
+        "height": 100.641
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "1px solid rgb(226, 229, 232)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px 0px 9px",
+        "display": "grid"
+      },
+      "text": "数据转化\nQwen\nDeepSeek\nGLM\nJSON → Token ID"
+    },
+    {
+      "i": 36,
+      "tag": "DIV",
+      "class": "conversion-label",
+      "rect": {
+        "left": 59,
+        "top": 392.313,
+        "width": 96,
+        "height": 22
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 17,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(69, 77, 86)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(69, 77, 86)",
+        "borderRight": "0px none rgb(69, 77, 86)",
+        "borderBottom": "0px none rgb(69, 77, 86)",
+        "borderLeft": "0px none rgb(69, 77, 86)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "数据转化"
+    },
+    {
+      "i": 37,
+      "tag": "DIV",
+      "class": "",
+      "rect": {
+        "left": 166,
+        "top": 374.813,
+        "width": 381.828,
+        "height": 57
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "Qwen\nDeepSeek\nGLM\nJSON → Token ID"
+    },
+    {
+      "i": 38,
+      "tag": "DIV",
+      "class": "small-chips",
+      "rect": {
+        "left": 166,
+        "top": 374.813,
+        "width": 381.828,
+        "height": 27
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "flex"
+      },
+      "text": "Qwen\nDeepSeek\nGLM"
+    },
+    {
+      "i": 39,
+      "tag": "SPAN",
+      "class": "",
+      "rect": {
+        "left": 166,
+        "top": 374.813,
+        "width": 54.969,
+        "height": 27
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(63, 91, 77)",
+        "backgroundColor": "rgb(237, 245, 240)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(207, 217, 211)",
+        "borderRight": "1px solid rgb(207, 217, 211)",
+        "borderBottom": "1px solid rgb(207, 217, 211)",
+        "borderLeft": "1px solid rgb(207, 217, 211)",
+        "padding": "3px 7px",
+        "display": "block"
+      },
+      "text": "Qwen"
+    },
+    {
+      "i": 40,
+      "tag": "SPAN",
+      "class": "",
+      "rect": {
+        "left": 226.969,
+        "top": 374.813,
+        "width": 83.094,
+        "height": 27
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(63, 91, 77)",
+        "backgroundColor": "rgb(237, 245, 240)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(207, 217, 211)",
+        "borderRight": "1px solid rgb(207, 217, 211)",
+        "borderBottom": "1px solid rgb(207, 217, 211)",
+        "borderLeft": "1px solid rgb(207, 217, 211)",
+        "padding": "3px 7px",
+        "display": "block"
+      },
+      "text": "DeepSeek"
+    },
+    {
+      "i": 41,
+      "tag": "SPAN",
+      "class": "",
+      "rect": {
+        "left": 316.063,
+        "top": 374.813,
+        "width": 47.281,
+        "height": 27
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(63, 91, 77)",
+        "backgroundColor": "rgb(237, 245, 240)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(207, 217, 211)",
+        "borderRight": "1px solid rgb(207, 217, 211)",
+        "borderBottom": "1px solid rgb(207, 217, 211)",
+        "borderLeft": "1px solid rgb(207, 217, 211)",
+        "padding": "3px 7px",
+        "display": "block"
+      },
+      "text": "GLM"
+    },
+    {
+      "i": 42,
+      "tag": "DIV",
+      "class": "transform",
+      "rect": {
+        "left": 166,
+        "top": 406.813,
+        "width": 381.828,
+        "height": 25
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 19,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(192, 0, 0)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(192, 0, 0)",
+        "borderRight": "0px none rgb(192, 0, 0)",
+        "borderBottom": "0px none rgb(192, 0, 0)",
+        "borderLeft": "0px none rgb(192, 0, 0)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "JSON → Token ID"
+    },
+    {
+      "i": 43,
+      "tag": "DIV",
+      "class": "conversion-row",
+      "rect": {
+        "left": 59,
+        "top": 468.641,
+        "width": 488.828,
+        "height": 100.656
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "1px solid rgb(226, 229, 232)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px 0px 9px",
+        "display": "grid"
+      },
+      "text": "仿真器\nMLA\nGDA\nCSA\nToken ID → 理想命中率"
+    },
+    {
+      "i": 44,
+      "tag": "DIV",
+      "class": "conversion-label",
+      "rect": {
+        "left": 59,
+        "top": 502.969,
+        "width": 96,
+        "height": 22
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 17,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(69, 77, 86)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(69, 77, 86)",
+        "borderRight": "0px none rgb(69, 77, 86)",
+        "borderBottom": "0px none rgb(69, 77, 86)",
+        "borderLeft": "0px none rgb(69, 77, 86)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "仿真器"
+    },
+    {
+      "i": 45,
+      "tag": "DIV",
+      "class": "",
+      "rect": {
+        "left": 166,
+        "top": 485.469,
+        "width": 381.828,
+        "height": 57
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "MLA\nGDA\nCSA\nToken ID → 理想命中率"
+    },
+    {
+      "i": 46,
+      "tag": "DIV",
+      "class": "small-chips",
+      "rect": {
+        "left": 166,
+        "top": 485.469,
+        "width": 381.828,
+        "height": 27
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "flex"
+      },
+      "text": "MLA\nGDA\nCSA"
+    },
+    {
+      "i": 47,
+      "tag": "SPAN",
+      "class": "",
+      "rect": {
+        "left": 166,
+        "top": 485.469,
+        "width": 47.156,
+        "height": 27
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(63, 91, 77)",
+        "backgroundColor": "rgb(237, 245, 240)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(207, 217, 211)",
+        "borderRight": "1px solid rgb(207, 217, 211)",
+        "borderBottom": "1px solid rgb(207, 217, 211)",
+        "borderLeft": "1px solid rgb(207, 217, 211)",
+        "padding": "3px 7px",
+        "display": "block"
+      },
+      "text": "MLA"
+    },
+    {
+      "i": 48,
+      "tag": "SPAN",
+      "class": "",
+      "rect": {
+        "left": 219.156,
+        "top": 485.469,
+        "width": 46.688,
+        "height": 27
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(63, 91, 77)",
+        "backgroundColor": "rgb(237, 245, 240)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(207, 217, 211)",
+        "borderRight": "1px solid rgb(207, 217, 211)",
+        "borderBottom": "1px solid rgb(207, 217, 211)",
+        "borderLeft": "1px solid rgb(207, 217, 211)",
+        "padding": "3px 7px",
+        "display": "block"
+      },
+      "text": "GDA"
+    },
+    {
+      "i": 49,
+      "tag": "SPAN",
+      "class": "",
+      "rect": {
+        "left": 271.844,
+        "top": 485.469,
+        "width": 43.297,
+        "height": 27
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(63, 91, 77)",
+        "backgroundColor": "rgb(237, 245, 240)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(207, 217, 211)",
+        "borderRight": "1px solid rgb(207, 217, 211)",
+        "borderBottom": "1px solid rgb(207, 217, 211)",
+        "borderLeft": "1px solid rgb(207, 217, 211)",
+        "padding": "3px 7px",
+        "display": "block"
+      },
+      "text": "CSA"
+    },
+    {
+      "i": 50,
+      "tag": "DIV",
+      "class": "transform",
+      "rect": {
+        "left": 166,
+        "top": 517.469,
+        "width": 381.828,
+        "height": 25
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 19,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(192, 0, 0)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(192, 0, 0)",
+        "borderRight": "0px none rgb(192, 0, 0)",
+        "borderBottom": "0px none rgb(192, 0, 0)",
+        "borderLeft": "0px none rgb(192, 0, 0)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "Token ID → 理想命中率"
+    },
+    {
+      "i": 51,
+      "tag": "DIV",
+      "class": "conversion-row",
+      "rect": {
+        "left": 59,
+        "top": 579.297,
+        "width": 488.828,
+        "height": 90.641
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "grid"
+      },
+      "text": "数据统计\n请求长度直方图\n刻画真实请求分布与业务行为"
+    },
+    {
+      "i": 52,
+      "tag": "DIV",
+      "class": "conversion-label",
+      "rect": {
+        "left": 59,
+        "top": 613.609,
+        "width": 96,
+        "height": 22
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 17,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(69, 77, 86)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(69, 77, 86)",
+        "borderRight": "0px none rgb(69, 77, 86)",
+        "borderBottom": "0px none rgb(69, 77, 86)",
+        "borderLeft": "0px none rgb(69, 77, 86)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "数据统计"
+    },
+    {
+      "i": 53,
+      "tag": "DIV",
+      "class": "",
+      "rect": {
+        "left": 166,
+        "top": 601.219,
+        "width": 381.828,
+        "height": 46.797
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "请求长度直方图\n刻画真实请求分布与业务行为"
+    },
+    {
+      "i": 54,
+      "tag": "B",
+      "class": "",
+      "rect": {
+        "left": 166,
+        "top": 601.219,
+        "width": 133,
+        "height": 25
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 19,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "inline"
+      },
+      "text": "请求长度直方图"
+    },
+    {
+      "i": 55,
+      "tag": "DIV",
+      "class": "module-note",
+      "rect": {
+        "left": 166,
+        "top": 631.219,
+        "width": 381.828,
+        "height": 16.797
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "16.8px",
+        "color": "rgb(124, 130, 137)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(124, 130, 137)",
+        "borderRight": "0px none rgb(124, 130, 137)",
+        "borderBottom": "0px none rgb(124, 130, 137)",
+        "borderLeft": "0px none rgb(124, 130, 137)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "刻画真实请求分布与业务行为"
+    },
+    {
+      "i": 56,
+      "tag": "DIV",
+      "class": "module slo-module",
+      "rect": {
+        "left": 573.828,
+        "top": 295,
+        "width": 267.719,
+        "height": 387.938
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgb(255, 253, 248)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(204, 185, 141)",
+        "borderRight": "1px solid rgb(204, 185, 141)",
+        "borderBottom": "1px solid rgb(204, 185, 141)",
+        "borderLeft": "1px solid rgb(204, 185, 141)",
+        "padding": "0px",
+        "display": "flex"
+      },
+      "text": "P90 TTFT ↔ 命中率\nSLO 要求 + 时延参数\n结合现网负载\n↓\nXGBoost\n↓\n满足 P90 TTFT 的\n最低参考命中率\n为目标设定与异常筛选提供依据"
+    },
+    {
+      "i": 57,
+      "tag": "DIV",
+      "class": "module-head",
+      "rect": {
+        "left": 574.828,
+        "top": 296,
+        "width": 265.719,
+        "height": 49
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 18,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(118, 87, 25)",
+        "backgroundColor": "rgb(250, 243, 229)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(229, 214, 181)",
+        "borderRight": "0px none rgb(229, 214, 181)",
+        "borderBottom": "1px solid rgb(229, 214, 181)",
+        "borderLeft": "0px none rgb(229, 214, 181)",
+        "padding": "12px 13px",
+        "display": "block"
+      },
+      "text": "P90 TTFT ↔ 命中率"
+    },
+    {
+      "i": 58,
+      "tag": "DIV",
+      "class": "module-content",
+      "rect": {
+        "left": 574.828,
+        "top": 345,
+        "width": 265.719,
+        "height": 336.938
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "12px",
+        "display": "flex"
+      },
+      "text": "SLO 要求 + 时延参数\n结合现网负载\n↓\nXGBoost\n↓\n满足 P90 TTFT 的\n最低参考命中率\n为目标设定与异常筛选提供依据"
+    },
+    {
+      "i": 59,
+      "tag": "DIV",
+      "class": "slo-flow",
+      "rect": {
+        "left": 586.828,
+        "top": 357,
+        "width": 241.719,
+        "height": 312.938
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "24px",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "flex"
+      },
+      "text": "SLO 要求 + 时延参数\n结合现网负载\n↓\nXGBoost\n↓\n满足 P90 TTFT 的\n最低参考命中率\n为目标设定与异常筛选提供依据"
+    },
+    {
+      "i": 60,
+      "tag": "DIV",
+      "class": "",
+      "rect": {
+        "left": 631.703,
+        "top": 357,
+        "width": 151.969,
+        "height": 48
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "24px",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "SLO 要求 + 时延参数\n结合现网负载"
+    },
+    {
+      "i": 61,
+      "tag": "BR",
+      "class": "",
+      "rect": {
+        "left": 783.672,
+        "top": 358,
+        "width": 0,
+        "height": 21
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "24px",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "inline"
+      },
+      "text": ""
+    },
+    {
+      "i": 62,
+      "tag": "SPAN",
+      "class": "minor",
+      "rect": {
+        "left": 665.688,
+        "top": 384,
+        "width": 84,
+        "height": 19
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "21px",
+        "color": "rgb(104, 112, 123)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(104, 112, 123)",
+        "borderRight": "0px none rgb(104, 112, 123)",
+        "borderBottom": "0px none rgb(104, 112, 123)",
+        "borderLeft": "0px none rgb(104, 112, 123)",
+        "padding": "0px",
+        "display": "inline"
+      },
+      "text": "结合现网负载"
+    },
+    {
+      "i": 63,
+      "tag": "SPAN",
+      "class": "down",
+      "rect": {
+        "left": 702.188,
+        "top": 422.922,
+        "width": 11,
+        "height": 22
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 22,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "22px",
+        "color": "rgb(166, 167, 170)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(166, 167, 170)",
+        "borderRight": "0px none rgb(166, 167, 170)",
+        "borderBottom": "0px none rgb(166, 167, 170)",
+        "borderLeft": "0px none rgb(166, 167, 170)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "↓"
+    },
+    {
+      "i": 64,
+      "tag": "DIV",
+      "class": "model-box",
+      "rect": {
+        "left": 586.828,
+        "top": 462.859,
+        "width": 241.719,
+        "height": 52.5
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 23,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "34.5px",
+        "color": "rgb(114, 81, 24)",
+        "backgroundColor": "rgb(255, 246, 227)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(207, 172, 101)",
+        "borderRight": "1px solid rgb(207, 172, 101)",
+        "borderBottom": "1px solid rgb(207, 172, 101)",
+        "borderLeft": "1px solid rgb(207, 172, 101)",
+        "padding": "8px 14px",
+        "display": "block"
+      },
+      "text": "XGBoost"
+    },
+    {
+      "i": 65,
+      "tag": "SPAN",
+      "class": "down",
+      "rect": {
+        "left": 702.188,
+        "top": 533.281,
+        "width": 11,
+        "height": 22
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 22,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "22px",
+        "color": "rgb(166, 167, 170)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(166, 167, 170)",
+        "borderRight": "0px none rgb(166, 167, 170)",
+        "borderBottom": "0px none rgb(166, 167, 170)",
+        "borderLeft": "0px none rgb(166, 167, 170)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "↓"
+    },
+    {
+      "i": 66,
+      "tag": "DIV",
+      "class": "slo-output",
+      "rect": {
+        "left": 629.281,
+        "top": 573.219,
+        "width": 156.797,
+        "height": 57
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 19,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "28.5px",
+        "color": "rgb(155, 32, 32)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(155, 32, 32)",
+        "borderRight": "0px none rgb(155, 32, 32)",
+        "borderBottom": "0px none rgb(155, 32, 32)",
+        "borderLeft": "0px none rgb(155, 32, 32)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "满足 P90 TTFT 的\n最低参考命中率"
+    },
+    {
+      "i": 67,
+      "tag": "BR",
+      "class": "",
+      "rect": {
+        "left": 786.078,
+        "top": 574.219,
+        "width": 0,
+        "height": 25
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 19,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "28.5px",
+        "color": "rgb(155, 32, 32)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(155, 32, 32)",
+        "borderRight": "0px none rgb(155, 32, 32)",
+        "borderBottom": "0px none rgb(155, 32, 32)",
+        "borderLeft": "0px none rgb(155, 32, 32)",
+        "padding": "0px",
+        "display": "inline"
+      },
+      "text": ""
+    },
+    {
+      "i": 68,
+      "tag": "DIV",
+      "class": "module-note",
+      "rect": {
+        "left": 623.688,
+        "top": 653.141,
+        "width": 168,
+        "height": 16.797
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "16.8px",
+        "color": "rgb(124, 130, 137)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(124, 130, 137)",
+        "borderRight": "0px none rgb(124, 130, 137)",
+        "borderBottom": "0px none rgb(124, 130, 137)",
+        "borderLeft": "0px none rgb(124, 130, 137)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "为目标设定与异常筛选提供依据"
+    },
+    {
+      "i": 69,
+      "tag": "DIV",
+      "class": "module",
+      "rect": {
+        "left": 854.547,
+        "top": 295,
+        "width": 343.219,
+        "height": 387.938
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(188, 197, 207)",
+        "borderRight": "1px solid rgb(188, 197, 207)",
+        "borderBottom": "1px solid rgb(188, 197, 207)",
+        "borderLeft": "1px solid rgb(188, 197, 207)",
+        "padding": "0px",
+        "display": "flex"
+      },
+      "text": "02\n异常分析\n低命中率分析\n前缀与请求结构差异\n定位复用受损的原因\nToken异常分析\n工具内容、重复与历史负担\n识别可改进的内容组织\n证据 → 修改方案 → 收益评估"
+    },
+    {
+      "i": 70,
+      "tag": "DIV",
+      "class": "module-head",
+      "rect": {
+        "left": 855.547,
+        "top": 296,
+        "width": 341.219,
+        "height": 50
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 19,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgb(237, 241, 245)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "1px solid rgb(212, 219, 226)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "12px 13px",
+        "display": "flex"
+      },
+      "text": "02\n异常分析"
+    },
+    {
+      "i": 71,
+      "tag": "SPAN",
+      "class": "module-num",
+      "rect": {
+        "left": 868.547,
+        "top": 310.344,
+        "width": 28.047,
+        "height": 20.297
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 13,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "14.3px",
+        "color": "rgb(49, 92, 134)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(180, 195, 210)",
+        "borderRight": "1px solid rgb(180, 195, 210)",
+        "borderBottom": "1px solid rgb(180, 195, 210)",
+        "borderLeft": "1px solid rgb(180, 195, 210)",
+        "padding": "2px 5px",
+        "display": "block"
+      },
+      "text": "02"
+    },
+    {
+      "i": 72,
+      "tag": "DIV",
+      "class": "module-content",
+      "rect": {
+        "left": 855.547,
+        "top": 346,
+        "width": 341.219,
+        "height": 335.938
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "12px",
+        "display": "flex"
+      },
+      "text": "低命中率分析\n前缀与请求结构差异\n定位复用受损的原因\nToken异常分析\n工具内容、重复与历史负担\n识别可改进的内容组织\n证据 → 修改方案 → 收益评估"
+    },
+    {
+      "i": 73,
+      "tag": "DIV",
+      "class": "analysis-tile",
+      "rect": {
+        "left": 867.547,
+        "top": 358,
+        "width": 317.219,
+        "height": 135.063
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgb(244, 245, 247)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(224, 227, 231)",
+        "borderRight": "1px solid rgb(224, 227, 231)",
+        "borderBottom": "1px solid rgb(224, 227, 231)",
+        "borderLeft": "1px solid rgb(224, 227, 231)",
+        "padding": "14px 12px",
+        "display": "flex"
+      },
+      "text": "低命中率分析\n前缀与请求结构差异\n定位复用受损的原因"
+    },
+    {
+      "i": 74,
+      "tag": "STRONG",
+      "class": "",
+      "rect": {
+        "left": 880.547,
+        "top": 386.031,
+        "width": 291.219,
+        "height": 26
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 20,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "低命中率分析"
+    },
+    {
+      "i": 75,
+      "tag": "SMALL",
+      "class": "",
+      "rect": {
+        "left": 880.547,
+        "top": 420.031,
+        "width": 291.219,
+        "height": 45
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 15,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "22.5px",
+        "color": "rgb(106, 113, 123)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(106, 113, 123)",
+        "borderRight": "0px none rgb(106, 113, 123)",
+        "borderBottom": "0px none rgb(106, 113, 123)",
+        "borderLeft": "0px none rgb(106, 113, 123)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "前缀与请求结构差异\n定位复用受损的原因"
+    },
+    {
+      "i": 76,
+      "tag": "BR",
+      "class": "",
+      "rect": {
+        "left": 1015.547,
+        "top": 421.031,
+        "width": 0,
+        "height": 20
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 15,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "22.5px",
+        "color": "rgb(106, 113, 123)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(106, 113, 123)",
+        "borderRight": "0px none rgb(106, 113, 123)",
+        "borderBottom": "0px none rgb(106, 113, 123)",
+        "borderLeft": "0px none rgb(106, 113, 123)",
+        "padding": "0px",
+        "display": "inline"
+      },
+      "text": ""
+    },
+    {
+      "i": 77,
+      "tag": "DIV",
+      "class": "analysis-tile",
+      "rect": {
+        "left": 867.547,
+        "top": 503.063,
+        "width": 317.219,
+        "height": 135.078
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgb(244, 245, 247)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(224, 227, 231)",
+        "borderRight": "1px solid rgb(224, 227, 231)",
+        "borderBottom": "1px solid rgb(224, 227, 231)",
+        "borderLeft": "1px solid rgb(224, 227, 231)",
+        "padding": "14px 12px",
+        "display": "flex"
+      },
+      "text": "Token异常分析\n工具内容、重复与历史负担\n识别可改进的内容组织"
+    },
+    {
+      "i": 78,
+      "tag": "STRONG",
+      "class": "",
+      "rect": {
+        "left": 880.547,
+        "top": 531.094,
+        "width": 291.219,
+        "height": 26
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 20,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "Token异常分析"
+    },
+    {
+      "i": 79,
+      "tag": "SMALL",
+      "class": "",
+      "rect": {
+        "left": 880.547,
+        "top": 565.094,
+        "width": 291.219,
+        "height": 45
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 15,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "22.5px",
+        "color": "rgb(106, 113, 123)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(106, 113, 123)",
+        "borderRight": "0px none rgb(106, 113, 123)",
+        "borderBottom": "0px none rgb(106, 113, 123)",
+        "borderLeft": "0px none rgb(106, 113, 123)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "工具内容、重复与历史负担\n识别可改进的内容组织"
+    },
+    {
+      "i": 80,
+      "tag": "BR",
+      "class": "",
+      "rect": {
+        "left": 1060.547,
+        "top": 566.094,
+        "width": 0,
+        "height": 20
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 15,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "22.5px",
+        "color": "rgb(106, 113, 123)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(106, 113, 123)",
+        "borderRight": "0px none rgb(106, 113, 123)",
+        "borderBottom": "0px none rgb(106, 113, 123)",
+        "borderLeft": "0px none rgb(106, 113, 123)",
+        "padding": "0px",
+        "display": "inline"
+      },
+      "text": ""
+    },
+    {
+      "i": 81,
+      "tag": "DIV",
+      "class": "module-note",
+      "rect": {
+        "left": 867.547,
+        "top": 653.141,
+        "width": 317.219,
+        "height": 16.797
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "16.8px",
+        "color": "rgb(124, 130, 137)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(124, 130, 137)",
+        "borderRight": "0px none rgb(124, 130, 137)",
+        "borderBottom": "0px none rgb(124, 130, 137)",
+        "borderLeft": "0px none rgb(124, 130, 137)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "证据 → 修改方案 → 收益评估"
+    },
+    {
+      "i": 82,
+      "tag": "DIV",
+      "class": "module",
+      "rect": {
+        "left": 1210.766,
+        "top": 295,
+        "width": 343.234,
+        "height": 387.938
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(188, 197, 207)",
+        "borderRight": "1px solid rgb(188, 197, 207)",
+        "borderBottom": "1px solid rgb(188, 197, 207)",
+        "borderLeft": "1px solid rgb(188, 197, 207)",
+        "padding": "0px",
+        "display": "flex"
+      },
+      "text": "03\nMaaS数据监控\n⇄\n命中率对比\n理想命中 VS 实际报告命中\n↗\n流量趋势\nreq/s · Token/s\n▥\n长度分布\n支撑压测与实例配置讨论"
+    },
+    {
+      "i": 83,
+      "tag": "DIV",
+      "class": "module-head",
+      "rect": {
+        "left": 1211.766,
+        "top": 296,
+        "width": 341.234,
+        "height": 50
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 19,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgb(237, 241, 245)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "1px solid rgb(212, 219, 226)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "12px 13px",
+        "display": "flex"
+      },
+      "text": "03\nMaaS数据监控"
+    },
+    {
+      "i": 84,
+      "tag": "SPAN",
+      "class": "module-num",
+      "rect": {
+        "left": 1224.766,
+        "top": 310.344,
+        "width": 28.047,
+        "height": 20.297
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 13,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "14.3px",
+        "color": "rgb(49, 92, 134)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(180, 195, 210)",
+        "borderRight": "1px solid rgb(180, 195, 210)",
+        "borderBottom": "1px solid rgb(180, 195, 210)",
+        "borderLeft": "1px solid rgb(180, 195, 210)",
+        "padding": "2px 5px",
+        "display": "block"
+      },
+      "text": "03"
+    },
+    {
+      "i": 85,
+      "tag": "DIV",
+      "class": "module-content",
+      "rect": {
+        "left": 1211.766,
+        "top": 346,
+        "width": 341.234,
+        "height": 335.938
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "12px",
+        "display": "flex"
+      },
+      "text": "⇄\n命中率对比\n理想命中 VS 实际报告命中\n↗\n流量趋势\nreq/s · Token/s\n▥\n长度分布\n支撑压测与实例配置讨论"
+    },
+    {
+      "i": 86,
+      "tag": "DIV",
+      "class": "ma-item",
+      "rect": {
+        "left": 1223.766,
+        "top": 358,
+        "width": 317.234,
+        "height": 97.641
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "1px solid rgb(225, 228, 231)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "5px",
+        "display": "flex"
+      },
+      "text": "⇄\n命中率对比\n理想命中 VS 实际报告命中"
+    },
+    {
+      "i": 87,
+      "tag": "DIV",
+      "class": "ma-symbol",
+      "rect": {
+        "left": 1228.766,
+        "top": 386.813,
+        "width": 39,
+        "height": 39
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 21,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(70, 103, 82)",
+        "backgroundColor": "rgb(240, 246, 242)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(189, 203, 191)",
+        "borderRight": "1px solid rgb(189, 203, 191)",
+        "borderBottom": "1px solid rgb(189, 203, 191)",
+        "borderLeft": "1px solid rgb(189, 203, 191)",
+        "padding": "0px",
+        "display": "grid"
+      },
+      "text": "⇄"
+    },
+    {
+      "i": 88,
+      "tag": "DIV",
+      "class": "",
+      "rect": {
+        "left": 1279.766,
+        "top": 382.813,
+        "width": 165.641,
+        "height": 47
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "命中率对比\n理想命中 VS 实际报告命中"
+    },
+    {
+      "i": 89,
+      "tag": "STRONG",
+      "class": "",
+      "rect": {
+        "left": 1279.766,
+        "top": 382.813,
+        "width": 90,
+        "height": 24
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 18,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "inline"
+      },
+      "text": "命中率对比"
+    },
+    {
+      "i": 90,
+      "tag": "SMALL",
+      "class": "",
+      "rect": {
+        "left": 1279.766,
+        "top": 410.813,
+        "width": 165.641,
+        "height": 19
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(104, 112, 123)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(104, 112, 123)",
+        "borderRight": "0px none rgb(104, 112, 123)",
+        "borderBottom": "0px none rgb(104, 112, 123)",
+        "borderLeft": "0px none rgb(104, 112, 123)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "理想命中 VS 实际报告命中"
+    },
+    {
+      "i": 91,
+      "tag": "DIV",
+      "class": "ma-item",
+      "rect": {
+        "left": 1223.766,
+        "top": 465.641,
+        "width": 317.234,
+        "height": 97.656
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "1px solid rgb(225, 228, 231)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "5px",
+        "display": "flex"
+      },
+      "text": "↗\n流量趋势\nreq/s · Token/s"
+    },
+    {
+      "i": 92,
+      "tag": "DIV",
+      "class": "ma-symbol",
+      "rect": {
+        "left": 1228.766,
+        "top": 494.469,
+        "width": 39,
+        "height": 39
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 21,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(70, 103, 82)",
+        "backgroundColor": "rgb(240, 246, 242)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(189, 203, 191)",
+        "borderRight": "1px solid rgb(189, 203, 191)",
+        "borderBottom": "1px solid rgb(189, 203, 191)",
+        "borderLeft": "1px solid rgb(189, 203, 191)",
+        "padding": "0px",
+        "display": "grid"
+      },
+      "text": "↗"
+    },
+    {
+      "i": 93,
+      "tag": "DIV",
+      "class": "",
+      "rect": {
+        "left": 1279.766,
+        "top": 490.469,
+        "width": 97.891,
+        "height": 47
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "流量趋势\nreq/s · Token/s"
+    },
+    {
+      "i": 94,
+      "tag": "STRONG",
+      "class": "",
+      "rect": {
+        "left": 1279.766,
+        "top": 490.469,
+        "width": 72,
+        "height": 24
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 18,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "inline"
+      },
+      "text": "流量趋势"
+    },
+    {
+      "i": 95,
+      "tag": "SMALL",
+      "class": "",
+      "rect": {
+        "left": 1279.766,
+        "top": 518.469,
+        "width": 97.891,
+        "height": 19
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(104, 112, 123)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(104, 112, 123)",
+        "borderRight": "0px none rgb(104, 112, 123)",
+        "borderBottom": "0px none rgb(104, 112, 123)",
+        "borderLeft": "0px none rgb(104, 112, 123)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "req/s · Token/s"
+    },
+    {
+      "i": 96,
+      "tag": "DIV",
+      "class": "ma-item",
+      "rect": {
+        "left": 1223.766,
+        "top": 573.297,
+        "width": 317.234,
+        "height": 96.641
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "5px",
+        "display": "flex"
+      },
+      "text": "▥\n长度分布\n支撑压测与实例配置讨论"
+    },
+    {
+      "i": 97,
+      "tag": "DIV",
+      "class": "ma-symbol",
+      "rect": {
+        "left": 1228.766,
+        "top": 602.109,
+        "width": 39,
+        "height": 39
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 21,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(70, 103, 82)",
+        "backgroundColor": "rgb(240, 246, 242)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(189, 203, 191)",
+        "borderRight": "1px solid rgb(189, 203, 191)",
+        "borderBottom": "1px solid rgb(189, 203, 191)",
+        "borderLeft": "1px solid rgb(189, 203, 191)",
+        "padding": "0px",
+        "display": "grid"
+      },
+      "text": "▥"
+    },
+    {
+      "i": 98,
+      "tag": "DIV",
+      "class": "",
+      "rect": {
+        "left": 1279.766,
+        "top": 598.109,
+        "width": 154,
+        "height": 47
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "长度分布\n支撑压测与实例配置讨论"
+    },
+    {
+      "i": 99,
+      "tag": "STRONG",
+      "class": "",
+      "rect": {
+        "left": 1279.766,
+        "top": 598.109,
+        "width": 72,
+        "height": 24
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 18,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "inline"
+      },
+      "text": "长度分布"
+    },
+    {
+      "i": 100,
+      "tag": "SMALL",
+      "class": "",
+      "rect": {
+        "left": 1279.766,
+        "top": 626.109,
+        "width": 154,
+        "height": 19
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(104, 112, 123)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(104, 112, 123)",
+        "borderRight": "0px none rgb(104, 112, 123)",
+        "borderBottom": "0px none rgb(104, 112, 123)",
+        "borderLeft": "0px none rgb(104, 112, 123)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "支撑压测与实例配置讨论"
+    },
+    {
+      "i": 101,
+      "tag": "DIV",
+      "class": "responsibilities",
+      "rect": {
+        "left": 46,
+        "top": 703.938,
+        "width": 1508,
+        "height": 54.375
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "grid"
+      },
+      "text": "业务团队\n提供任务目标、Prompt与工具语义\n优化请求与工作流，反馈准确率和任务效果\n平台团队\nMaaS连接业务需求与AI Infra承载能力\n结合缓存与负载，改善命中、TTFT和吞吐"
+    },
+    {
+      "i": 102,
+      "tag": "DIV",
+      "class": "responsibility",
+      "rect": {
+        "left": 46,
+        "top": 703.938,
+        "width": 743,
+        "height": 54.375
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 17,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "27.2px",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px 3px",
+        "display": "grid"
+      },
+      "text": "业务团队\n提供任务目标、Prompt与工具语义\n优化请求与工作流，反馈准确率和任务效果"
+    },
+    {
+      "i": 103,
+      "tag": "DIV",
+      "class": "owner",
+      "rect": {
+        "left": 49,
+        "top": 708.531,
+        "width": 94,
+        "height": 45.188
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 17,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "27.2px",
+        "color": "rgb(49, 92, 134)",
+        "backgroundColor": "rgb(237, 241, 245)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(49, 92, 134)",
+        "borderRight": "0px none rgb(49, 92, 134)",
+        "borderBottom": "0px none rgb(49, 92, 134)",
+        "borderLeft": "3px solid rgb(49, 92, 134)",
+        "padding": "9px 8px",
+        "display": "block"
+      },
+      "text": "业务团队"
+    },
+    {
+      "i": 104,
+      "tag": "DIV",
+      "class": "",
+      "rect": {
+        "left": 156,
+        "top": 703.938,
+        "width": 630,
+        "height": 54.375
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 17,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "27.2px",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "提供任务目标、Prompt与工具语义\n优化请求与工作流，反馈准确率和任务效果"
+    },
+    {
+      "i": 105,
+      "tag": "B",
+      "class": "",
+      "rect": {
+        "left": 190,
+        "top": 705.938,
+        "width": 234.531,
+        "height": 22
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 17,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "27.2px",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "inline"
+      },
+      "text": "任务目标、Prompt与工具语义"
+    },
+    {
+      "i": 106,
+      "tag": "BR",
+      "class": "",
+      "rect": {
+        "left": 424.531,
+        "top": 705.938,
+        "width": 0,
+        "height": 22
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 17,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "27.2px",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "inline"
+      },
+      "text": ""
+    },
+    {
+      "i": 107,
+      "tag": "DIV",
+      "class": "responsibility",
+      "rect": {
+        "left": 811,
+        "top": 703.938,
+        "width": 743,
+        "height": 54.375
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 17,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "27.2px",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px 3px",
+        "display": "grid"
+      },
+      "text": "平台团队\nMaaS连接业务需求与AI Infra承载能力\n结合缓存与负载，改善命中、TTFT和吞吐"
+    },
+    {
+      "i": 108,
+      "tag": "DIV",
+      "class": "owner",
+      "rect": {
+        "left": 814,
+        "top": 708.531,
+        "width": 94,
+        "height": 45.188
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 17,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "27.2px",
+        "color": "rgb(65, 107, 90)",
+        "backgroundColor": "rgb(237, 245, 240)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(65, 107, 90)",
+        "borderRight": "0px none rgb(65, 107, 90)",
+        "borderBottom": "0px none rgb(65, 107, 90)",
+        "borderLeft": "3px solid rgb(65, 107, 90)",
+        "padding": "9px 8px",
+        "display": "block"
+      },
+      "text": "平台团队"
+    },
+    {
+      "i": 109,
+      "tag": "DIV",
+      "class": "",
+      "rect": {
+        "left": 921,
+        "top": 703.938,
+        "width": 630,
+        "height": 54.375
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 17,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "27.2px",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "MaaS连接业务需求与AI Infra承载能力\n结合缓存与负载，改善命中、TTFT和吞吐"
+    },
+    {
+      "i": 110,
+      "tag": "B",
+      "class": "",
+      "rect": {
+        "left": 1085.219,
+        "top": 705.938,
+        "width": 132.188,
+        "height": 22
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 17,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "27.2px",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "inline"
+      },
+      "text": "AI Infra承载能力"
+    },
+    {
+      "i": 111,
+      "tag": "BR",
+      "class": "",
+      "rect": {
+        "left": 1217.406,
+        "top": 705.938,
+        "width": 0,
+        "height": 22
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 17,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "27.2px",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "inline"
+      },
+      "text": ""
+    },
+    {
+      "i": 112,
+      "tag": "DIV",
+      "class": "value-strip",
+      "rect": {
+        "left": 46,
+        "top": 779.313,
+        "width": 1508,
+        "height": 57.688
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 22,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "29.7px",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgb(255, 243, 242)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "5px solid rgb(192, 0, 0)",
+        "padding": "14px 19px",
+        "display": "flex"
+      },
+      "text": "共同目标\n改善KV Cache复用与服务效率，提升单位算力的有效任务产出"
+    },
+    {
+      "i": 113,
+      "tag": "STRONG",
+      "class": "",
+      "rect": {
+        "left": 70,
+        "top": 793.313,
+        "width": 88,
+        "height": 29.688
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 22,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "29.7px",
+        "color": "rgb(192, 0, 0)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(192, 0, 0)",
+        "borderRight": "0px none rgb(192, 0, 0)",
+        "borderBottom": "0px none rgb(192, 0, 0)",
+        "borderLeft": "0px none rgb(192, 0, 0)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "共同目标"
+    },
+    {
+      "i": 114,
+      "tag": "SPAN",
+      "class": "",
+      "rect": {
+        "left": 174,
+        "top": 793.313,
+        "width": 609.422,
+        "height": 29.688
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 22,
+        "fontWeight": "600",
+        "fontStyle": "normal",
+        "lineHeight": "29.7px",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "改善KV Cache复用与服务效率，提升单位算力的有效任务产出"
+    },
+    {
+      "i": 115,
+      "tag": "FOOTER",
+      "class": "slide-footer",
+      "rect": {
+        "left": 46,
+        "top": 849,
+        "width": 1508,
+        "height": 31
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(122, 128, 136)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(225, 227, 231)",
+        "borderRight": "0px none rgb(122, 128, 136)",
+        "borderBottom": "0px none rgb(122, 128, 136)",
+        "borderLeft": "0px none rgb(122, 128, 136)",
+        "padding": "10px 0px 0px",
+        "display": "flex"
+      },
+      "text": "TokenScope\nMaaS信息中枢：连接业务需求、调用行为与模型服务能力\n03 / 03"
+    },
+    {
+      "i": 116,
+      "tag": "SPAN",
+      "class": "wordmark",
+      "rect": {
+        "left": 46,
+        "top": 860,
+        "width": 90.281,
+        "height": 20
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 15,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(80, 84, 91)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(80, 84, 91)",
+        "borderRight": "0px none rgb(80, 84, 91)",
+        "borderBottom": "0px none rgb(80, 84, 91)",
+        "borderLeft": "0px none rgb(80, 84, 91)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "TokenScope"
+    },
+    {
+      "i": 117,
+      "tag": "SPAN",
+      "class": "",
+      "rect": {
+        "left": 670.984,
+        "top": 862,
+        "width": 307.922,
+        "height": 16
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(122, 128, 136)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(122, 128, 136)",
+        "borderRight": "0px none rgb(122, 128, 136)",
+        "borderBottom": "0px none rgb(122, 128, 136)",
+        "borderLeft": "0px none rgb(122, 128, 136)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "MaaS信息中枢：连接业务需求、调用行为与模型服务能力"
+    },
+    {
+      "i": 118,
+      "tag": "SPAN",
+      "class": "",
+      "rect": {
+        "left": 1513.609,
+        "top": 862,
+        "width": 40.391,
+        "height": 16
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(122, 128, 136)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(122, 128, 136)",
+        "borderRight": "0px none rgb(122, 128, 136)",
+        "borderBottom": "0px none rgb(122, 128, 136)",
+        "borderLeft": "0px none rgb(122, 128, 136)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "text": "03 / 03"
+    }
+  ],
+  "texts": [
+    {
+      "text": "TOKEN SCOPE / 企业MaaS流量洞察与缓存复用优化",
+      "rect": {
+        "left": 46,
+        "top": 32,
+        "width": 360.297,
+        "height": 19
+      },
+      "lineRects": [
+        {
+          "left": 46,
+          "top": 32,
+          "width": 360.297,
+          "height": 19
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(115, 121, 133)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "1px",
+        "borderTop": "0px none rgb(115, 121, 133)",
+        "borderRight": "0px none rgb(115, 121, 133)",
+        "borderBottom": "0px none rgb(115, 121, 133)",
+        "borderLeft": "0px none rgb(115, 121, 133)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "DIV",
+      "parentClass": "eyebrow"
+    },
+    {
+      "text": "TokenScope：以KV Cache优化连接",
+      "rect": {
+        "left": 46,
+        "top": 57,
+        "width": 554.047,
+        "height": 45
+      },
+      "lineRects": [
+        {
+          "left": 46,
+          "top": 57,
+          "width": 554.047,
+          "height": 45
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 34,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "42.5px",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "-0.6px",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "H1",
+      "parentClass": ""
+    },
+    {
+      "text": "业务效果与算力效率",
+      "rect": {
+        "left": 600.047,
+        "top": 57,
+        "width": 300.609,
+        "height": 45
+      },
+      "lineRects": [
+        {
+          "left": 600.047,
+          "top": 57,
+          "width": 300.609,
+          "height": 45
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 34,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "42.5px",
+        "color": "rgb(192, 0, 0)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "-0.6px",
+        "borderTop": "0px none rgb(192, 0, 0)",
+        "borderRight": "0px none rgb(192, 0, 0)",
+        "borderBottom": "0px none rgb(192, 0, 0)",
+        "borderLeft": "0px none rgb(192, 0, 0)",
+        "padding": "0px",
+        "display": "inline"
+      },
+      "parentTag": "EM",
+      "parentClass": ""
+    },
+    {
+      "text": "机会",
+      "rect": {
+        "left": 1423,
+        "top": 47,
+        "width": 26,
+        "height": 17
+      },
+      "lineRects": [
+        {
+          "left": 1423,
+          "top": 47,
+          "width": 26,
+          "height": 17
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 13,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(125, 130, 138)",
+        "backgroundColor": "rgb(247, 247, 248)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(125, 130, 138)",
+        "borderRight": "1px solid rgb(217, 220, 225)",
+        "borderBottom": "0px none rgb(125, 130, 138)",
+        "borderLeft": "0px none rgb(125, 130, 138)",
+        "padding": "7px 10px",
+        "display": "block"
+      },
+      "parentTag": "SPAN",
+      "parentClass": ""
+    },
+    {
+      "text": "案例",
+      "rect": {
+        "left": 1470,
+        "top": 47,
+        "width": 26,
+        "height": 17
+      },
+      "lineRects": [
+        {
+          "left": 1470,
+          "top": 47,
+          "width": 26,
+          "height": 17
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 13,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(125, 130, 138)",
+        "backgroundColor": "rgb(247, 247, 248)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(125, 130, 138)",
+        "borderRight": "1px solid rgb(217, 220, 225)",
+        "borderBottom": "0px none rgb(125, 130, 138)",
+        "borderLeft": "0px none rgb(125, 130, 138)",
+        "padding": "7px 10px",
+        "display": "block"
+      },
+      "parentTag": "SPAN",
+      "parentClass": ""
+    },
+    {
+      "text": "产品",
+      "rect": {
+        "left": 1517,
+        "top": 47,
+        "width": 26,
+        "height": 17
+      },
+      "lineRects": [
+        {
+          "left": 1517,
+          "top": 47,
+          "width": 26,
+          "height": 17
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 13,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(255, 255, 255)",
+        "backgroundColor": "rgb(192, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(255, 255, 255)",
+        "borderRight": "0px none rgb(255, 255, 255)",
+        "borderBottom": "0px none rgb(255, 255, 255)",
+        "borderLeft": "0px none rgb(255, 255, 255)",
+        "padding": "7px 10px",
+        "display": "block"
+      },
+      "parentTag": "SPAN",
+      "parentClass": "on"
+    },
+    {
+      "text": "现网数据分析",
+      "rect": {
+        "left": 156.5,
+        "top": 170,
+        "width": 126,
+        "height": 27
+      },
+      "lineRects": [
+        {
+          "left": 156.5,
+          "top": 170,
+          "width": 126,
+          "height": 27
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 21,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "STRONG",
+      "parentClass": ""
+    },
+    {
+      "text": "业务请求 · 实例流量",
+      "rect": {
+        "left": 157.672,
+        "top": 202,
+        "width": 123.656,
+        "height": 19
+      },
+      "lineRects": [
+        {
+          "left": 157.672,
+          "top": 202,
+          "width": 123.656,
+          "height": 19
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(109, 115, 124)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(109, 115, 124)",
+        "borderRight": "0px none rgb(109, 115, 124)",
+        "borderBottom": "0px none rgb(109, 115, 124)",
+        "borderLeft": "0px none rgb(109, 115, 124)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "SMALL",
+      "parentClass": ""
+    },
+    {
+      "text": "→",
+      "rect": {
+        "left": 399.5,
+        "top": 177.5,
+        "width": 27,
+        "height": 36
+      },
+      "lineRects": [
+        {
+          "left": 399.5,
+          "top": 177.5,
+          "width": 27,
+          "height": 36
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 27,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(149, 155, 163)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(149, 155, 163)",
+        "borderRight": "0px none rgb(149, 155, 163)",
+        "borderBottom": "0px none rgb(149, 155, 163)",
+        "borderLeft": "0px none rgb(149, 155, 163)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "DIV",
+      "parentClass": "flow-arrow"
+    },
+    {
+      "text": "识别复用与效率问题",
+      "rect": {
+        "left": 512,
+        "top": 170,
+        "width": 189,
+        "height": 27
+      },
+      "lineRects": [
+        {
+          "left": 512,
+          "top": 170,
+          "width": 189,
+          "height": 27
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 21,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "STRONG",
+      "parentClass": ""
+    },
+    {
+      "text": "调用需求 · 命中率 · 工作量",
+      "rect": {
+        "left": 524.844,
+        "top": 202,
+        "width": 163.313,
+        "height": 19
+      },
+      "lineRects": [
+        {
+          "left": 524.844,
+          "top": 202,
+          "width": 163.313,
+          "height": 19
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(109, 115, 124)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(109, 115, 124)",
+        "borderRight": "0px none rgb(109, 115, 124)",
+        "borderBottom": "0px none rgb(109, 115, 124)",
+        "borderLeft": "0px none rgb(109, 115, 124)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "SMALL",
+      "parentClass": ""
+    },
+    {
+      "text": "→",
+      "rect": {
+        "left": 786.5,
+        "top": 177.5,
+        "width": 27,
+        "height": 36
+      },
+      "lineRects": [
+        {
+          "left": 786.5,
+          "top": 177.5,
+          "width": 27,
+          "height": 36
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 27,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(149, 155, 163)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(149, 155, 163)",
+        "borderRight": "0px none rgb(149, 155, 163)",
+        "borderBottom": "0px none rgb(149, 155, 163)",
+        "borderLeft": "0px none rgb(149, 155, 163)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "DIV",
+      "parentClass": "flow-arrow"
+    },
+    {
+      "text": "提供证据与改进方向",
+      "rect": {
+        "left": 899,
+        "top": 170,
+        "width": 189,
+        "height": 27
+      },
+      "lineRects": [
+        {
+          "left": 899,
+          "top": 170,
+          "width": 189,
+          "height": 27
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 21,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "STRONG",
+      "parentClass": ""
+    },
+    {
+      "text": "定位问题 · 评估方案",
+      "rect": {
+        "left": 931.672,
+        "top": 202,
+        "width": 123.656,
+        "height": 19
+      },
+      "lineRects": [
+        {
+          "left": 931.672,
+          "top": 202,
+          "width": 123.656,
+          "height": 19
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(109, 115, 124)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(109, 115, 124)",
+        "borderRight": "0px none rgb(109, 115, 124)",
+        "borderBottom": "0px none rgb(109, 115, 124)",
+        "borderLeft": "0px none rgb(109, 115, 124)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "SMALL",
+      "parentClass": ""
+    },
+    {
+      "text": "→",
+      "rect": {
+        "left": 1173.5,
+        "top": 177.5,
+        "width": 27,
+        "height": 36
+      },
+      "lineRects": [
+        {
+          "left": 1173.5,
+          "top": 177.5,
+          "width": 27,
+          "height": 36
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 27,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(149, 155, 163)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(149, 155, 163)",
+        "borderRight": "0px none rgb(149, 155, 163)",
+        "borderBottom": "0px none rgb(149, 155, 163)",
+        "borderLeft": "0px none rgb(149, 155, 163)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "DIV",
+      "parentClass": "flow-arrow"
+    },
+    {
+      "text": "协同改进",
+      "rect": {
+        "left": 1338.5,
+        "top": 170,
+        "width": 84,
+        "height": 27
+      },
+      "lineRects": [
+        {
+          "left": 1338.5,
+          "top": 170,
+          "width": 84,
+          "height": 27
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 21,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "STRONG",
+      "parentClass": ""
+    },
+    {
+      "text": "业务效果 · 服务效率 · 结果复核",
+      "rect": {
+        "left": 1284.844,
+        "top": 202,
+        "width": 191.313,
+        "height": 19
+      },
+      "lineRects": [
+        {
+          "left": 1284.844,
+          "top": 202,
+          "width": 191.313,
+          "height": 19
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(109, 115, 124)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(109, 115, 124)",
+        "borderRight": "0px none rgb(109, 115, 124)",
+        "borderBottom": "0px none rgb(109, 115, 124)",
+        "borderLeft": "0px none rgb(109, 115, 124)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "SMALL",
+      "parentClass": ""
+    },
+    {
+      "text": "产品架构 ",
+      "rect": {
+        "left": 59,
+        "top": 253,
+        "width": 76,
+        "height": 25
+      },
+      "lineRects": [
+        {
+          "left": 59,
+          "top": 253,
+          "width": 76,
+          "height": 25
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 19,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "flex"
+      },
+      "parentTag": "DIV",
+      "parentClass": "section-label"
+    },
+    {
+      "text": "TokenScope提供证据与评估，业务与平台共同优化",
+      "rect": {
+        "left": 1235.844,
+        "top": 256,
+        "width": 318.156,
+        "height": 19
+      },
+      "lineRects": [
+        {
+          "left": 1235.844,
+          "top": 256,
+          "width": 318.156,
+          "height": 19
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "21px",
+        "color": "rgb(104, 112, 123)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(104, 112, 123)",
+        "borderRight": "0px none rgb(104, 112, 123)",
+        "borderBottom": "0px none rgb(104, 112, 123)",
+        "borderLeft": "0px none rgb(104, 112, 123)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "SPAN",
+      "parentClass": "minor"
+    },
+    {
+      "text": "01",
+      "rect": {
+        "left": 66,
+        "top": 311.344,
+        "width": 16.047,
+        "height": 17
+      },
+      "lineRects": [
+        {
+          "left": 66,
+          "top": 311.344,
+          "width": 16.047,
+          "height": 17
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 13,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "14.3px",
+        "color": "rgb(49, 92, 134)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(180, 195, 210)",
+        "borderRight": "1px solid rgb(180, 195, 210)",
+        "borderBottom": "1px solid rgb(180, 195, 210)",
+        "borderLeft": "1px solid rgb(180, 195, 210)",
+        "padding": "2px 5px",
+        "display": "block"
+      },
+      "parentTag": "SPAN",
+      "parentClass": "module-num"
+    },
+    {
+      "text": "用户现网数据分析",
+      "rect": {
+        "left": 96.047,
+        "top": 308,
+        "width": 152,
+        "height": 25
+      },
+      "lineRects": [
+        {
+          "left": 96.047,
+          "top": 308,
+          "width": 152,
+          "height": 25
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 19,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgb(237, 241, 245)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "1px solid rgb(212, 219, 226)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "12px 13px",
+        "display": "flex"
+      },
+      "parentTag": "DIV",
+      "parentClass": "module-head"
+    },
+    {
+      "text": "纯 CPU",
+      "rect": {
+        "left": 498.938,
+        "top": 312.5,
+        "width": 39.891,
+        "height": 16
+      },
+      "lineRects": [
+        {
+          "left": 498.938,
+          "top": 312.5,
+          "width": 39.891,
+          "height": 16
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(102, 113, 126)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(215, 221, 226)",
+        "borderRight": "1px solid rgb(215, 221, 226)",
+        "borderBottom": "1px solid rgb(215, 221, 226)",
+        "borderLeft": "1px solid rgb(215, 221, 226)",
+        "padding": "3px 7px",
+        "display": "block"
+      },
+      "parentTag": "SPAN",
+      "parentClass": "tag"
+    },
+    {
+      "text": "数据转化",
+      "rect": {
+        "left": 59,
+        "top": 392.313,
+        "width": 68,
+        "height": 22
+      },
+      "lineRects": [
+        {
+          "left": 59,
+          "top": 392.313,
+          "width": 68,
+          "height": 22
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 17,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(69, 77, 86)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(69, 77, 86)",
+        "borderRight": "0px none rgb(69, 77, 86)",
+        "borderBottom": "0px none rgb(69, 77, 86)",
+        "borderLeft": "0px none rgb(69, 77, 86)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "DIV",
+      "parentClass": "conversion-label"
+    },
+    {
+      "text": "Qwen",
+      "rect": {
+        "left": 174,
+        "top": 378.813,
+        "width": 38.969,
+        "height": 19
+      },
+      "lineRects": [
+        {
+          "left": 174,
+          "top": 378.813,
+          "width": 38.969,
+          "height": 19
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(63, 91, 77)",
+        "backgroundColor": "rgb(237, 245, 240)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(207, 217, 211)",
+        "borderRight": "1px solid rgb(207, 217, 211)",
+        "borderBottom": "1px solid rgb(207, 217, 211)",
+        "borderLeft": "1px solid rgb(207, 217, 211)",
+        "padding": "3px 7px",
+        "display": "block"
+      },
+      "parentTag": "SPAN",
+      "parentClass": ""
+    },
+    {
+      "text": "DeepSeek",
+      "rect": {
+        "left": 234.969,
+        "top": 378.813,
+        "width": 67.094,
+        "height": 19
+      },
+      "lineRects": [
+        {
+          "left": 234.969,
+          "top": 378.813,
+          "width": 67.094,
+          "height": 19
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(63, 91, 77)",
+        "backgroundColor": "rgb(237, 245, 240)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(207, 217, 211)",
+        "borderRight": "1px solid rgb(207, 217, 211)",
+        "borderBottom": "1px solid rgb(207, 217, 211)",
+        "borderLeft": "1px solid rgb(207, 217, 211)",
+        "padding": "3px 7px",
+        "display": "block"
+      },
+      "parentTag": "SPAN",
+      "parentClass": ""
+    },
+    {
+      "text": "GLM",
+      "rect": {
+        "left": 324.063,
+        "top": 378.813,
+        "width": 31.281,
+        "height": 19
+      },
+      "lineRects": [
+        {
+          "left": 324.063,
+          "top": 378.813,
+          "width": 31.281,
+          "height": 19
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(63, 91, 77)",
+        "backgroundColor": "rgb(237, 245, 240)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(207, 217, 211)",
+        "borderRight": "1px solid rgb(207, 217, 211)",
+        "borderBottom": "1px solid rgb(207, 217, 211)",
+        "borderLeft": "1px solid rgb(207, 217, 211)",
+        "padding": "3px 7px",
+        "display": "block"
+      },
+      "parentTag": "SPAN",
+      "parentClass": ""
+    },
+    {
+      "text": "JSON → Token ID",
+      "rect": {
+        "left": 166,
+        "top": 406.813,
+        "width": 166.328,
+        "height": 25
+      },
+      "lineRects": [
+        {
+          "left": 166,
+          "top": 406.813,
+          "width": 166.328,
+          "height": 25
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 19,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(192, 0, 0)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(192, 0, 0)",
+        "borderRight": "0px none rgb(192, 0, 0)",
+        "borderBottom": "0px none rgb(192, 0, 0)",
+        "borderLeft": "0px none rgb(192, 0, 0)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "DIV",
+      "parentClass": "transform"
+    },
+    {
+      "text": "仿真器",
+      "rect": {
+        "left": 59,
+        "top": 502.969,
+        "width": 51,
+        "height": 22
+      },
+      "lineRects": [
+        {
+          "left": 59,
+          "top": 502.969,
+          "width": 51,
+          "height": 22
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 17,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(69, 77, 86)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(69, 77, 86)",
+        "borderRight": "0px none rgb(69, 77, 86)",
+        "borderBottom": "0px none rgb(69, 77, 86)",
+        "borderLeft": "0px none rgb(69, 77, 86)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "DIV",
+      "parentClass": "conversion-label"
+    },
+    {
+      "text": "MLA",
+      "rect": {
+        "left": 174,
+        "top": 489.469,
+        "width": 31.156,
+        "height": 19
+      },
+      "lineRects": [
+        {
+          "left": 174,
+          "top": 489.469,
+          "width": 31.156,
+          "height": 19
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(63, 91, 77)",
+        "backgroundColor": "rgb(237, 245, 240)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(207, 217, 211)",
+        "borderRight": "1px solid rgb(207, 217, 211)",
+        "borderBottom": "1px solid rgb(207, 217, 211)",
+        "borderLeft": "1px solid rgb(207, 217, 211)",
+        "padding": "3px 7px",
+        "display": "block"
+      },
+      "parentTag": "SPAN",
+      "parentClass": ""
+    },
+    {
+      "text": "GDA",
+      "rect": {
+        "left": 227.156,
+        "top": 489.469,
+        "width": 30.688,
+        "height": 19
+      },
+      "lineRects": [
+        {
+          "left": 227.156,
+          "top": 489.469,
+          "width": 30.688,
+          "height": 19
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(63, 91, 77)",
+        "backgroundColor": "rgb(237, 245, 240)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(207, 217, 211)",
+        "borderRight": "1px solid rgb(207, 217, 211)",
+        "borderBottom": "1px solid rgb(207, 217, 211)",
+        "borderLeft": "1px solid rgb(207, 217, 211)",
+        "padding": "3px 7px",
+        "display": "block"
+      },
+      "parentTag": "SPAN",
+      "parentClass": ""
+    },
+    {
+      "text": "CSA",
+      "rect": {
+        "left": 279.844,
+        "top": 489.469,
+        "width": 27.297,
+        "height": 19
+      },
+      "lineRects": [
+        {
+          "left": 279.844,
+          "top": 489.469,
+          "width": 27.297,
+          "height": 19
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(63, 91, 77)",
+        "backgroundColor": "rgb(237, 245, 240)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(207, 217, 211)",
+        "borderRight": "1px solid rgb(207, 217, 211)",
+        "borderBottom": "1px solid rgb(207, 217, 211)",
+        "borderLeft": "1px solid rgb(207, 217, 211)",
+        "padding": "3px 7px",
+        "display": "block"
+      },
+      "parentTag": "SPAN",
+      "parentClass": ""
+    },
+    {
+      "text": "Token ID → 理想命中率",
+      "rect": {
+        "left": 166,
+        "top": 517.469,
+        "width": 209.297,
+        "height": 25
+      },
+      "lineRects": [
+        {
+          "left": 166,
+          "top": 517.469,
+          "width": 209.297,
+          "height": 25
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 19,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(192, 0, 0)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(192, 0, 0)",
+        "borderRight": "0px none rgb(192, 0, 0)",
+        "borderBottom": "0px none rgb(192, 0, 0)",
+        "borderLeft": "0px none rgb(192, 0, 0)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "DIV",
+      "parentClass": "transform"
+    },
+    {
+      "text": "数据统计",
+      "rect": {
+        "left": 59,
+        "top": 613.609,
+        "width": 68,
+        "height": 22
+      },
+      "lineRects": [
+        {
+          "left": 59,
+          "top": 613.609,
+          "width": 68,
+          "height": 22
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 17,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(69, 77, 86)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(69, 77, 86)",
+        "borderRight": "0px none rgb(69, 77, 86)",
+        "borderBottom": "0px none rgb(69, 77, 86)",
+        "borderLeft": "0px none rgb(69, 77, 86)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "DIV",
+      "parentClass": "conversion-label"
+    },
+    {
+      "text": "请求长度直方图",
+      "rect": {
+        "left": 166,
+        "top": 601.219,
+        "width": 133,
+        "height": 25
+      },
+      "lineRects": [
+        {
+          "left": 166,
+          "top": 601.219,
+          "width": 133,
+          "height": 25
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 19,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "inline"
+      },
+      "parentTag": "B",
+      "parentClass": ""
+    },
+    {
+      "text": "刻画真实请求分布与业务行为",
+      "rect": {
+        "left": 166,
+        "top": 631.219,
+        "width": 156,
+        "height": 16
+      },
+      "lineRects": [
+        {
+          "left": 166,
+          "top": 631.219,
+          "width": 156,
+          "height": 16
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "16.8px",
+        "color": "rgb(124, 130, 137)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(124, 130, 137)",
+        "borderRight": "0px none rgb(124, 130, 137)",
+        "borderBottom": "0px none rgb(124, 130, 137)",
+        "borderLeft": "0px none rgb(124, 130, 137)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "DIV",
+      "parentClass": "module-note"
+    },
+    {
+      "text": "P90 TTFT ↔ 命中率",
+      "rect": {
+        "left": 624.406,
+        "top": 308,
+        "width": 166.547,
+        "height": 24
+      },
+      "lineRects": [
+        {
+          "left": 624.406,
+          "top": 308,
+          "width": 166.547,
+          "height": 24
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 18,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(118, 87, 25)",
+        "backgroundColor": "rgb(250, 243, 229)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(229, 214, 181)",
+        "borderRight": "0px none rgb(229, 214, 181)",
+        "borderBottom": "1px solid rgb(229, 214, 181)",
+        "borderLeft": "0px none rgb(229, 214, 181)",
+        "padding": "12px 13px",
+        "display": "block"
+      },
+      "parentTag": "DIV",
+      "parentClass": "module-head"
+    },
+    {
+      "text": "SLO 要求 + 时延参数",
+      "rect": {
+        "left": 631.703,
+        "top": 358,
+        "width": 151.969,
+        "height": 21
+      },
+      "lineRects": [
+        {
+          "left": 631.703,
+          "top": 358,
+          "width": 151.969,
+          "height": 21
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "24px",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "DIV",
+      "parentClass": ""
+    },
+    {
+      "text": "结合现网负载",
+      "rect": {
+        "left": 665.688,
+        "top": 384,
+        "width": 84,
+        "height": 19
+      },
+      "lineRects": [
+        {
+          "left": 665.688,
+          "top": 384,
+          "width": 84,
+          "height": 19
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "21px",
+        "color": "rgb(104, 112, 123)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(104, 112, 123)",
+        "borderRight": "0px none rgb(104, 112, 123)",
+        "borderBottom": "0px none rgb(104, 112, 123)",
+        "borderLeft": "0px none rgb(104, 112, 123)",
+        "padding": "0px",
+        "display": "inline"
+      },
+      "parentTag": "SPAN",
+      "parentClass": "minor"
+    },
+    {
+      "text": "↓",
+      "rect": {
+        "left": 702.188,
+        "top": 418.922,
+        "width": 11,
+        "height": 29
+      },
+      "lineRects": [
+        {
+          "left": 702.188,
+          "top": 418.922,
+          "width": 11,
+          "height": 29
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 22,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "22px",
+        "color": "rgb(166, 167, 170)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(166, 167, 170)",
+        "borderRight": "0px none rgb(166, 167, 170)",
+        "borderBottom": "0px none rgb(166, 167, 170)",
+        "borderLeft": "0px none rgb(166, 167, 170)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "SPAN",
+      "parentClass": "down"
+    },
+    {
+      "text": "XGBoost",
+      "rect": {
+        "left": 657.594,
+        "top": 473.859,
+        "width": 100.188,
+        "height": 30
+      },
+      "lineRects": [
+        {
+          "left": 657.594,
+          "top": 473.859,
+          "width": 100.188,
+          "height": 30
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 23,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "34.5px",
+        "color": "rgb(114, 81, 24)",
+        "backgroundColor": "rgb(255, 246, 227)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(207, 172, 101)",
+        "borderRight": "1px solid rgb(207, 172, 101)",
+        "borderBottom": "1px solid rgb(207, 172, 101)",
+        "borderLeft": "1px solid rgb(207, 172, 101)",
+        "padding": "8px 14px",
+        "display": "block"
+      },
+      "parentTag": "DIV",
+      "parentClass": "model-box"
+    },
+    {
+      "text": "↓",
+      "rect": {
+        "left": 702.188,
+        "top": 529.281,
+        "width": 11,
+        "height": 29
+      },
+      "lineRects": [
+        {
+          "left": 702.188,
+          "top": 529.281,
+          "width": 11,
+          "height": 29
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 22,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "22px",
+        "color": "rgb(166, 167, 170)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(166, 167, 170)",
+        "borderRight": "0px none rgb(166, 167, 170)",
+        "borderBottom": "0px none rgb(166, 167, 170)",
+        "borderLeft": "0px none rgb(166, 167, 170)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "SPAN",
+      "parentClass": "down"
+    },
+    {
+      "text": "满足 P90 TTFT 的",
+      "rect": {
+        "left": 629.281,
+        "top": 574.219,
+        "width": 156.797,
+        "height": 25
+      },
+      "lineRects": [
+        {
+          "left": 629.281,
+          "top": 574.219,
+          "width": 156.797,
+          "height": 25
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 19,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "28.5px",
+        "color": "rgb(155, 32, 32)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(155, 32, 32)",
+        "borderRight": "0px none rgb(155, 32, 32)",
+        "borderBottom": "0px none rgb(155, 32, 32)",
+        "borderLeft": "0px none rgb(155, 32, 32)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "DIV",
+      "parentClass": "slo-output"
+    },
+    {
+      "text": "最低参考命中率",
+      "rect": {
+        "left": 641.172,
+        "top": 602.719,
+        "width": 133,
+        "height": 25
+      },
+      "lineRects": [
+        {
+          "left": 641.172,
+          "top": 602.719,
+          "width": 133,
+          "height": 25
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 19,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "28.5px",
+        "color": "rgb(155, 32, 32)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(155, 32, 32)",
+        "borderRight": "0px none rgb(155, 32, 32)",
+        "borderBottom": "0px none rgb(155, 32, 32)",
+        "borderLeft": "0px none rgb(155, 32, 32)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "DIV",
+      "parentClass": "slo-output"
+    },
+    {
+      "text": "为目标设定与异常筛选提供依据",
+      "rect": {
+        "left": 623.688,
+        "top": 653.141,
+        "width": 168,
+        "height": 16
+      },
+      "lineRects": [
+        {
+          "left": 623.688,
+          "top": 653.141,
+          "width": 168,
+          "height": 16
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "16.8px",
+        "color": "rgb(124, 130, 137)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(124, 130, 137)",
+        "borderRight": "0px none rgb(124, 130, 137)",
+        "borderBottom": "0px none rgb(124, 130, 137)",
+        "borderLeft": "0px none rgb(124, 130, 137)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "DIV",
+      "parentClass": "module-note"
+    },
+    {
+      "text": "02",
+      "rect": {
+        "left": 874.547,
+        "top": 311.344,
+        "width": 16.047,
+        "height": 17
+      },
+      "lineRects": [
+        {
+          "left": 874.547,
+          "top": 311.344,
+          "width": 16.047,
+          "height": 17
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 13,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "14.3px",
+        "color": "rgb(49, 92, 134)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(180, 195, 210)",
+        "borderRight": "1px solid rgb(180, 195, 210)",
+        "borderBottom": "1px solid rgb(180, 195, 210)",
+        "borderLeft": "1px solid rgb(180, 195, 210)",
+        "padding": "2px 5px",
+        "display": "block"
+      },
+      "parentTag": "SPAN",
+      "parentClass": "module-num"
+    },
+    {
+      "text": "异常分析",
+      "rect": {
+        "left": 904.594,
+        "top": 308,
+        "width": 76,
+        "height": 25
+      },
+      "lineRects": [
+        {
+          "left": 904.594,
+          "top": 308,
+          "width": 76,
+          "height": 25
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 19,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgb(237, 241, 245)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "1px solid rgb(212, 219, 226)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "12px 13px",
+        "display": "flex"
+      },
+      "parentTag": "DIV",
+      "parentClass": "module-head"
+    },
+    {
+      "text": "低命中率分析",
+      "rect": {
+        "left": 880.547,
+        "top": 386.031,
+        "width": 120,
+        "height": 26
+      },
+      "lineRects": [
+        {
+          "left": 880.547,
+          "top": 386.031,
+          "width": 120,
+          "height": 26
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 20,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "STRONG",
+      "parentClass": ""
+    },
+    {
+      "text": "前缀与请求结构差异",
+      "rect": {
+        "left": 880.547,
+        "top": 421.031,
+        "width": 135,
+        "height": 20
+      },
+      "lineRects": [
+        {
+          "left": 880.547,
+          "top": 421.031,
+          "width": 135,
+          "height": 20
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 15,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "22.5px",
+        "color": "rgb(106, 113, 123)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(106, 113, 123)",
+        "borderRight": "0px none rgb(106, 113, 123)",
+        "borderBottom": "0px none rgb(106, 113, 123)",
+        "borderLeft": "0px none rgb(106, 113, 123)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "SMALL",
+      "parentClass": ""
+    },
+    {
+      "text": "定位复用受损的原因",
+      "rect": {
+        "left": 880.547,
+        "top": 443.531,
+        "width": 135,
+        "height": 20
+      },
+      "lineRects": [
+        {
+          "left": 880.547,
+          "top": 443.531,
+          "width": 135,
+          "height": 20
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 15,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "22.5px",
+        "color": "rgb(106, 113, 123)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(106, 113, 123)",
+        "borderRight": "0px none rgb(106, 113, 123)",
+        "borderBottom": "0px none rgb(106, 113, 123)",
+        "borderLeft": "0px none rgb(106, 113, 123)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "SMALL",
+      "parentClass": ""
+    },
+    {
+      "text": "Token异常分析",
+      "rect": {
+        "left": 880.547,
+        "top": 531.094,
+        "width": 139.906,
+        "height": 26
+      },
+      "lineRects": [
+        {
+          "left": 880.547,
+          "top": 531.094,
+          "width": 139.906,
+          "height": 26
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 20,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "STRONG",
+      "parentClass": ""
+    },
+    {
+      "text": "工具内容、重复与历史负担",
+      "rect": {
+        "left": 880.547,
+        "top": 566.094,
+        "width": 180,
+        "height": 20
+      },
+      "lineRects": [
+        {
+          "left": 880.547,
+          "top": 566.094,
+          "width": 180,
+          "height": 20
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 15,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "22.5px",
+        "color": "rgb(106, 113, 123)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(106, 113, 123)",
+        "borderRight": "0px none rgb(106, 113, 123)",
+        "borderBottom": "0px none rgb(106, 113, 123)",
+        "borderLeft": "0px none rgb(106, 113, 123)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "SMALL",
+      "parentClass": ""
+    },
+    {
+      "text": "识别可改进的内容组织",
+      "rect": {
+        "left": 880.547,
+        "top": 588.594,
+        "width": 150,
+        "height": 20
+      },
+      "lineRects": [
+        {
+          "left": 880.547,
+          "top": 588.594,
+          "width": 150,
+          "height": 20
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 15,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "22.5px",
+        "color": "rgb(106, 113, 123)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(106, 113, 123)",
+        "borderRight": "0px none rgb(106, 113, 123)",
+        "borderBottom": "0px none rgb(106, 113, 123)",
+        "borderLeft": "0px none rgb(106, 113, 123)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "SMALL",
+      "parentClass": ""
+    },
+    {
+      "text": "证据 → 修改方案 → 收益评估",
+      "rect": {
+        "left": 947.047,
+        "top": 653.141,
+        "width": 158.203,
+        "height": 16
+      },
+      "lineRects": [
+        {
+          "left": 947.047,
+          "top": 653.141,
+          "width": 158.203,
+          "height": 16
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "16.8px",
+        "color": "rgb(124, 130, 137)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(124, 130, 137)",
+        "borderRight": "0px none rgb(124, 130, 137)",
+        "borderBottom": "0px none rgb(124, 130, 137)",
+        "borderLeft": "0px none rgb(124, 130, 137)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "DIV",
+      "parentClass": "module-note"
+    },
+    {
+      "text": "03",
+      "rect": {
+        "left": 1230.766,
+        "top": 311.344,
+        "width": 16.047,
+        "height": 17
+      },
+      "lineRects": [
+        {
+          "left": 1230.766,
+          "top": 311.344,
+          "width": 16.047,
+          "height": 17
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 13,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "14.3px",
+        "color": "rgb(49, 92, 134)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(180, 195, 210)",
+        "borderRight": "1px solid rgb(180, 195, 210)",
+        "borderBottom": "1px solid rgb(180, 195, 210)",
+        "borderLeft": "1px solid rgb(180, 195, 210)",
+        "padding": "2px 5px",
+        "display": "block"
+      },
+      "parentTag": "SPAN",
+      "parentClass": "module-num"
+    },
+    {
+      "text": "MaaS数据监控",
+      "rect": {
+        "left": 1260.813,
+        "top": 308,
+        "width": 128.922,
+        "height": 25
+      },
+      "lineRects": [
+        {
+          "left": 1260.813,
+          "top": 308,
+          "width": 128.922,
+          "height": 25
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 19,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgb(237, 241, 245)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "1px solid rgb(212, 219, 226)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "12px 13px",
+        "display": "flex"
+      },
+      "parentTag": "DIV",
+      "parentClass": "module-head"
+    },
+    {
+      "text": "⇄",
+      "rect": {
+        "left": 1239.453,
+        "top": 391.813,
+        "width": 17.609,
+        "height": 27
+      },
+      "lineRects": [
+        {
+          "left": 1239.453,
+          "top": 391.813,
+          "width": 17.609,
+          "height": 27
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 21,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(70, 103, 82)",
+        "backgroundColor": "rgb(240, 246, 242)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(189, 203, 191)",
+        "borderRight": "1px solid rgb(189, 203, 191)",
+        "borderBottom": "1px solid rgb(189, 203, 191)",
+        "borderLeft": "1px solid rgb(189, 203, 191)",
+        "padding": "0px",
+        "display": "grid"
+      },
+      "parentTag": "DIV",
+      "parentClass": "ma-symbol"
+    },
+    {
+      "text": "命中率对比",
+      "rect": {
+        "left": 1279.766,
+        "top": 382.813,
+        "width": 90,
+        "height": 24
+      },
+      "lineRects": [
+        {
+          "left": 1279.766,
+          "top": 382.813,
+          "width": 90,
+          "height": 24
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 18,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "inline"
+      },
+      "parentTag": "STRONG",
+      "parentClass": ""
+    },
+    {
+      "text": "理想命中 VS 实际报告命中",
+      "rect": {
+        "left": 1279.766,
+        "top": 410.813,
+        "width": 165.641,
+        "height": 19
+      },
+      "lineRects": [
+        {
+          "left": 1279.766,
+          "top": 410.813,
+          "width": 165.641,
+          "height": 19
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(104, 112, 123)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(104, 112, 123)",
+        "borderRight": "0px none rgb(104, 112, 123)",
+        "borderBottom": "0px none rgb(104, 112, 123)",
+        "borderLeft": "0px none rgb(104, 112, 123)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "SMALL",
+      "parentClass": ""
+    },
+    {
+      "text": "↗",
+      "rect": {
+        "left": 1237.766,
+        "top": 500.469,
+        "width": 21,
+        "height": 27
+      },
+      "lineRects": [
+        {
+          "left": 1237.766,
+          "top": 500.469,
+          "width": 21,
+          "height": 27
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 21,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(70, 103, 82)",
+        "backgroundColor": "rgb(240, 246, 242)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(189, 203, 191)",
+        "borderRight": "1px solid rgb(189, 203, 191)",
+        "borderBottom": "1px solid rgb(189, 203, 191)",
+        "borderLeft": "1px solid rgb(189, 203, 191)",
+        "padding": "0px",
+        "display": "grid"
+      },
+      "parentTag": "DIV",
+      "parentClass": "ma-symbol"
+    },
+    {
+      "text": "流量趋势",
+      "rect": {
+        "left": 1279.766,
+        "top": 490.469,
+        "width": 72,
+        "height": 24
+      },
+      "lineRects": [
+        {
+          "left": 1279.766,
+          "top": 490.469,
+          "width": 72,
+          "height": 24
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 18,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "inline"
+      },
+      "parentTag": "STRONG",
+      "parentClass": ""
+    },
+    {
+      "text": "req/s · Token/s",
+      "rect": {
+        "left": 1279.766,
+        "top": 518.469,
+        "width": 97.891,
+        "height": 19
+      },
+      "lineRects": [
+        {
+          "left": 1279.766,
+          "top": 518.469,
+          "width": 97.891,
+          "height": 19
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(104, 112, 123)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(104, 112, 123)",
+        "borderRight": "0px none rgb(104, 112, 123)",
+        "borderBottom": "0px none rgb(104, 112, 123)",
+        "borderLeft": "0px none rgb(104, 112, 123)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "SMALL",
+      "parentClass": ""
+    },
+    {
+      "text": "▥",
+      "rect": {
+        "left": 1239.484,
+        "top": 607.109,
+        "width": 17.547,
+        "height": 27
+      },
+      "lineRects": [
+        {
+          "left": 1239.484,
+          "top": 607.109,
+          "width": 17.547,
+          "height": 27
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 21,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(70, 103, 82)",
+        "backgroundColor": "rgb(240, 246, 242)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(189, 203, 191)",
+        "borderRight": "1px solid rgb(189, 203, 191)",
+        "borderBottom": "1px solid rgb(189, 203, 191)",
+        "borderLeft": "1px solid rgb(189, 203, 191)",
+        "padding": "0px",
+        "display": "grid"
+      },
+      "parentTag": "DIV",
+      "parentClass": "ma-symbol"
+    },
+    {
+      "text": "长度分布",
+      "rect": {
+        "left": 1279.766,
+        "top": 598.109,
+        "width": 72,
+        "height": 24
+      },
+      "lineRects": [
+        {
+          "left": 1279.766,
+          "top": 598.109,
+          "width": 72,
+          "height": 24
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 18,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "inline"
+      },
+      "parentTag": "STRONG",
+      "parentClass": ""
+    },
+    {
+      "text": "支撑压测与实例配置讨论",
+      "rect": {
+        "left": 1279.766,
+        "top": 626.109,
+        "width": 154,
+        "height": 19
+      },
+      "lineRects": [
+        {
+          "left": 1279.766,
+          "top": 626.109,
+          "width": 154,
+          "height": 19
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(104, 112, 123)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(104, 112, 123)",
+        "borderRight": "0px none rgb(104, 112, 123)",
+        "borderBottom": "0px none rgb(104, 112, 123)",
+        "borderLeft": "0px none rgb(104, 112, 123)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "SMALL",
+      "parentClass": ""
+    },
+    {
+      "text": "业务团队",
+      "rect": {
+        "left": 63.5,
+        "top": 719.531,
+        "width": 68,
+        "height": 22
+      },
+      "lineRects": [
+        {
+          "left": 63.5,
+          "top": 719.531,
+          "width": 68,
+          "height": 22
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 17,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "27.2px",
+        "color": "rgb(49, 92, 134)",
+        "backgroundColor": "rgb(237, 241, 245)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(49, 92, 134)",
+        "borderRight": "0px none rgb(49, 92, 134)",
+        "borderBottom": "0px none rgb(49, 92, 134)",
+        "borderLeft": "3px solid rgb(49, 92, 134)",
+        "padding": "9px 8px",
+        "display": "block"
+      },
+      "parentTag": "DIV",
+      "parentClass": "owner"
+    },
+    {
+      "text": "提供",
+      "rect": {
+        "left": 156,
+        "top": 705.938,
+        "width": 34,
+        "height": 22
+      },
+      "lineRects": [
+        {
+          "left": 156,
+          "top": 705.938,
+          "width": 34,
+          "height": 22
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 17,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "27.2px",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "DIV",
+      "parentClass": ""
+    },
+    {
+      "text": "任务目标、Prompt与工具语义",
+      "rect": {
+        "left": 190,
+        "top": 705.938,
+        "width": 234.531,
+        "height": 22
+      },
+      "lineRects": [
+        {
+          "left": 190,
+          "top": 705.938,
+          "width": 234.531,
+          "height": 22
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 17,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "27.2px",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "inline"
+      },
+      "parentTag": "B",
+      "parentClass": ""
+    },
+    {
+      "text": "优化请求与工作流，反馈准确率和任务效果",
+      "rect": {
+        "left": 156,
+        "top": 733.125,
+        "width": 323,
+        "height": 22
+      },
+      "lineRects": [
+        {
+          "left": 156,
+          "top": 733.125,
+          "width": 323,
+          "height": 22
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 17,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "27.2px",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "DIV",
+      "parentClass": ""
+    },
+    {
+      "text": "平台团队",
+      "rect": {
+        "left": 828.5,
+        "top": 719.531,
+        "width": 68,
+        "height": 22
+      },
+      "lineRects": [
+        {
+          "left": 828.5,
+          "top": 719.531,
+          "width": 68,
+          "height": 22
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 17,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "27.2px",
+        "color": "rgb(65, 107, 90)",
+        "backgroundColor": "rgb(237, 245, 240)",
+        "textAlign": "center",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(65, 107, 90)",
+        "borderRight": "0px none rgb(65, 107, 90)",
+        "borderBottom": "0px none rgb(65, 107, 90)",
+        "borderLeft": "3px solid rgb(65, 107, 90)",
+        "padding": "9px 8px",
+        "display": "block"
+      },
+      "parentTag": "DIV",
+      "parentClass": "owner"
+    },
+    {
+      "text": "MaaS连接业务需求与",
+      "rect": {
+        "left": 921,
+        "top": 705.938,
+        "width": 164.219,
+        "height": 22
+      },
+      "lineRects": [
+        {
+          "left": 921,
+          "top": 705.938,
+          "width": 164.219,
+          "height": 22
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 17,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "27.2px",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "DIV",
+      "parentClass": ""
+    },
+    {
+      "text": "AI Infra承载能力",
+      "rect": {
+        "left": 1085.219,
+        "top": 705.938,
+        "width": 132.188,
+        "height": 22
+      },
+      "lineRects": [
+        {
+          "left": 1085.219,
+          "top": 705.938,
+          "width": 132.188,
+          "height": 22
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 17,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "27.2px",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "inline"
+      },
+      "parentTag": "B",
+      "parentClass": ""
+    },
+    {
+      "text": "结合缓存与负载，改善命中、TTFT和吞吐",
+      "rect": {
+        "left": 921,
+        "top": 733.125,
+        "width": 310.75,
+        "height": 22
+      },
+      "lineRects": [
+        {
+          "left": 921,
+          "top": 733.125,
+          "width": 310.75,
+          "height": 22
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 17,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "27.2px",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "DIV",
+      "parentClass": ""
+    },
+    {
+      "text": "共同目标",
+      "rect": {
+        "left": 70,
+        "top": 793.313,
+        "width": 88,
+        "height": 29
+      },
+      "lineRects": [
+        {
+          "left": 70,
+          "top": 793.313,
+          "width": 88,
+          "height": 29
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 22,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "29.7px",
+        "color": "rgb(192, 0, 0)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(192, 0, 0)",
+        "borderRight": "0px none rgb(192, 0, 0)",
+        "borderBottom": "0px none rgb(192, 0, 0)",
+        "borderLeft": "0px none rgb(192, 0, 0)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "STRONG",
+      "parentClass": ""
+    },
+    {
+      "text": "改善KV Cache复用与服务效率，提升单位算力的有效任务产出",
+      "rect": {
+        "left": 174,
+        "top": 793.313,
+        "width": 609.422,
+        "height": 29
+      },
+      "lineRects": [
+        {
+          "left": 174,
+          "top": 793.313,
+          "width": 609.422,
+          "height": 29
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 22,
+        "fontWeight": "600",
+        "fontStyle": "normal",
+        "lineHeight": "29.7px",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(36, 38, 43)",
+        "borderRight": "0px none rgb(36, 38, 43)",
+        "borderBottom": "0px none rgb(36, 38, 43)",
+        "borderLeft": "0px none rgb(36, 38, 43)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "SPAN",
+      "parentClass": ""
+    },
+    {
+      "text": "TokenScope",
+      "rect": {
+        "left": 46,
+        "top": 860,
+        "width": 90.281,
+        "height": 20
+      },
+      "lineRects": [
+        {
+          "left": 46,
+          "top": 860,
+          "width": 90.281,
+          "height": 20
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 15,
+        "fontWeight": "700",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(80, 84, 91)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(80, 84, 91)",
+        "borderRight": "0px none rgb(80, 84, 91)",
+        "borderBottom": "0px none rgb(80, 84, 91)",
+        "borderLeft": "0px none rgb(80, 84, 91)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "SPAN",
+      "parentClass": "wordmark"
+    },
+    {
+      "text": "MaaS信息中枢：连接业务需求、调用行为与模型服务能力",
+      "rect": {
+        "left": 670.984,
+        "top": 862,
+        "width": 307.922,
+        "height": 16
+      },
+      "lineRects": [
+        {
+          "left": 670.984,
+          "top": 862,
+          "width": 307.922,
+          "height": 16
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(122, 128, 136)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(122, 128, 136)",
+        "borderRight": "0px none rgb(122, 128, 136)",
+        "borderBottom": "0px none rgb(122, 128, 136)",
+        "borderLeft": "0px none rgb(122, 128, 136)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "SPAN",
+      "parentClass": ""
+    },
+    {
+      "text": "03 / 03",
+      "rect": {
+        "left": 1513.609,
+        "top": 862,
+        "width": 40.391,
+        "height": 16
+      },
+      "lineRects": [
+        {
+          "left": 1513.609,
+          "top": 862,
+          "width": 40.391,
+          "height": 16
+        }
+      ],
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(122, 128, 136)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "0px none rgb(122, 128, 136)",
+        "borderRight": "0px none rgb(122, 128, 136)",
+        "borderBottom": "0px none rgb(122, 128, 136)",
+        "borderLeft": "0px none rgb(122, 128, 136)",
+        "padding": "0px",
+        "display": "block"
+      },
+      "parentTag": "SPAN",
+      "parentClass": ""
+    }
+  ],
+  "modules": [
+    {
+      "text": "01\n用户现网数据分析\n纯 CPU\n数据转化\nQwen\nDeepSeek\nGLM\nJSON → Token ID\n仿真器\nMLA\nGDA\nCSA\nToken ID → 理想命中率\n数据统计\n请求长度直方图\n刻画真实请求分布与业务行为",
+      "rect": {
+        "left": 46,
+        "top": 295,
+        "width": 514.828,
+        "height": 387.938
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(188, 197, 207)",
+        "borderRight": "1px solid rgb(188, 197, 207)",
+        "borderBottom": "1px solid rgb(188, 197, 207)",
+        "borderLeft": "1px solid rgb(188, 197, 207)",
+        "padding": "0px",
+        "display": "flex"
+      }
+    },
+    {
+      "text": "P90 TTFT ↔ 命中率\nSLO 要求 + 时延参数\n结合现网负载\n↓\nXGBoost\n↓\n满足 P90 TTFT 的\n最低参考命中率\n为目标设定与异常筛选提供依据",
+      "rect": {
+        "left": 573.828,
+        "top": 295,
+        "width": 267.719,
+        "height": 387.938
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgb(255, 253, 248)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(204, 185, 141)",
+        "borderRight": "1px solid rgb(204, 185, 141)",
+        "borderBottom": "1px solid rgb(204, 185, 141)",
+        "borderLeft": "1px solid rgb(204, 185, 141)",
+        "padding": "0px",
+        "display": "flex"
+      }
+    },
+    {
+      "text": "02\n异常分析\n低命中率分析\n前缀与请求结构差异\n定位复用受损的原因\nToken异常分析\n工具内容、重复与历史负担\n识别可改进的内容组织\n证据 → 修改方案 → 收益评估",
+      "rect": {
+        "left": 854.547,
+        "top": 295,
+        "width": 343.219,
+        "height": 387.938
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(188, 197, 207)",
+        "borderRight": "1px solid rgb(188, 197, 207)",
+        "borderBottom": "1px solid rgb(188, 197, 207)",
+        "borderLeft": "1px solid rgb(188, 197, 207)",
+        "padding": "0px",
+        "display": "flex"
+      }
+    },
+    {
+      "text": "03\nMaaS数据监控\n⇄\n命中率对比\n理想命中 VS 实际报告命中\n↗\n流量趋势\nreq/s · Token/s\n▥\n长度分布\n支撑压测与实例配置讨论",
+      "rect": {
+        "left": 1210.766,
+        "top": 295,
+        "width": 343.234,
+        "height": 387.938
+      },
+      "style": {
+        "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", Arial, sans-serif",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "fontStyle": "normal",
+        "lineHeight": "normal",
+        "color": "rgb(36, 38, 43)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "textAlign": "start",
+        "letterSpacing": "normal",
+        "borderTop": "1px solid rgb(188, 197, 207)",
+        "borderRight": "1px solid rgb(188, 197, 207)",
+        "borderBottom": "1px solid rgb(188, 197, 207)",
+        "borderLeft": "1px solid rgb(188, 197, 207)",
+        "padding": "0px",
+        "display": "flex"
+      }
+    }
+  ],
+  "collaboration": {
+    "text": "业务团队\n提供任务目标、Prompt与工具语义\n优化请求与工作流，反馈准确率和任务效果\n平台团队\nMaaS连接业务需求与AI Infra承载能力\n结合缓存与负载，改善命中、TTFT和吞吐",
+    "rect": {
+      "left": 46,
+      "top": 703.938,
+      "width": 1508,
+      "height": 54.375
+    }
+  },
+  "goal": {
+    "text": "共同目标\n改善KV Cache复用与服务效率，提升单位算力的有效任务产出",
+    "rect": {
+      "left": 46,
+      "top": 779.313,
+      "width": 1508,
+      "height": 57.688
+    }
+  },
+  "source": "docs/tasks/product-v4/promotion/huawei-report-r2/dist/index.html",
+  "sourceSha256": "aacfec49589d14724891ae2f206de50c5cca52a84efca66b8d28687de7ec7e5c",
+  "agent": {
+    "task": "/root/ppt_page3",
+    "threadId": "01a1f36a-e2b1-78c1-ba5c-ac55e46d8059",
+    "sessionEnvironment": "01a1d3e3-0c34-7320-bf6f-14438c120aed",
+    "role": "Page 3 read-only extraction and review"
+  },
+  "conversionRequirements": [
+    "Keep all visible text editable; do not rasterize the full slide.",
+    "Preserve Huawei red-white style and native 1600x900 geometry.",
+    "Keep four architecture modules and collaboration below modules then common goal.",
+    "Keep XGBoost model box text; do not add evolution tags or deleted architecture footnote.",
+    "Keep title emphasis business outcomes and compute efficiency in red.",
+    "Do not import HTML toolbar into the slide."
+  ]
+}

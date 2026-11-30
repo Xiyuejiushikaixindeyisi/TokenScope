@@ -1,0 +1,187 @@
+{
+  "review_date": "2026-11-15",
+  "reviewer_session_id": "01a1de7c-8ea4-7cb2-b8e6-114aeba29a60",
+  "source_report": "docs/huawei/HUAWEI_V4_TRAFFIC_R2_STAGE2_TOOL_EVIDENCE.md",
+  "source_sha256": "83f4889dd7bfc0fb339e05cbd999c2978f7790407dd457758ae28d9e7922fbbb",
+  "source_bytes": 28637,
+  "scope": "Report arithmetic and internal consistency only; no raw requests, remote replay, tool execution or new tokenization.",
+  "status": "reported P/H/C and character sums consistent; material attribution and message-table conflicts remain",
+  "sample_lists": {
+    "天舟": {
+      "N": 17,
+      "unique_N": 17,
+      "sris": [
+        1801,
+        17079,
+        21422,
+        18322,
+        15870,
+        13780,
+        12076,
+        13513,
+        21945,
+        15763,
+        22695,
+        15452,
+        12927,
+        11973,
+        19646,
+        11779,
+        12313
+      ]
+    },
+    "datalinkpro": {
+      "N": 12,
+      "unique_N": 12,
+      "sris": [
+        84169,
+        243628,
+        64892,
+        49981,
+        22095,
+        280741,
+        158190,
+        215050,
+        142573,
+        143193,
+        214835,
+        211988
+      ]
+    },
+    "notify_message": {
+      "N": 10,
+      "unique_N": 10,
+      "sris": [
+        4840,
+        15412,
+        14613,
+        2154,
+        14528,
+        24075,
+        555,
+        1614,
+        13720,
+        13877
+      ]
+    }
+  },
+  "request_PHC": [
+    {
+      "P": 134028,
+      "H": 23200,
+      "C": 110828,
+      "sum_matches": true,
+      "H_over_P_pct": 17.30981585937267
+    },
+    {
+      "P": 51054,
+      "H": 50816,
+      "C": 238,
+      "sum_matches": true,
+      "H_over_P_pct": 99.53382692835038
+    },
+    {
+      "P": 67464,
+      "H": 64512,
+      "C": 2952,
+      "sum_matches": true,
+      "H_over_P_pct": 95.62433297758804
+    },
+    {
+      "P": 129088,
+      "H": 70656,
+      "C": 58432,
+      "sum_matches": true,
+      "H_over_P_pct": 54.73475458601884
+    },
+    {
+      "P": 97377,
+      "H": 97024,
+      "C": 353,
+      "sum_matches": true,
+      "H_over_P_pct": 99.63749139940643
+    },
+    {
+      "P": 170667,
+      "H": 0,
+      "C": 170667,
+      "sum_matches": true,
+      "H_over_P_pct": 0.0
+    },
+    {
+      "P": 116973,
+      "H": 116096,
+      "C": 877,
+      "sum_matches": true,
+      "H_over_P_pct": 99.25025433219632
+    }
+  ],
+  "structure_checks": [
+    {
+      "case": "tianzhou_17079",
+      "listed_role_count_sum": 235,
+      "declared_message_count": 235,
+      "message_count_matches": true,
+      "listed_component_char_sum": 333393,
+      "declared_char_total": 333393,
+      "char_sum_matches": true
+    },
+    {
+      "case": "datalinkpro_84169",
+      "listed_role_count_sum": 22,
+      "declared_message_count": 26,
+      "message_count_matches": false,
+      "listed_component_char_sum": 168480,
+      "declared_char_total": 168480,
+      "char_sum_matches": true
+    },
+    {
+      "case": "notify_4840",
+      "listed_role_count_sum": 218,
+      "declared_message_count": 203,
+      "message_count_matches": false,
+      "listed_component_char_sum": 312911,
+      "declared_char_total": 312911,
+      "char_sum_matches": true
+    }
+  ],
+  "tianzhou_17079": {
+    "tool_char_share_pct": 47.84563563122201,
+    "user_char_share_pct": 28.06297672716584,
+    "system_tools_char_share_pct": 18.545680323222143,
+    "top10_tool_chars": 105277,
+    "top10_tool_share_of_listed_total_pct": 31.577447636873003,
+    "missing_results_chars_from_report_counts": 559,
+    "missing_results_chars_reported": 561,
+    "edit_success_chars": 2106,
+    "combined_short_message_chars_from_counts": 2665,
+    "combined_short_messages_pct_of_listed_total": 0.7993569151121949,
+    "missing_results_only_pct_of_listed_total": 0.16766998707231406,
+    "index_conflict": "msg[4] is labeled both largest 32497-char result and a 43-char missing-result placeholder; whole message versus filtered list indexing not explained."
+  },
+  "tianzhou_1801": {
+    "listed_repeat_positions_N": 15,
+    "repeat_banner_chars": 1080,
+    "cannot_infer_deleted_tokens_or_task_necessity": true
+  },
+  "commit_declarations": [
+    {
+      "value": "57fe9f64d78f6363ee18a12ff97693e00ae1fe3d",
+      "length": 40
+    },
+    {
+      "value": "57fe964d78f6363ee18a12ff97693e00ae1fe3d",
+      "length": 39
+    }
+  ],
+  "content_limits": [
+    "For tianzhou SRI1801, the P1 report described the same 72-character repeated group as model_list configuration text; R2 describes an SSH login banner. This content discrepancy is not reconciled by correcting the count from 14 to 15.",
+    "Per-request full raw digests remain in unreturned analysis_results.json.",
+    "Call arguments and full call/result pairing are incomplete; unique call IDs alone do not prove distinct executions or different commands.",
+    "Largest tianzhou return has no identified tool or substantive excerpt; user large payloads are summarized only.",
+    "grep candidate has reported size/path but not search arguments, representative matched-line content or verified parameter support.",
+    "No modification, quality assessment or ideal benefit replay performed.",
+    "Sample character ratios are not token ratios or achievable savings.",
+    "Different tool harness templates do not alone prove independent business scenarios."
+  ]
+}

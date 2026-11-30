@@ -26,6 +26,9 @@ class UserRunService:
         self.root = self.store.root
         with base.control.connect() as db:
             self.service_id = str(identity(db, require_ready=False)["service_instance_id"])
+        from tokenscope.user_monitoring.global_catalog import GlobalCatalogService
+
+        self.global_catalog = GlobalCatalogService(self)
 
     def receipt(self, run_id: str) -> Receipt:
         row = self.store.run(run_id)
@@ -137,6 +140,8 @@ class UserRunService:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
                 return None
+            if not self.global_catalog.is_initialized():
+                self.global_catalog.rebuild()
             with self.store.connect(readonly=True) as db:
                 pending = [
                     dict(r)
@@ -180,9 +185,23 @@ class UserRunService:
                             raise TokenScopeError(
                                 "REANALYSIS_REQUIRED", "Source facts missing", 409
                             )
-                        sealed = verify_seal(directory, base_run.run_id)
-                        with (directory / "input.csv").open("rb") as stream:
-                            self.check_csv(stream, row["common_name"])
+                        sealed = verify_seal(
+                            directory,
+                            base_run.run_id,
+                            files_filter={"summary.json", "requests.sqlite3"},
+                        )
+                        # Skip redundant 2nd full-CSV scan when this user run already validated
+                        # common_name before enqueuing its owned base run.
+                        owned_sub = self.base.control.find_submission(
+                            RunSubmission(
+                                submission_key="uv2." + run_id,
+                                file_ref=base_run.file_ref,
+                                model_id=base_run.model_id,
+                            )
+                        )
+                        if owned_sub is None or owned_sub.run_id != base_run.run_id:
+                            with (directory / "input.csv").open("rb") as stream:
+                                self.check_csv(stream, row["common_name"])
                         quality = sealed["summary"]["quality"]
                         meta = dict(
                             user_run_id=run_id,
@@ -219,6 +238,7 @@ class UserRunService:
         self.store.update(
             run_id, state="empty" if empty else "ready", revision=revision, error=None
         )
+        self.global_catalog.publish_run(run_id)
 
     @contextmanager
     def index(

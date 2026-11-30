@@ -56,7 +56,8 @@ def current_rss() -> int:
 
 
 class TaskStopped(TokenScopeError):
-    def __init__(self, code: str) -> None:
+    def __init__(self, code: str, *, diagnostics: dict[str, Any] | None = None) -> None:
+        self.diagnostics = diagnostics
         super().__init__(code, "Bounded task stopped: " + code, 409)
 
 
@@ -106,11 +107,40 @@ class BudgetLedger:
         }
 
 
-def guard_json(raw: str, *, max_bytes: int, max_depth: int, max_nodes: int) -> None:
-    """Lexical complexity admission before json.loads; not a replacement parser."""
-    if len(raw.encode("utf-8")) > max_bytes:
-        raise TaskStopped("JSON_BYTE_LIMIT")
-    depth = nodes = 0
+def guard_json(
+    raw: str,
+    *,
+    max_bytes: int,
+    max_depth: int,
+    max_nodes: int,
+    target_kind: str = "unknown",
+    source_record_index: int | None = None,
+    phase: str = "unknown",
+) -> None:
+    """Lexical complexity admission before json.loads; emits bounded StopDiagnostics on breach."""
+    raw_bytes = len(raw.encode("utf-8"))
+
+    def _diag(code: str, nodes_seen: int, depth_seen: int) -> dict[str, Any]:
+        return {
+            "reason_code": code,
+            "phase": phase,
+            "target_kind": target_kind,
+            "source_record_index": str(source_record_index)
+            if source_record_index is not None
+            else None,
+            "measured_bytes": str(raw_bytes),
+            "measured_nodes": str(nodes_seen),
+            "measured_depth": str(depth_seen),
+            "limit_bytes": str(max_bytes),
+            "limit_nodes": str(max_nodes),
+            "limit_depth": str(max_depth),
+            "excluded_by_node_limit_count": "0",
+            "admissible_count_remaining": None,
+        }
+
+    if raw_bytes > max_bytes:
+        raise TaskStopped("JSON_BYTE_LIMIT", diagnostics=_diag("JSON_BYTE_LIMIT", 0, 0))
+    depth = max_seen_depth = nodes = 0
     quoted = escaped = scalar = False
     for character in raw:
         if quoted:
@@ -126,10 +156,15 @@ def guard_json(raw: str, *, max_bytes: int, max_depth: int, max_nodes: int) -> N
             nodes += 1  # Includes keys; deliberately conservative.
         elif character in "[{":
             depth += 1
+            if depth > max_seen_depth:
+                max_seen_depth = depth
             nodes += 1
             scalar = False
             if depth > max_depth:
-                raise TaskStopped("JSON_DEPTH_LIMIT")
+                raise TaskStopped(
+                    "JSON_DEPTH_LIMIT",
+                    diagnostics=_diag("JSON_DEPTH_LIMIT", nodes, max_seen_depth),
+                )
         elif character in "]}":
             depth -= 1
             scalar = False
@@ -141,7 +176,10 @@ def guard_json(raw: str, *, max_bytes: int, max_depth: int, max_nodes: int) -> N
             scalar = True
             nodes += 1
         if nodes > max_nodes:
-            raise TaskStopped("JSON_NODE_LIMIT")
+            raise TaskStopped(
+                "JSON_NODE_LIMIT",
+                diagnostics=_diag("JSON_NODE_LIMIT", nodes, max_seen_depth),
+            )
     if depth or quoted:
         raise TokenScopeError("INVALID_JSON", "Unclosed JSON structure", 422)
 

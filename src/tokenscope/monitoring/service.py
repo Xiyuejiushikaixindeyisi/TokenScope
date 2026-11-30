@@ -40,8 +40,8 @@ class MonitoringService:
         self.state_root = state_root.resolve()
         self.control = ControlStore(self.state_root / "control.sqlite3")
         self.publications = PublicationRepository(self.control)
-        self.views = MonitoringViewService(self.control, self.state_root)
         self.assets = AssetRegistry(asset_root or Path(__file__).resolve().parents[3])
+        self.views = MonitoringViewService(self.control, self.state_root, assets=self.assets)
         self.cpu_budget = cpu_budget
         self.processor = RunProcessor(
             self.inputs,

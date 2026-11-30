@@ -1,5 +1,22 @@
 # V4高优先级资料与长期入口（用户确认）
 
+**2026-11-19汇报产物更新：** 用户评审要求三页“场景与机会→ICSL案例→产品与协作”，[V4华为风R2](promotion/huawei-report-r2/dist/index.html)修改完成，[说明](promotion/huawei-report-r2/README.md)记录逐项改动／覆盖数字／口径／检查。[四页R1](promotion/huawei-report-r1/dist/index.html)及V3原版保留。两份研究HTML与原证据的高优先级不变；当前授权仅涵盖汇报副本，未启动产品或资源池实现。
+
+## 2026-11-16当前：两份HTML为高优先级主阅读入口
+
+用户明确两副线汇总HTML已完成，指定为新的高优先级文档。阅读顺序更新为**两份HTML→对应研究正文／内容底稿→原始证据与专题**；既有流量研究、三架构研究保留高优先级支撑地位，不删除原件或弱化证据链。
+
+| 首选成品 | 内容与用途 | 当前状态 |
+| --- | --- | --- |
+| [现网流量研究与用户协同优化R2](traffic/PRODUCTION_TRAFFIC_AND_USER_OPTIMIZATION.html) | 四象限／调用差异→用户三阶段改法、协作、预期→MaaS协同AI治理；支撑第四页业务行动 | [HANDOFF](traffic/HANDOFF.md)已接收；理想收益与目标分开，日期待讨论 |
+| [场景路由与MaaS架构演进R1](maas/SCENARIO_ROUTING_MAAS_ARCHITECTURE.html) | 业务差异→GB/GF/独立MA→集中实测与故障→三架构→方向与节点；支撑第四页平台方向 | [HANDOFF](maas/HANDOFF.md)已接收；P3-5单轮已收口，按交接用户不再继续实验 |
+
+[主会话接收与内容初审](reviews/RESEARCH_HTML_INTAKE_20261116.md)固定成品摘要及可纳入范围。材料完成不等于线上收益／容量／实现获批；本轮不改HTML/PPT、不提交或push。P2仍是次高优先级试点输入，新增[R2场景证据](../../huawei/HUAWEI_V4_TRAFFIC_R2_STAGE1_SCENARIO_REPLAY.md)、[R2工具证据](../../huawei/HUAWEI_V4_TRAFFIC_R2_STAGE2_TOOL_EVIDENCE.md)、[P3-5实测](../../huawei/HUAWEI_V4_P3_5_TWO_HOUR_REPLAY_RESULTS.md)由正文与交接直接追溯。
+
+以下11-15安排保留历史时态；“下一项先设计／prompt-3未生成／无试点结果／未来架构全部pending”等已由两线最新交接覆盖。生产实现、物理池和Tokenization／编码复用仍未启动；不把旧执行prompt当新指令。
+
+## 11月15日资料层级决定（历史）
+
 2026-11-15｜V4产品设计与汇报｜session `01a1d3e3-0c34-7320-bf6f-14438c120aed`
 
 **同日最新协作安排：** 用户已授权两fork，本文的资料层级保持；具体工作由[三线分工](SESSION_COLLABORATION_20261115.md)承接。副本1维护流量研究并形成新HTML，副本2先简单试点、有初步结果后架构粗评，主会话审核并判断纳入汇报／提交。本文后续“本轮只固化／暂缓”保留前轮资料评审时态，当前阶段以三线入口为准；Tokenization仍pending。

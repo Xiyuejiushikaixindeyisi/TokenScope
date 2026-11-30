@@ -1,0 +1,166 @@
+{
+  "date": "2026-11-15",
+  "artifact": "PRODUCTION_TRAFFIC_AND_USER_OPTIMIZATION.html",
+  "sha256": "f0d445cab7cf91abf7711df5ca7bbd8bc11290a1a53ab62351e982f5297d4843",
+  "mode": "offline local file; no production or simulation tests",
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 1000,
+      "viewport": 1440,
+      "document": 1440,
+      "body": 1440,
+      "noPageOverflow": true,
+      "anchorClear": true
+    },
+    {
+      "width": 1024,
+      "height": 900,
+      "viewport": 1024,
+      "document": 1024,
+      "body": 1024,
+      "noPageOverflow": true,
+      "anchorClear": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "viewport": 390,
+      "document": 390,
+      "body": 390,
+      "noPageOverflow": true,
+      "anchorClear": true
+    }
+  ],
+  "screenshots": [
+    "overview-1440.png",
+    "overview-1024.png",
+    "mobile-overview.png",
+    "landscape.png",
+    "stage1.png",
+    "stage2.png",
+    "stage3.png",
+    "collaboration.png",
+    "scenario-evidence.png",
+    "mobile-stage2.png"
+  ],
+  "document": {
+    "title": "TokenScope V4｜现网流量与用户协同优化 · 第一版",
+    "lang": "zh-CN",
+    "duplicateIds": [],
+    "missingAnchors": [],
+    "shortLowRows": 23,
+    "scenarioRows": 17,
+    "initialDetailsOpen": 0,
+    "links": [
+      {
+        "href": "../../delivery/V3_C04_SUPPLEMENT_REVIEW_AND_CLOSE_20261113.md",
+        "exists": true
+      },
+      {
+        "href": "../../../huawei/HUAWEI_V3_C04_SUPPLEMENT_REPORT.md",
+        "exists": true
+      },
+      {
+        "href": "../../delivery/V3_USER_ACCEPTANCE_20261113.md",
+        "exists": true
+      },
+      {
+        "href": "../../../huawei/HUAWEI_V4_TRAFFIC_R2_STAGE1_SCENARIO_REPLAY.md",
+        "exists": true
+      },
+      {
+        "href": "validation/r2-stage1-report-check-20261115.json",
+        "exists": true
+      },
+      {
+        "href": "../../../huawei/HUAWEI_V4_P1_STAGE3_OUTPUT_HISTOGRAMS.md",
+        "exists": true
+      },
+      {
+        "href": "../../../huawei/HUAWEI_V4_TRAFFIC_R2_STAGE2_TOOL_EVIDENCE.md",
+        "exists": true
+      },
+      {
+        "href": "validation/r2-stage2-report-check-20261115.json",
+        "exists": true
+      },
+      {
+        "href": "../../../huawei/HUAWEI_V4_P1_STAGE2_LONG_TAIL.md",
+        "exists": true
+      },
+      {
+        "href": "../../product-v3/promotion/quadrant-detail/dist/index.html",
+        "exists": true
+      },
+      {
+        "href": "../../../huawei/TOKENSCOPE_PROMOTION_READONLY_20261109.md",
+        "exists": true
+      },
+      {
+        "href": "../../delivery/V3_C04_SUPPLEMENT_REVIEW_AND_CLOSE_20261113.md",
+        "exists": true
+      },
+      {
+        "href": "../../../huawei/HUAWEI_V3_C04_SUPPLEMENT_REPORT.md",
+        "exists": true
+      },
+      {
+        "href": "../../../huawei/HUAWEI_V4_P1_STAGE1_MIXED_SCENARIOS.md",
+        "exists": true
+      },
+      {
+        "href": "../../../huawei/HUAWEI_V4_P1_STAGE3_OUTPUT_HISTOGRAMS.md",
+        "exists": true
+      },
+      {
+        "href": "../../../huawei/HUAWEI_V4_TRAFFIC_R2_STAGE1_SCENARIO_REPLAY.md",
+        "exists": true
+      },
+      {
+        "href": "validation/r2-stage1-report-check-20261115.json",
+        "exists": true
+      },
+      {
+        "href": "../../../huawei/HUAWEI_V4_P1_STAGE2_LONG_TAIL.md",
+        "exists": true
+      },
+      {
+        "href": "../../../huawei/HUAWEI_V4_TRAFFIC_R2_STAGE2_TOOL_EVIDENCE.md",
+        "exists": true
+      },
+      {
+        "href": "validation/r2-stage2-report-check-20261115.json",
+        "exists": true
+      },
+      {
+        "href": "../PRODUCTION_TRAFFIC_STUDY_20261114.md",
+        "exists": true
+      },
+      {
+        "href": "../../../architecture/MAAS_REFERENCE.md",
+        "exists": true
+      },
+      {
+        "href": "../../../huawei/MA_TRAFFIC_PROFILE.html",
+        "exists": true
+      },
+      {
+        "href": "../INFERX_DEEPSEEK_MOONCAKE_ARCHITECTURE_COMPARISON_20261114.md",
+        "exists": true
+      },
+      {
+        "href": "../V4_REVIEW_PACKAGE_20261115.md",
+        "exists": true
+      }
+    ],
+    "externalDependencies": []
+  },
+  "anchorOpensEvidence": true,
+  "expandAll": true,
+  "collapseAll": true,
+  "keyboardFocusableControls": 54,
+  "errors": [],
+  "httpRequests": [],
+  "pass": true
+}

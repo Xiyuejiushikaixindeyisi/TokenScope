@@ -1,0 +1,14 @@
+{
+  "models": [
+    "GLM-5.2",
+    "Qwen3.6-27B",
+    "DeepSeek-V4-Flash-0731",
+    "DeepSeek-V4.1-Flash"
+  ],
+  "services": {
+    "GLM-5.2": "GLM-V5.2",
+    "Qwen3.6-27B": "Qwen-V3.6-27B",
+    "DeepSeek-V4-Flash-0731": "DeepSeek-V4-Flash",
+    "DeepSeek-V4.1-Flash": "DeepSeek-V4.1-Flash-1017-Core-200K"
+  }
+}

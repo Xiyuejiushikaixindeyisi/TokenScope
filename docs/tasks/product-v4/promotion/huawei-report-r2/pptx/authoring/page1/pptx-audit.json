@@ -1,0 +1,20 @@
+{
+  "pptx": "docs\\tasks\\product-v4\\promotion\\huawei-report-r2\\pptx\\output\\TokenScope_V4_三页汇报.pptx",
+  "sha256": "75190c8dbe879998b317607135d67b0782e14d87c9533cc294fabceadb41c459",
+  "slide": 1,
+  "native_shapes": 246,
+  "native_text_elements": 88,
+  "pictures": 0,
+  "data_points": 77,
+  "point_count_match": true,
+  "point_geometry_mismatches": [],
+  "missing_source_runs": [],
+  "missing_svg_labels": [],
+  "coverage": [
+    true,
+    true,
+    true
+  ],
+  "editable": true,
+  "pass": true
+}

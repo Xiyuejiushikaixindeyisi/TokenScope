@@ -1,0 +1,36 @@
+{
+  "changed": [
+    "p1-003-H1",
+    "p2-250-H1",
+    "p3-332-H1",
+    "p3-353-compare-label",
+    "p3-359-compare-label",
+    "p3-469-compare-label",
+    "p3-475-compare-label",
+    "p4-504-H1",
+    "p5-597-H1",
+    "p5-645-STRONG",
+    "p5-653-STRONG",
+    "p5-659-STRONG",
+    "p6-667-eyebrow",
+    "p6-668-H1",
+    "p6-669-EM"
+  ],
+  "spacing_hundredths_pt": {
+    "p1-003-H1": -45,
+    "p2-250-H1": -45,
+    "p3-332-H1": -45,
+    "p3-353-compare-label": 75,
+    "p3-359-compare-label": 75,
+    "p3-469-compare-label": 75,
+    "p3-475-compare-label": 75,
+    "p4-504-H1": -45,
+    "p5-597-H1": -45,
+    "p5-645-STRONG": -75,
+    "p5-653-STRONG": -75,
+    "p5-659-STRONG": -75,
+    "p6-667-eyebrow": 75,
+    "p6-668-H1": -45,
+    "p6-669-EM": -45
+  }
+}

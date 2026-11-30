@@ -1,0 +1,339 @@
+<div id="ts-kv-workbench" aria-label="TokenScope 同事工作台 DEMO">
+  <style>
+    #ts-kv-workbench{--ts-bg:light-dark(#f5f7fb,#141b29);--ts-panel:light-dark(#fff,#1c2535);--ts-ink:light-dark(#17283f,#edf3fc);--ts-muted:light-dark(#61718a,#a7b7cb);--ts-line:light-dark(#e1e7ef,#354258);--ts-blue:light-dark(#255fc3,#8db5ff);--ts-soft:light-dark(#edf3ff,#273b59);--ts-green:light-dark(#177c67,#6ed6b8);--ts-amber:light-dark(#865b14,#e9c17c);font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--ts-ink);background:var(--ts-bg);border:1px solid var(--ts-line);border-radius:14px;overflow:clip;max-width:100%;text-align:left}
+    #ts-kv-workbench *{box-sizing:border-box}
+    #ts-kv-workbench [hidden]{display:none!important}
+    #ts-kv-workbench button,#ts-kv-workbench select{font:inherit;color:inherit}
+    #ts-kv-workbench button,#ts-kv-workbench summary,#ts-kv-workbench select{cursor:var(--cursor-interaction,pointer)}
+    #ts-kv-workbench h1,#ts-kv-workbench h2,#ts-kv-workbench h3,#ts-kv-workbench p{margin:0}
+    #ts-kv-workbench a{color:var(--ts-blue);text-underline-offset:3px}
+    #ts-kv-workbench .ts-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 24px;background:var(--ts-panel);border-bottom:1px solid var(--ts-line);padding-right:110px}
+    #ts-kv-workbench .ts-brand{display:flex;align-items:center;gap:10px;white-space:nowrap;font-size:17px;font-weight:650;letter-spacing:-.4px}
+    #ts-kv-workbench .ts-logo{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--ts-blue);color:var(--ts-panel);font-size:14px;font-weight:700}
+    #ts-kv-workbench .ts-context{font-size:12px;color:var(--ts-muted)}
+    #ts-kv-workbench .ts-demo{font-size:12px;color:var(--ts-amber);font-weight:600}
+    #ts-kv-workbench .ts-main{padding:22px 24px 24px}
+    #ts-kv-workbench .ts-heading{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:18px}
+    #ts-kv-workbench h1{font-size:23px;font-weight:650;letter-spacing:-.6px}
+    #ts-kv-workbench .ts-sub{color:var(--ts-muted);font-size:13px;margin-top:4px}
+    #ts-kv-workbench .ts-badge{display:inline-flex;align-items:center;gap:5px;border-radius:5px;background:var(--ts-soft);color:var(--ts-blue);padding:3px 8px;font-size:12px;white-space:nowrap}
+    #ts-kv-workbench .ts-scope{background:var(--ts-panel);border:1px solid var(--ts-line);border-radius:10px;padding:13px 16px;margin-bottom:17px}
+    #ts-kv-workbench .ts-scope-top{display:flex;align-items:center;flex-wrap:wrap;gap:10px 22px}
+    #ts-kv-workbench .ts-scope-top strong{font-weight:600}
+    #ts-kv-workbench .ts-scope-bottom{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:12px;color:var(--ts-muted)}
+    #ts-kv-workbench .ts-scope details{margin-top:8px;font-size:12px}
+    #ts-kv-workbench details summary{color:var(--ts-blue);width:fit-content}
+    #ts-kv-workbench details p{margin:9px 0 0;color:var(--ts-muted)}
+    #ts-kv-workbench .ts-tabs{display:flex;gap:22px;border-bottom:1px solid var(--ts-line);margin-bottom:20px}
+    #ts-kv-workbench .ts-tab{background:none;border:0;border-bottom:3px solid transparent;padding:10px 0 11px;color:var(--ts-muted);display:flex;align-items:center;gap:7px;white-space:nowrap;font-weight:550}
+    #ts-kv-workbench .ts-tab[aria-selected="true"]{color:var(--ts-blue);border-bottom-color:var(--ts-blue)}
+    #ts-kv-workbench .ts-tab svg,#ts-kv-workbench .ts-title-icon svg{width:16px;height:16px}
+    #ts-kv-workbench .ts-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+    #ts-kv-workbench h2{font-size:17px;font-weight:650}
+    #ts-kv-workbench h3{font-size:14px;font-weight:600}
+    #ts-kv-workbench .ts-eyebrow{color:var(--ts-muted);font-size:12px}
+    #ts-kv-workbench .ts-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:12px}
+    #ts-kv-workbench .ts-stat{background:var(--ts-panel);border:1px solid var(--ts-line);border-radius:9px;padding:15px 17px}
+    #ts-kv-workbench .ts-stat-label{font-size:12px;color:var(--ts-muted)}
+    #ts-kv-workbench .ts-stat-value{font-size:27px;line-height:1.3;font-weight:650;letter-spacing:-.7px;margin:5px 0;font-variant-numeric:tabular-nums}
+    #ts-kv-workbench .ts-stat-unit{font-size:12px;font-weight:400;letter-spacing:0;margin-left:4px}
+    #ts-kv-workbench .ts-note{font-size:12px;color:var(--ts-muted)}
+    #ts-kv-workbench .ts-gap{margin-top:20px}
+    #ts-kv-workbench .ts-panel{background:var(--ts-panel);border:1px solid var(--ts-line);border-radius:10px;padding:17px;min-width:0}
+    #ts-kv-workbench .ts-hot-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+    #ts-kv-workbench .ts-hot-list{display:flex;flex-direction:column;gap:5px}
+    #ts-kv-workbench .ts-hot-item{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:7px;padding:11px 10px}
+    #ts-kv-workbench .ts-hot-item:hover{background:var(--ts-bg)}
+    #ts-kv-workbench .ts-hot-item[aria-pressed="true"]{background:var(--ts-soft);border-color:var(--ts-blue)}
+    #ts-kv-workbench .ts-hot-rank{color:var(--ts-muted);font-size:12px}
+    #ts-kv-workbench .ts-hot-name{font-size:13px;font-weight:550}
+    #ts-kv-workbench .ts-hot-meta{color:var(--ts-muted);font-size:11px;margin-top:3px}
+    #ts-kv-workbench .ts-hot-count{text-align:right;font-variant-numeric:tabular-nums}
+    #ts-kv-workbench .ts-content{border-left:1px solid var(--ts-line);padding-left:18px;min-width:0}
+    #ts-kv-workbench .ts-content-label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    #ts-kv-workbench .ts-content pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0;font:12px/1.8 Consolas,"Microsoft YaHei",monospace;background:var(--ts-bg);border-radius:7px;padding:13px;color:var(--ts-ink)}
+    #ts-kv-workbench .ts-segment{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+    #ts-kv-workbench .ts-small-button{background:var(--ts-panel);border:1px solid var(--ts-line);border-radius:6px;padding:5px 10px;font-size:12px}
+    #ts-kv-workbench .ts-small-button[aria-pressed="true"]{background:var(--ts-soft);border-color:var(--ts-blue);color:var(--ts-blue)}
+    #ts-kv-workbench .ts-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+    #ts-kv-workbench .ts-two:has(>section[hidden]){grid-template-columns:1fr}
+    #ts-kv-workbench .ts-chart{min-width:0}
+    #ts-kv-workbench .ts-chart-summary{color:var(--ts-muted);font-size:12px;margin-top:9px}
+    #ts-kv-workbench .ts-readout{display:flex;gap:7px 18px;flex-wrap:wrap;padding-top:11px;border-top:1px solid var(--ts-line);font-size:12px;margin-top:5px}
+    #ts-kv-workbench .ts-readout b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--ts-ink)}
+    #ts-kv-workbench .ts-source{border-top:1px solid var(--ts-line);padding-top:14px;margin-top:20px;font-size:12px}
+    #ts-kv-workbench .ts-source ul{margin:10px 0 0;padding-left:19px;color:var(--ts-muted)}
+    #ts-kv-workbench .ts-source li+li{margin-top:6px}
+    #ts-kv-workbench .ts-control-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}
+    #ts-kv-workbench .ts-control-row select{border:1px solid var(--ts-line);border-radius:6px;background:var(--ts-panel);padding:7px 25px 7px 10px}
+    #ts-kv-workbench .ts-control-row label{font-size:12px;display:flex;gap:9px;align-items:center}
+    #ts-kv-workbench .ts-compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:15px}
+    #ts-kv-workbench .ts-compare-item{border-left:3px solid var(--ts-line);padding-left:13px}
+    #ts-kv-workbench .ts-compare-name{font-size:12px;color:var(--ts-muted)}
+    #ts-kv-workbench .ts-compare-value{font-size:24px;letter-spacing:-.6px;font-weight:600;font-variant-numeric:tabular-nums}
+    #ts-kv-workbench .ts-insight{margin-top:16px;background:var(--ts-soft);padding:12px 15px;border-radius:7px;font-size:13px}
+    #ts-kv-workbench .ts-table-wrap{overflow-x:auto;margin-top:10px}
+    #ts-kv-workbench table{border-collapse:collapse;width:100%;font-size:12px}
+    #ts-kv-workbench th,#ts-kv-workbench td{text-align:right;padding:8px 9px;border-bottom:1px solid var(--ts-line);font-variant-numeric:tabular-nums}
+    #ts-kv-workbench th:first-child,#ts-kv-workbench td:first-child{text-align:left}
+    #ts-kv-workbench th{font-weight:600;color:var(--ts-muted)}
+    #ts-kv-workbench .ts-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px;font-size:11px;color:var(--ts-muted)}
+    #ts-kv-workbench .ts-status{font-size:12px;color:var(--ts-muted);margin-bottom:8px}
+    #ts-kv-workbench .ts-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ts-green);margin-right:5px}
+    #ts-kv-workbench .ts-ttl-facts{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+    #ts-kv-workbench .ts-ttl-facts span{font-size:12px;color:var(--ts-muted)}
+    #ts-kv-workbench .ts-loading{padding:24px 0;color:var(--ts-muted);font-size:12px}
+    #ts-kv-workbench.ts-compact .ts-main{padding:16px}
+    #ts-kv-workbench.ts-compact .ts-panel{padding:13px}
+    @media(pointer:coarse){#ts-kv-workbench button,#ts-kv-workbench select{min-height:44px}#ts-kv-workbench select{font-size:16px}}
+    @media(max-width:680px){#ts-kv-workbench .ts-main{padding:16px}#ts-kv-workbench .ts-top{padding:14px 16px}#ts-kv-workbench .ts-context{display:none}#ts-kv-workbench .ts-hot-grid,#ts-kv-workbench .ts-two{grid-template-columns:1fr}#ts-kv-workbench .ts-content{border-left:0;border-top:1px solid var(--ts-line);padding-left:0;padding-top:15px}#ts-kv-workbench .ts-stat{padding:12px}#ts-kv-workbench .ts-stat-value{font-size:23px}#ts-kv-workbench .ts-tabs{gap:18px}#ts-kv-workbench .ts-section-head{flex-wrap:wrap}#ts-kv-workbench .ts-demo{max-width:130px;text-align:right}#ts-kv-workbench .ts-heading{display:block}}
+    @media(max-width:420px){#ts-kv-workbench .ts-stat-grid{grid-template-columns:1fr}#ts-kv-workbench .ts-stat{display:grid;grid-template-columns:1fr auto;gap:1px 10px;align-items:center}#ts-kv-workbench .ts-stat-value{grid-column:2;grid-row:1/3;margin:0}#ts-kv-workbench .ts-tabs{gap:15px}#ts-kv-workbench .ts-tab{font-size:12px}#ts-kv-workbench .ts-tab svg{display:none}#ts-kv-workbench .ts-compare{grid-template-columns:1fr}#ts-kv-workbench .ts-compare-item{display:flex;align-items:center;justify-content:space-between;gap:10px}#ts-kv-workbench .ts-compare-value{font-size:21px}#ts-kv-workbench .ts-top{gap:8px}#ts-kv-workbench .ts-demo{font-size:11px}}
+  </style>
+  <header class="ts-top">
+    <div class="ts-brand"><span class="ts-logo">T</span>TokenScope <span class="ts-context">/ 同事工作台</span></div>
+    <span class="ts-demo">V5 DEMO · 全部为示意数据</span>
+  </header>
+  <div class="ts-main">
+    <div class="ts-heading"><div><h1>KV cache 复用研究</h1><p class="ts-sub">从流量中的复用规律，到有限容量下的策略选择。</p></div></div>
+    <div class="ts-scope">
+      <div class="ts-scope-top"><strong>示例模型 · 64K</strong><span>实例 <strong>demo-ma-07</strong></span><span class="ts-eyebrow">2026-11-24　10:00—11:00 · 北京时间</span></div>
+      <div class="ts-scope-bottom"><span><span class="ts-dot"></span>24 个 UUID 概览 → 随机选定 1 个实例</span><span>未发现明显流量离群，不追加 UUID</span><span class="ts-badge">无预热 · 全窗口</span></div>
+      <details><summary>查看分析范围与计量</summary><p>所选实例：3,600 条请求，输入 24,000,000 token，输出 2,160,000 token。1.00 req/s · 输入 6,667 token/s · 输出 600 token/s。保留窗口内完整请求序列，三页共用同一份结果。</p><p>仿真从空缓存开始。现场命中可能包含窗口前缓存；现场与仿真分别展示。以上数字及内容均用于界面评审，不是实际 MA 分析结果。</p></details>
+    </div>
+    <nav class="ts-tabs" role="tablist" aria-label="KV cache 研究页面">
+      <button id="ts-tab-analysis" class="ts-tab" type="button" role="tab" aria-selected="true" aria-controls="ts-page-analysis" data-page="analysis"><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i>数据分析</button>
+      <button id="ts-tab-eviction" class="ts-tab" type="button" role="tab" aria-selected="false" aria-controls="ts-page-eviction" data-page="eviction"><i data-lucide="layers" aria-hidden="true"></i>驱逐策略</button>
+      <button id="ts-tab-retention" class="ts-tab" type="button" role="tab" aria-selected="false" aria-controls="ts-page-retention" data-page="retention"><i data-lucide="timer" aria-hidden="true"></i>驻留时间</button>
+    </nav>
+    <section id="ts-page-analysis" role="tabpanel" aria-labelledby="ts-tab-analysis">
+      <div class="ts-stat-grid">
+        <div class="ts-stat"><div class="ts-stat-label">平均输入长度</div><div class="ts-stat-value">6,667<span class="ts-stat-unit">token</span></div><div class="ts-note">24M 输入 token / 3,600 请求</div></div>
+        <div class="ts-stat"><div class="ts-stat-label">现场观测命中率</div><div class="ts-stat-value">58.0<span class="ts-stat-unit">%</span></div><div class="ts-note">cached_tokens / prompt_tokens</div></div>
+        <div class="ts-stat"><div class="ts-stat-label">无限容量参照 · 空起点</div><div class="ts-stat-value">74.0<span class="ts-stat-unit">%</span></div><div class="ts-note">同窗口可复用前缀 token 占比</div></div>
+      </div>
+      <p class="ts-note">两种命中率的初始缓存状态不同，差值不直接归因于引擎。</p>
+      <section class="ts-panel ts-gap" aria-label="热点 KV 与原始内容">
+        <div class="ts-section-head"><h2>哪些 KV 值得保留</h2><span class="ts-eyebrow">热点前缀 · 按复用次数排序</span></div>
+        <div class="ts-hot-grid">
+          <div id="ts-hot-list" class="ts-hot-list"></div>
+          <div class="ts-content">
+            <div class="ts-content-label"><h3 id="ts-hot-title">工具定义与执行约束</h3><span class="ts-badge">示例原文</span></div>
+            <p class="ts-sub" id="ts-hot-context"></p>
+            <div class="ts-segment" aria-label="内容展示方式">
+              <button type="button" class="ts-small-button" data-content="excerpt" aria-pressed="true">前缀内容</button>
+              <button type="button" class="ts-small-button" data-content="json" aria-pressed="false">请求 JSON 节选</button>
+            </div>
+            <pre id="ts-hot-text"></pre>
+            <p class="ts-note" style="margin-top:9px">展示内容节选；长度指完整示例前缀。热度表示潜在复用，不是现场逐块命中归因。</p>
+          </div>
+        </div>
+        <section id="ts-hot-trend" class="ts-gap ts-chart" data-viz-composition aria-label="选中热点的复用趋势">
+          <h3>选中热点的复用变化</h3>
+          <div data-viz-container><p class="ts-loading">正在显示热点趋势…</p></div>
+          <script type="application/json" data-viz-chart id="ts-config-hot">
+            {"id":"ts-hot-chart","title":"热点复用趋势","showHeader":false,"height":160,"description":"示意数据，每五分钟的复用次数","spec":{"type":"line","x":"时间","y":"复用次数","xLabel":"北京时间 · 5 分钟桶","yLabel":"复用次数","showLegend":false,"startAtZero":true,"yDomain":[0,180]},"columns":["时间","复用次数"],"rows":[["10:00",65],["10:05",70],["10:10",81],["10:15",94],["10:20",120],["10:25",145],["10:30",160],["10:35",150],["10:40",130],["10:45",115],["10:50",90],["10:55",64]]}
+          </script>
+        </section>
+      </section>
+      <div class="ts-two ts-gap">
+        <section class="ts-panel ts-chart" id="ts-reuse-chart" data-viz-composition aria-label="复用间隔 CDF">
+          <h2>多久会再次复用</h2><p class="ts-sub">复用间隔 CDF · 相邻访问时间差</p>
+          <div data-viz-container><p class="ts-loading">正在显示复用间隔…</p></div>
+          <script type="application/json" data-viz-chart id="ts-config-reuse">
+            {"id":"ts-reuse-cdf","title":"复用间隔 CDF","showHeader":false,"height":245,"description":"10,000 个已观测复用事件，示意数据","spec":{"type":"line","x":"间隔秒","y":"累计比例","xScale":"log","xLabel":"复用间隔（秒，对数）","yLabel":"累计复用事件占比","yDomain":[0,1],"valueFormat":{"style":"percent"},"showLegend":false},"columns":["间隔秒","累计比例","累计事件数","事件总数"],"rows":[[1,0.04,400,10000],[5,0.15,1500,10000],[10,0.30,3000,10000],[30,0.50,5000,10000],[60,0.68,6800,10000],[120,0.82,8200,10000],[300,0.93,9300,10000],[600,0.98,9800,10000],[1800,1,10000,10000]]}
+          </script>
+          <div class="ts-readout"><span>30 秒内 <b>50%</b></span><span>120 秒内 <b>82%</b></span><span>600 秒内 <b>98%</b></span></div>
+          <p class="ts-chart-summary">仅统计已发生的复用间隔，不表示相同百分比的 token 命中保证。</p>
+          <details class="ts-gap"><summary>查看 CDF 数值与分母</summary><div class="ts-table-wrap" data-counts="reuse"></div></details>
+        </section>
+        <section class="ts-panel ts-chart" id="ts-life-chart" data-viz-composition aria-label="KV 生命周期观测">
+          <h2>复用活跃期有多长</h2><p class="ts-sub">生命周期观察 · 首次至末次访问跨度</p>
+          <div data-viz-container><p class="ts-loading">正在显示活跃跨度…</p></div>
+          <script type="application/json" data-viz-chart id="ts-config-life">
+            {"id":"ts-lifespan-cdf","title":"观测活跃跨度 CDF","showHeader":false,"height":245,"description":"3,200 个唯一前缀块，示意数据；不是真实驻留时间","spec":{"type":"line","x":"跨度秒","y":"累计比例","xLabel":"观测活跃跨度（秒）","yLabel":"累计唯一块占比","yDomain":[0,1],"valueFormat":{"style":"percent"},"showLegend":false},"columns":["跨度秒","累计比例","累计块数","唯一块总数"],"rows":[[0,0.40,1280,3200],[30,0.525,1680,3200],[60,0.65,2080,3200],[120,0.75,2400,3200],[300,0.8625,2760,3200],[600,0.9375,3000,3200],[1800,0.9875,3160,3200],[3600,1,3200,3200]]}
+          </script>
+          <div class="ts-readout"><span>单次出现 <b>40%</b></span><span>跨度 ≤ 120 秒 <b>75%</b></span></div>
+          <p class="ts-chart-summary">观察受窗口边界限制；不是 HBM 中的物理创建至驱逐时长。</p>
+          <details class="ts-gap"><summary>查看 CDF 数值与分母</summary><div class="ts-table-wrap" data-counts="life"></div></details>
+        </section>
+      </div>
+      <details class="ts-source"><summary>本页业界参考与信息取舍</summary><ul><li><a href="https://arxiv.org/html/2506.02634v1" target="_blank" rel="noopener noreferrer">KVCache Cache in the Wild</a>：复用时间分布、使用生命周期；采用方法，不套用论文阈值。</li><li><a href="https://github.com/alibaba/tair-kvcache/tree/d68fa5a6c52be3b03b5133e6c2703667bb2992b4/kv_cache_manager/optimizer" target="_blank" rel="noopener noreferrer">Tair Optimizer</a>：热点前缀树、活跃跨度与驻留分析。这里先用易读的热点列表关联原文。</li><li>默认展示热点原文、趋势及两类 CDF；暂不展示真实物理驻留或会话深度，因为当前字段没有直接事件依据。</li></ul></details>
+    </section>
+    <section id="ts-page-eviction" role="tabpanel" aria-labelledby="ts-tab-eviction" hidden>
+      <div class="ts-section-head"><div><h2>同样的容量，哪种驱逐策略保留更多命中</h2><p class="ts-sub">相同请求序列、模型规则与空缓存起点</p></div><span class="ts-badge">总体 token 命中率</span></div>
+      <section id="ts-eviction-chart" class="ts-panel ts-chart" data-viz-composition aria-label="驱逐策略容量曲线">
+        <div data-viz-container><p class="ts-loading">正在显示容量曲线…</p></div>
+        <script type="application/json" data-viz-chart id="ts-config-eviction">
+          {"id":"ts-eviction-capacity","title":"驱逐策略 × 容量 × 命中率","showHeader":false,"height":340,"description":"示意曲线，不是算法跑分；所有曲线分母为 24,000,000 输入 token","spec":{"type":"line","x":"容量M","y":"命中率","series":"策略","xDomain":[0,8],"xLabel":"可复用 KV token 容量（百万）","yLabel":"token 命中率","yDomain":[0,1],"valueFormat":{"style":"percent"},"showLegend":true},"columns":["容量M","策略","命中率","命中token","输入token"],"rows":[[0.25,"LRU",0.25,6000000,24000000],[0.5,"LRU",0.40,9600000,24000000],[1,"LRU",0.54,12960000,24000000],[2,"LRU",0.65,15600000,24000000],[4,"LRU",0.71,17040000,24000000],[8,"LRU",0.735,17640000,24000000],[0.25,"FIFO",0.20,4800000,24000000],[0.5,"FIFO",0.32,7680000,24000000],[1,"FIFO",0.45,10800000,24000000],[2,"FIFO",0.56,13440000,24000000],[4,"FIFO",0.63,15120000,24000000],[8,"FIFO",0.68,16320000,24000000],[0.25,"LFU",0.24,5760000,24000000],[0.5,"LFU",0.41,9840000,24000000],[1,"LFU",0.57,13680000,24000000],[2,"LFU",0.64,15360000,24000000],[4,"LFU",0.70,16800000,24000000],[8,"LFU",0.73,17520000,24000000],[0.25,"无限容量参照",0.74,17760000,24000000],[0.5,"无限容量参照",0.74,17760000,24000000],[1,"无限容量参照",0.74,17760000,24000000],[2,"无限容量参照",0.74,17760000,24000000],[4,"无限容量参照",0.74,17760000,24000000],[8,"无限容量参照",0.74,17760000,24000000]]}
+        </script>
+        <p class="ts-note">容量指可复用 KV 预算。未绑定每块字节映射，因此此处不换算 HBM／DRAM／SSD 大小。</p>
+        <div class="ts-control-row"><label>比较容量<select data-capacity aria-label="驱逐策略比较容量"><option value="0.25">0.25M token</option><option value="0.5">0.5M token</option><option value="1" selected>1M token</option><option value="2">2M token</option><option value="4">4M token</option><option value="8">8M token</option></select></label><span class="ts-note">点击图例可显示或隐藏曲线</span></div>
+        <div id="ts-policy-readouts" class="ts-compare" aria-live="polite"></div>
+        <div id="ts-policy-insight" class="ts-insight"></div>
+        <details class="ts-gap"><summary>查看所选容量的 token 数与口径</summary><div class="ts-table-wrap" data-counts="eviction"></div><p>命中率＝可复用连续前缀 token 总量 / 输入 token 总量。LFU 为待评审候选，曲线仅用于比较交互，不表示已验证的策略优劣。</p></details>
+      </section>
+      <details class="ts-source"><summary>本页业界参考与信息取舍</summary><ul><li><a href="https://kvcache.ai/tools/kv-cache-hit-rate-simulator/" target="_blank" rel="noopener noreferrer">KVCache.AI Lab</a>：容量—命中率多策略曲线、无限容量参照及点位读数。</li><li>首版展示 LRU／FIFO 基线及一个频率对照候选；不展示 TTFT、加速倍数或分层读取。所有点均包括窗口起始冷请求。</li></ul></details>
+    </section>
+    <section id="ts-page-retention" role="tabpanel" aria-labelledby="ts-tab-retention" hidden>
+      <div class="ts-section-head"><div><h2>保留多久，能够保住多少复用机会</h2><p class="ts-sub">先固定驱逐规则，对比不同 TTL 时长</p></div><span class="ts-badge">时间 × 容量</span></div>
+      <div class="ts-ttl-facts"><span>容量不足：LRU 驱逐</span><span>续期规则：访问后重新计时</span><span>期限结束：失效</span><span>全部从空缓存开始</span></div>
+      <section id="ts-retention-chart" class="ts-panel ts-chart" data-viz-composition aria-label="驻留时间容量曲线">
+        <div data-viz-container><p class="ts-loading">正在显示驻留时间曲线…</p></div>
+        <script type="application/json" data-viz-chart id="ts-config-retention">
+          {"id":"ts-retention-capacity","title":"TTL × 容量 × 命中率","showHeader":false,"height":340,"description":"示意曲线，滑动 TTL + LRU，分母 24,000,000 输入 token","spec":{"type":"line","x":"容量M","y":"命中率","series":"TTL","xDomain":[0,8],"xLabel":"可复用 KV token 容量（百万）","yLabel":"token 命中率","yDomain":[0,1],"valueFormat":{"style":"percent"},"showLegend":true},"columns":["容量M","TTL","命中率","命中token","输入token"],"rows":[[0.25,"不设 TTL",0.25,6000000,24000000],[0.5,"不设 TTL",0.40,9600000,24000000],[1,"不设 TTL",0.54,12960000,24000000],[2,"不设 TTL",0.65,15600000,24000000],[4,"不设 TTL",0.71,17040000,24000000],[8,"不设 TTL",0.735,17640000,24000000],[0.25,"30 秒",0.22,5280000,24000000],[0.5,"30 秒",0.33,7920000,24000000],[1,"30 秒",0.42,10080000,24000000],[2,"30 秒",0.48,11520000,24000000],[4,"30 秒",0.49,11760000,24000000],[8,"30 秒",0.49,11760000,24000000],[0.25,"120 秒",0.24,5760000,24000000],[0.5,"120 秒",0.38,9120000,24000000],[1,"120 秒",0.50,12000000,24000000],[2,"120 秒",0.60,14400000,24000000],[4,"120 秒",0.65,15600000,24000000],[8,"120 秒",0.66,15840000,24000000],[0.25,"600 秒",0.25,6000000,24000000],[0.5,"600 秒",0.40,9600000,24000000],[1,"600 秒",0.54,12960000,24000000],[2,"600 秒",0.64,15360000,24000000],[4,"600 秒",0.70,16800000,24000000],[8,"600 秒",0.72,17280000,24000000]]}
+        </script>
+        <div class="ts-control-row"><label>比较容量<select data-capacity aria-label="驻留时间比较容量"><option value="0.25">0.25M token</option><option value="0.5">0.5M token</option><option value="1" selected>1M token</option><option value="2">2M token</option><option value="4">4M token</option><option value="8">8M token</option></select></label><label>重点查看<select id="ts-ttl-select"><option value="30 秒">TTL 30 秒</option><option value="120 秒" selected>TTL 120 秒</option><option value="600 秒">TTL 600 秒</option></select></label></div>
+        <div id="ts-ttl-readouts" class="ts-compare" aria-live="polite"></div>
+        <div id="ts-ttl-insight" class="ts-insight"></div>
+        <details class="ts-gap"><summary>查看所选容量的 token 数与口径</summary><div class="ts-table-wrap" data-counts="retention"></div><p>TTL 时间用于展示对照，不是现场推荐值。统一滑动 TTL 不预设提高相同容量下的 LRU 命中率；后续热点优先保护需单独比较。</p></details>
+      </section>
+      <details class="ts-source"><summary>本页业界参考与信息取舍</summary><ul><li><a href="https://github.com/alibaba/tair-kvcache/blob/d68fa5a6c52be3b03b5133e6c2703667bb2992b4/kv_cache_manager/optimizer/eviction_policy/ttl.cc" target="_blank" rel="noopener noreferrer">Tair TTL</a>：期限管理及 LRU 容量兜底。</li><li><a href="https://github.com/NVIDIA/TensorRT-LLM/blob/ed23bdee43561581ab0c2fb31574aba1bc4c3d05/docs/source/features/kvcache.md#retention-policy" target="_blank" rel="noopener noreferrer">NVIDIA retention policy</a>：优先级保护时长，期满恢复普通优先级；与这里的硬 TTL 不同，留作后续策略候选。</li><li>第一版图例表示时间；未来比较驻留策略时再固定 TTL，避免策略与时长组合出过多折线。</li></ul></details>
+    </section>
+    <footer class="ts-footer"><span>MA 监控 → 实例选择 → 同事工作台</span><span>DEMO R1 · 示例曲线与示例内容 · 不触发分析</span></footer>
+    <div id="ts-live" role="status" aria-live="polite" class="ts-status"></div>
+  </div>
+  <script type="application/json" id="ts-hot-data">
+    [{"id":"tools","name":"工具定义与执行约束","appid":"demo-agent-01","tokens":1600,"reuse":1284,"hash":"demo-request-a07","excerpt":"你是一名运维分析助手。\n\n工具：查询实例负载、读取告警摘要、查询发布记录。\n约束：先核实时间范围与实例；将观测事实与推断分开。\n\n[完整工具定义与参数说明省略]","trend":[65,70,81,94,120,145,160,150,130,115,90,64]},
+    {"id":"support","name":"客服角色与回答规范","appid":"demo-chat-02","tokens":900,"reuse":862,"hash":"demo-request-b12","excerpt":"你是一名产品支持助手。\n\n回答顺序：确认问题、给出操作步骤、说明验证方法。\n知识范围：产品文档与当前对话。\n\n[角色说明与回答示例省略]","trend":[50,59,64,72,80,90,105,99,85,70,52,36]},
+    {"id":"retrieval","name":"检索结果组织模板","appid":"demo-search-03","tokens":1280,"reuse":614,"hash":"demo-request-c21","excerpt":"根据检索内容回答，并保留来源编号。\n\n输入结构：问题、相关片段、文档标题、更新时间。\n先整理重复材料，再回答用户的问题。\n\n[固定模板与引用规范省略]","trend":[32,40,46,55,69,78,75,64,52,43,35,25]},
+    {"id":"workflow","name":"工作流固定上下文","appid":"demo-agent-04","tokens":3200,"reuse":428,"hash":"demo-request-d06","excerpt":"任务：分析一组服务实例的异常流量。\n\n阶段：汇总、定位、证据核对、生成报告。\n工具结果必须保留实例标识和时间范围。\n\n[固定流程、字段定义与示例省略]","trend":[18,20,23,28,40,54,62,59,48,36,24,16]},
+    {"id":"history","name":"多轮对话历史前缀","appid":"demo-chat-05","tokens":6400,"reuse":263,"hash":"demo-request-e18","excerpt":"用户：帮我梳理模型服务的缓存复用机会。\n助手：可以先查看复用间隔和热点前缀。\n用户：希望进一步比较有限容量下的策略。\n\n[较早的对话轮次省略]","trend":[5,8,12,15,18,24,39,42,36,29,21,14]}]
+  </script>
+</div>
+<script type="module">
+  const root = document.getElementById("ts-kv-workbench");
+  const find = (s) => root.querySelector(s);
+  const all = (s) => [...root.querySelectorAll(s)];
+  const hot = JSON.parse(find("#ts-hot-data").textContent);
+  const config = {};
+  for (const name of ["hot","reuse","life","eviction","retention"]) config[name] = JSON.parse(find("#ts-config-"+name).textContent);
+  const charts = {};
+  let mount = null;
+  const state = {version:1,page:"analysis",hot:"tools",content:"excerpt",capacity:1,ttl:"120 秒"};
+  const design = {life:true,trend:true,sources:true,density:"舒展"};
+  const fmt = new Intl.NumberFormat("zh-CN");
+  const pct = (v) => (v*100).toFixed(1)+"%";
+  const pp = (v) => (v*100).toFixed(1)+" 个百分点";
+  function restore(saved) {
+    if(!saved || saved.version!==1) return;
+    if(["analysis","eviction","retention"].includes(saved.page)) state.page=saved.page;
+    if(hot.some(x=>x.id===saved.hot)) state.hot=saved.hot;
+    if(["excerpt","json"].includes(saved.content)) state.content=saved.content;
+    if([.25,.5,1,2,4,8].includes(saved.capacity)) state.capacity=saved.capacity;
+    if(["30 秒","120 秒","600 秒"].includes(saved.ttl)) state.ttl=saved.ttl;
+  }
+  restore(window.openai?.widgetState?.privateContent);
+  function save() {
+    if(window.openai?.setWidgetState) window.openai.setWidgetState({modelContent:{demo:"TokenScope KV 同事工作台 R1",page:state.page,hotspot:hot.find(x=>x.id===state.hot).name,capacityM:state.capacity,ttl:state.ttl},privateContent:{...state}}).catch(()=>{});
+  }
+  function currentHotConfig() {
+    const h=hot.find(x=>x.id===state.hot);
+    return {...config.hot,description:"示意数据："+h.name,rows:config.hot.rows.map((r,i)=>[r[0],h.trend[i]])};
+  }
+  function ensureChart(key,section,fullConfig) {
+    if(!mount || section.hidden || section.closest("[hidden]")) return;
+    if(charts[key]) {charts[key].config=fullConfig;return;}
+    const container=section.querySelector("[data-viz-container]");
+    container.replaceChildren();
+    charts[key]=mount(container,fullConfig);
+  }
+  function table(headers,rows) {
+    const t=document.createElement("table"),head=document.createElement("thead"),body=document.createElement("tbody"),tr=document.createElement("tr");
+    for(const h of headers){const cell=document.createElement("th");cell.scope="col";cell.textContent=h;tr.append(cell);}
+    head.append(tr);
+    for(const row of rows){const r=document.createElement("tr");for(const val of row){const cell=document.createElement("td");cell.textContent=String(val);r.append(cell);}body.append(r);}
+    t.append(head,body);return t;
+  }
+  function fillCounts() {
+    for(const k of ["reuse","life"]) {
+      const rows=config[k].rows.map(r=>[fmt.format(r[0]),pct(r[1]),fmt.format(r[2]),fmt.format(r[3])]);
+      find('[data-counts="'+k+'"]').replaceChildren(table([k==="reuse"?"间隔 / 秒":"跨度 / 秒","累计比例",k==="reuse"?"累计事件":"累计块数","总数"],rows));
+    }
+    for(const k of ["eviction","retention"]) {
+      const rows=config[k].rows.filter(r=>r[0]===state.capacity).map(r=>[r[1],pct(r[2]),fmt.format(r[3]),fmt.format(r[4])]);
+      find('[data-counts="'+k+'"]').replaceChildren(table([k==="eviction"?"策略":"TTL","命中率","命中 token","输入 token"],rows));
+    }
+  }
+  function buildReadouts(target,items) {
+    target.replaceChildren();
+    for(const item of items){
+      const div=document.createElement("div");div.className="ts-compare-item";
+      const label=document.createElement("div");label.className="ts-compare-name";label.textContent=item.label;
+      const value=document.createElement("div");value.className="ts-compare-value";value.textContent=item.value;
+      div.append(label,value);target.append(div);
+    }
+  }
+  function renderNumbers() {
+    all("[data-capacity]").forEach(x=>x.value=String(state.capacity));
+    find("#ts-ttl-select").value=state.ttl;
+    const policy=config.eviction.rows.filter(r=>r[0]===state.capacity && r[1]!=="无限容量参照");
+    buildReadouts(find("#ts-policy-readouts"),policy.map(r=>({label:r[1],value:pct(r[2])})));
+    const lru=policy.find(r=>r[1]==="LRU"),best=policy.reduce((a,b)=>a[2]>=b[2]?a:b);
+    find("#ts-policy-insight").textContent="示例解读：在 "+state.capacity+"M token 容量下，"+best[1]+" 的示意命中率最高，为 "+pct(best[2])+"；距无限容量参照仍差 "+pp(.74-best[2])+"。实际推荐需依据真实流量回放。";
+    const ttlRows=config.retention.rows.filter(r=>r[0]===state.capacity);
+    const base=ttlRows.find(r=>r[1]==="不设 TTL"),chosen=ttlRows.find(r=>r[1]===state.ttl);
+    buildReadouts(find("#ts-ttl-readouts"),[{label:"TTL "+state.ttl,value:pct(chosen[2])},{label:"同容量 · 不设 TTL",value:pct(base[2])},{label:"相对不设 TTL",value:(chosen[2]===base[2]?"0.0":((chosen[2]-base[2])*100).toFixed(1))+" pp"}]);
+    find("#ts-ttl-insight").textContent="示例解读："+state.capacity+"M token 容量、TTL "+state.ttl+" 时，保留不设 TTL 命中量的 "+pct(chosen[2]/base[2])+"。这里比较时间限制的影响，不将到期回收直接解释为命中提升。";
+    fillCounts();
+  }
+  function renderHot() {
+    const h=hot.find(x=>x.id===state.hot);
+    all("[data-hot]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.hot===state.hot)));
+    all("[data-content]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.content===state.content)));
+    find("#ts-hot-title").textContent=h.name;
+    find("#ts-hot-context").textContent=h.appid+" · "+fmt.format(h.tokens)+" token · "+fmt.format(h.reuse)+" 次复用";
+    find("#ts-hot-text").textContent=state.content==="excerpt"?h.excerpt:JSON.stringify({model:"demo-model-64k",messages:[{role:"system",content:h.excerpt}],temperature:0.1},null,2);
+    ensureChart("hot",find("#ts-hot-trend"),currentHotConfig());
+  }
+  function renderPage() {
+    for(const tab of all("[data-page]")) tab.setAttribute("aria-selected",String(tab.dataset.page===state.page));
+    for(const page of ["analysis","eviction","retention"]) find("#ts-page-"+page).hidden=page!==state.page;
+    if(state.page==="analysis"){
+      ensureChart("reuse",find("#ts-reuse-chart"),config.reuse);
+      ensureChart("life",find("#ts-life-chart"),config.life);
+      renderHot();
+    } else ensureChart(state.page,find("#ts-"+state.page+"-chart"),config[state.page]);
+  }
+  function applyDesign() {
+    find("#ts-life-chart").hidden=!design.life;
+    find("#ts-hot-trend").hidden=!design.trend;
+    all(".ts-source").forEach(x=>x.hidden=!design.sources);
+    root.classList.toggle("ts-compact",design.density==="紧凑");
+    renderPage();
+  }
+  for(const [i,h] of hot.entries()){
+    const b=document.createElement("button");b.type="button";b.className="ts-hot-item";b.dataset.hot=h.id;
+    b.setAttribute("aria-pressed",String(h.id===state.hot));
+    const rank=document.createElement("span");rank.className="ts-hot-rank";rank.textContent=String(i+1).padStart(2,"0");
+    const detail=document.createElement("span");
+    const name=document.createElement("div");name.className="ts-hot-name";name.textContent=h.name;
+    const meta=document.createElement("div");meta.className="ts-hot-meta";meta.textContent=h.appid+" · "+fmt.format(h.tokens)+" token";
+    detail.append(name,meta);
+    const count=document.createElement("span");count.className="ts-hot-count";count.textContent=fmt.format(h.reuse);
+    const unit=document.createElement("div");unit.className="ts-hot-meta";unit.textContent="次复用";count.append(unit);
+    b.append(rank,detail,count);
+    b.addEventListener("click",()=>{state.hot=h.id;renderHot();save();});
+    find("#ts-hot-list").append(b);
+  }
+  all("[data-page]").forEach(b=>b.addEventListener("click",()=>{state.page=b.dataset.page;renderPage();save();}));
+  all("[data-content]").forEach(b=>b.addEventListener("click",()=>{state.content=b.dataset.content;renderHot();save();}));
+  all("[data-capacity]").forEach(s=>s.addEventListener("change",()=>{state.capacity=Number(s.value);renderNumbers();save();}));
+  find("#ts-ttl-select").addEventListener("change",e=>{state.ttl=e.target.value;renderNumbers();save();});
+  window.addEventListener("openai:set_globals",e=>{restore(e.detail?.globals?.widgetState?.privateContent);renderNumbers();renderPage();});
+  renderNumbers();renderHot();applyDesign();
+  if(globalThis.Tweak){
+    const tweak=new Tweak({container:root,onChange:applyDesign});
+    tweak.addToggle(design,"life",{label:"展示生命周期 CDF"});
+    tweak.addToggle(design,"trend",{label:"展示热点趋势"});
+    tweak.addToggle(design,"sources",{label:"展示业界参考"});
+    tweak.addSelect(design,"density",{label:"信息密度",options:["舒展","紧凑"]});
+  }
+  if(globalThis.lucide) lucide.createIcons({attrs:{width:16,height:16}});
+  try {
+    const module=await import("https://persistent.oaistatic.com/plugins/visualize/charts/1.8.1/element.js");
+    mount=module.mountChart;renderPage();
+  } catch(error) {
+    all(".ts-loading").forEach(x=>x.textContent="图表未能载入；可展开下方数据查看示例数值。");
+    find("#ts-live").textContent="图表组件暂不可用，页面切换、热点原文和数值比较仍可使用。";
+  }
+</script>

@@ -1,4 +1,4 @@
-/* Generated contract. */
+/* Generated from verified V4.1 eight-models-r2; do not edit. */
 
 export type SubmissionKey = string;
 export type BaseRunId = string;

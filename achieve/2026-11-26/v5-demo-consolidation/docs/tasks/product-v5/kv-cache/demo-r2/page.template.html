@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TokenScope · KV cache 同事工作台 DEMO R2</title>
+<style>/* ACCEPTED_BASELINE_CSS */</style><style>/* DEMO_CSS */</style></head>
+<body>
+<a class="kv-skip" href="#main">跳至内容</a>
+<div class="shell unified-shell v2 kv-demo">
+  <aside class="sidebar" aria-label="主导航">
+    <div class="brand"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>TokenScope</div>
+    <nav aria-label="用户工作台"><div class="nav-caption">用户工作台</div><div class="nav-links">
+      <a class="nav-item" href="http://127.0.0.1:18766/" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>用户监控</a>
+      <a class="nav-item" href="http://127.0.0.1:18766/" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.1M3 12h.1M3 19h.1"/></svg>搜索与排行</a>
+      <a class="nav-item" href="http://127.0.0.1:18766/" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M6 9l5 4 4-7 6 3"/></svg>异常分析</a>
+    </div></nav>
+    <nav aria-label="同事工作台"><div class="nav-caption">同事工作台</div><div class="nav-links">
+      <a class="nav-item" href="http://127.0.0.1:18766/" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>MA集群监控</a>
+      <a class="nav-item" href="#/kv/data" data-nav="data" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 17v-5M12 17V7M17 17v-8"/></svg>KV 数据分析</a>
+      <a class="nav-item" href="#/kv/eviction" data-nav="eviction"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-4 9 4-9 4-9-4zm0 5 9 4 9-4M3 17l9 4 9-4"/></svg>KV 驱逐策略</a>
+      <a class="nav-item" href="#/kv/retention" data-nav="retention"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M9 2h6M12 8v5l3 2"/></svg>KV 驻留策略</a>
+    </div></nav>
+    <div class="sidebar-bottom"><b>TokenScope · 工作台</b><p>读取已发布分析结果<br>按范围查看监控与优化建议</p></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><div class="crumb"><span>同事工作台</span><span>/</span><strong id="crumb">KV 数据分析</strong></div><div class="top-right"><span class="badge demo">V5 · HTML DEMO R2</span><span class="small muted">北京时间 UTC+8</span><span class="avatar">TS</span></div></header>
+    <nav class="kv-mobile" aria-label="分析页面"><a href="#/kv/data" data-nav="data">数据分析</a><a href="#/kv/eviction" data-nav="eviction">驱逐策略</a><a href="#/kv/retention" data-nav="retention">驻留策略</a></nav>
+    <main id="main">
+      <div class="page-head"><div><h1 id="page-title">KV cache 数据分析</h1><p id="page-description">按模型服务 × MA实例，查看生命周期、复用间隔与热点内容</p></div><div class="actions"><button class="btn" id="scope-button">分析范围</button><button class="btn" id="sources-button">业界参考</button><button class="btn" id="export-button">导出示例</button><button class="btn primary" id="results-button">打开结果</button></div></div>
+      <div class="kv-run"><span>结果 <b>kv-demo-20261125-01</b> · 已完成</span><span>DEMO 示意数据 · 未连接分析服务</span><button class="btn sm" id="method-button">查看口径</button></div>
+      <section class="filter-panel" aria-label="分析范围">
+        <div class="filter-main">
+          <div class="filter-field kv-model-field"><label class="field-caption" for="model">模型服务 · model_standard_name</label><select id="model"><option>示例模型服务 · 64K</option></select></div>
+          <div class="filter-field kv-instance-field"><label class="field-caption" for="instance">分析实例 · instance_uuid</label><select id="instance"><option>demo-ma-07 · 随机代表实例</option></select></div>
+          <div class="kv-window">2026/11/24 10:00:00 — 2026/11/24 11:00:00</div>
+        </div>
+        <div class="filter-meta"><span>同规格 24 个 UUID 概览 · 随机选定 1 个 · 无明显流量离群，不追加异常 UUID</span><span>空缓存起点 · 无预热 · 全窗口计量</span></div>
+      </section>
+
+      <section id="page-data" class="kv-page" aria-label="数据分析">
+        <div class="group-title"><div class="label"><h2>实例概览</h2><span>所选 UUID 的完整窗口</span></div><span class="badge">输入前缀复用</span></div>
+        <div class="kv-metrics">
+          <article class="metric hit"><div class="metric-name">理想命中率 · 无限容量</div><div class="metric-value num">74.0<span class="unit">%</span></div><div class="metric-foot">本窗口空缓存开始 · 按输入 Token 总量计算</div></article>
+          <article class="metric"><div class="metric-name">现场观测命中率</div><div class="metric-value num">58.0<span class="unit">%</span></div><div class="metric-foot">Σ cached_tokens / Σ prompt_tokens</div></article>
+          <article class="metric"><div class="metric-name">请求数量</div><div class="metric-value num">3,600<span class="unit">条</span></div><div class="metric-foot">所选实例完整窗口 · 1.00 req/s</div></article>
+          <article class="metric"><div class="metric-name">请求平均输入长度</div><div class="metric-value num">6,667<span class="unit">Token / 请求</span></div><div class="metric-foot">输入 24M Token · 输出 2.16M Token</div></article>
+          <article class="metric"><div class="metric-name">唯一前缀块</div><div class="metric-value num">3,200<span class="unit">个</span></div><div class="metric-foot">按前缀身份去重 · 不跨实例合并</div></article>
+          <article class="metric"><div class="metric-name">窗口内仅出现一次</div><div class="metric-value num">40.0<span class="unit">%</span></div><div class="metric-foot">1,280 / 3,200 个唯一块</div></article>
+        </div>
+        <p class="kv-method-line">现场缓存可能来自窗口之前，现场与空起点理想命中率的差值不直接归因于策略。</p>
+
+        <section class="kv-section">
+          <div class="group-title"><div class="label"><h2>KV 生命周期与复用时间</h2><span>先看复用规律，再决定容量与驻留条件</span></div></div>
+          <div class="kv-two-charts">
+            <article class="kv-chart-card">
+              <header><div><h3>复用间隔 CDF</h3><p>相邻两次访问的时间差 · 10,000 个复用事件</p></div><button class="btn sm" data-table="reuse">查看数值</button></header>
+              <div class="kv-quantiles"><div><small>30 秒以内</small><b>50.0%</b></div><div><small>120 秒以内</small><b>82.0%</b></div><div><small>600 秒以内</small><b>98.0%</b></div></div>
+              <div id="chart-reuse" class="kv-plot" aria-label="复用间隔累计分布"></div>
+              <footer>只统计已发生的复用事件；未再次出现的块单列，不计入零间隔。</footer>
+            </article>
+            <article class="kv-chart-card">
+              <header><div><h3>观测活跃跨度 CDF</h3><p>首次至末次访问的跨度 · 3,200 个唯一块</p></div><button class="btn sm" data-table="life">查看数值</button></header>
+              <div class="kv-quantiles"><div><small>跨度为 0</small><b>40.0%</b></div><div><small>120 秒以内</small><b>75.0%</b></div><div><small>600 秒以内</small><b>93.8%</b></div></div>
+              <div id="chart-life" class="kv-plot" aria-label="观测活跃跨度累计分布"></div>
+              <footer>受观察窗口边界限制，表示使用活跃期，不是真实缓存驻留时长。</footer>
+            </article>
+          </div>
+        </section>
+        <section class="kv-section kv-panel">
+          <div class="panel-head"><div><h2>热点 KV cache</h2><p>前缀内容与来源请求关联 · 点击详情查看原文、JSON 和复用变化</p></div><label class="kv-inline-label">排序<select id="hot-sort"><option value="reuse">复用次数从高到低</option><option value="tokens">前缀长度从长到短</option></select></label></div>
+          <div class="table-wrap"><table class="kv-hot-table"><thead><tr><th>排名</th><th>热点前缀</th><th>APPID</th><th class="right">前缀 Token</th><th class="right">复用次数</th><th>详情</th></tr></thead><tbody id="hot-rows"></tbody></table></div>
+          <div class="table-footer"><span>展示 5 个示例热点 · 热度表示潜在复用，不是现场逐块命中归因</span><span>原始内容按需打开</span></div>
+        </section>
+      </section>
+
+      <section id="page-eviction" class="kv-page" aria-label="驱逐策略" hidden>
+        <div class="group-title"><div class="label"><h2>驱逐策略 × 容量 × 命中率</h2><span>同一请求序列、相同前缀规则与初始状态</span></div></div>
+        <div class="kv-toolbar"><label>对比容量<select data-capacity aria-label="驱逐策略对比容量"></select></label><span>纵轴：总体 Token 命中率</span><span class="kv-toolbar-end">容量单位：百万 KV Token</span></div>
+        <section class="kv-chart-card"><header><div><h3>有限容量下的命中率</h3><p>每条折线对应一种驱逐策略；虚线为无限容量参照</p></div><button class="btn sm" data-table="eviction">查看曲线数值</button></header><div id="legend-eviction" class="kv-legend"></div><div id="chart-eviction" class="kv-plot kv-wide" aria-label="驱逐策略容量命中率折线图"></div><footer>容量表示可复用 KV 预算；未绑定每块字节布局，不换算 HBM／DRAM／SSD 配比。</footer></section>
+        <div class="kv-section"><div class="group-title"><h2 id="policy-summary-title">所选容量对照</h2><span class="small muted">同容量比较 · 差值使用百分点</span></div><div id="policy-summary" class="kv-metrics kv-three" aria-live="polite"></div><div class="kv-insight" id="policy-insight"></div></div>
+        <details class="kv-reference"><summary>口径与业界参考</summary><p>命中率＝可复用连续前缀 Token 总量 / 输入 Token 总量。LRU、FIFO、LFU 均为本次展示候选，示意曲线不代表实际跑分。</p><p><a href="https://kvcache.ai/tools/kv-cache-hit-rate-simulator/" target="_blank" rel="noopener">KVCache.AI Lab</a>：多策略容量曲线、无限容量参照、点位比较。这里不展示加速倍数或 TTFT。</p></details>
+      </section>
+
+      <section id="page-retention" class="kv-page" aria-label="驻留策略" hidden>
+        <div class="group-title"><div class="label"><h2>驻留时间 × 容量 × 命中率</h2><span>首版固定驱逐规则，图例表示 TTL 时长</span></div></div>
+        <div class="kv-toolbar"><label>对比容量<select data-capacity aria-label="驻留策略对比容量"></select></label><label>重点时长<select id="ttl"><option value="30 秒">30 秒</option><option value="120 秒" selected>120 秒</option><option value="600 秒">600 秒</option></select></label><span class="kv-toolbar-end">LRU 容量兜底 · 访问后续期 · 到期失效</span></div>
+        <section class="kv-chart-card"><header><div><h3>不同驻留期限下的命中率</h3><p>同容量、不设 TTL 的 LRU 作为对照</p></div><button class="btn sm" data-table="retention">查看曲线数值</button></header><div id="legend-retention" class="kv-legend"></div><div id="chart-retention" class="kv-plot kv-wide" aria-label="驻留时长容量命中率折线图"></div><footer>这些时长用于展示对照，不是现场推荐值；增加容量不能补回已经因 TTL 失效的内容。</footer></section>
+        <div class="kv-section"><div class="group-title"><h2 id="ttl-summary-title">所选容量与时长</h2><span class="small muted">不设 TTL 为同容量参照</span></div><div id="ttl-summary" class="kv-metrics kv-three" aria-live="polite"></div><div class="kv-insight" id="ttl-insight"></div></div>
+        <details class="kv-reference"><summary>口径与业界参考</summary><p>本页为访问续期的硬 TTL。统一滑动 TTL 不预设提高同容量 LRU 命中；热点优先保护作为后续策略候选。</p><p><a href="https://github.com/alibaba/tair-kvcache/blob/d68fa5a6c52be3b03b5133e6c2703667bb2992b4/kv_cache_manager/optimizer/eviction_policy/ttl.cc" target="_blank" rel="noopener">Tair TTL</a>：到期清理与 LRU 容量兜底。<a href="https://github.com/NVIDIA/TensorRT-LLM/blob/ed23bdee43561581ab0c2fb31574aba1bc4c3d05/docs/source/features/kvcache.md#retention-policy" target="_blank" rel="noopener">NVIDIA retention policy</a>：优先级保护期限，期满恢复普通优先级，不等于到期删除。</p></details>
+      </section>
+      <footer class="footer"><span>时间展示：北京时间 UTC+8 · MA 监控输入 · 三页共用所选实例</span><span>独立 HTML DEMO R2 · 全部为人工示意数据</span></footer>
+    </main>
+  </div>
+</div>
+<dialog id="modal" class="v2-dialog kv-modal"><div class="panel-head"><div><h2 id="modal-title"></h2><p id="modal-subtitle"></p></div><button class="btn sm" id="modal-close" aria-label="关闭详情">关闭</button></div><div class="dialog-body" id="modal-body"></div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script id="demo-data" type="application/json">{"placeholder":"DEMO_DATA"}</script>
+<script>/* DEMO_JS */</script>
+</body></html>

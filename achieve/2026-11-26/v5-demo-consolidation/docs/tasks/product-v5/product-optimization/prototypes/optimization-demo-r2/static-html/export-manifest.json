@@ -1,0 +1,14 @@
+{
+  "source": "Approved R2 DOM + original B08 CSS; export is a delivery-format change only",
+  "viewCount": 16,
+  "defaultKey": "ur-266637e28b024ab9a73bb20a3357c6c7|synthetic.v41.a",
+  "bytes": 1817071,
+  "sha256": "5d187d4d48de2598869adc641e6295e05fc34e6747c4cfbdb91110cff07b9ded",
+  "originalCssSha256": "078c8116f767795e3043c5b8fc31bd172c3ce77425beebb0a9d9b182874465b7",
+  "sourceFiles": {
+    "index.html": "f111302e44cbe118cbde1ef880f7bb080a782165d139ed5432f0d7b92b1d1a1d",
+    "increment.js": "debf2b052ec57f76e93e197b474c616adbbd85f15b7dfa9688e347b8cb0cf5db",
+    "replay.js": "40eae2369081945a5f16e1e55f644a6bf41fdf715eb2e46a1815a9dcab28ebdc",
+    "replay-data.js": "c429ed6dd18fe504cb452ceff6bf395717e71e0bf93af1230ddfd364065c07b2"
+  }
+}

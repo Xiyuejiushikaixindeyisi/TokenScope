@@ -14,7 +14,7 @@ def install(app: FastAPI) -> None:
             return app.openapi_schema
         result = get_openapi(title=app.title, version=app.version, routes=app.routes)
         contract = json.loads(
-            files("tokenscope.api").joinpath("monitoring_view_openapi.json").read_text()
+            files("tokenscope.api").joinpath("monitoring_view_v41_openapi.json").read_text()
         )
         # Namespace the frozen DTOs so legacy model names retain their original meaning.
         contract = json.loads(

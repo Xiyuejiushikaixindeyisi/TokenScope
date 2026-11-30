@@ -1,0 +1,41 @@
+{
+  "scope": "single-file static prototype only",
+  "passed": [
+    "opened directly with file protocol",
+    "no iframe, external script, stylesheet or module",
+    "six original metric cards, third replaced",
+    "P90 and all three original SVG distributions retained",
+    "MA window and prompt UI absent",
+    "16 pre-rendered model/appid views",
+    "approved default layout geometry preserved",
+    "approved metric content preserved",
+    "quality disclosure works without JS rendering",
+    "all 16 completed objects displayed",
+    "mean remains default sort",
+    "existing typical recompute definition retained",
+    "approved ranking cells preserved",
+    "service filter works",
+    "appid and service filters combine",
+    "history identifies exact appid",
+    "fixed row opens matching saved view",
+    "saved view updates all metrics",
+    "recommendation can be cancelled",
+    "confirmation remains local demo only",
+    "repeat confirmation reuses demo task",
+    "threshold example labeled as synthetic",
+    "numeric mean sorting works",
+    "mean range filter works",
+    "empty search has explicit state",
+    "filter clearing restores all rows",
+    "mobile ranking no document overflow",
+    "mobile user view no document overflow",
+    "default page renders with JavaScript disabled",
+    "no runtime network or asset requests",
+    "no JavaScript errors"
+  ],
+  "count": 31,
+  "errors": [],
+  "requests": [
+    "file://wsl.localhost/Ubuntu-22.04/home/zhangxiyue/TokenScope/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/index.html"
+  ]
+}

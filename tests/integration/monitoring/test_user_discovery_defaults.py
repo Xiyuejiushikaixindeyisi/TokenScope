@@ -500,8 +500,21 @@ def test_candidate_contract_artifacts(context):
     )
     schema["$schema"] = "https://json-schema.org/draft/2020-12/schema"
     full = app.openapi()
-    paths = {p: v for p, v in full["paths"].items() if p.startswith(PREFIX + "/")}
+    all_paths = {p: v for p, v in full["paths"].items() if p.startswith(PREFIX + "/")}
+    assert sum(len(v) for v in all_paths.values()) == 16
+    v22_paths = {
+        f"{PREFIX}/global-rankings",
+        f"{PREFIX}/runs/{{user_run_id}}/quality-provenance",
+    }
+    paths = {p: v for p, v in all_paths.items() if p not in v22_paths}
     assert sum(len(v) for v in paths.values()) == 14
+    for p in v22_paths:
+        op = all_paths[p]["get"]
+        assert op["x-user-contract-version"] == "2.2.0"
+        assert any(
+            param["name"] == "X-TokenScope-Instance-Id" and param["required"]
+            for param in op["parameters"]
+        )
     components = {}
 
     def collect(value):
@@ -533,6 +546,9 @@ def test_candidate_contract_artifacts(context):
                 for p in operation["parameters"]
             )
     out = Path("docs/contracts/user-monitoring-v2/2.1.0")
+    assert os.environ.get("TOKENSCOPE_UPDATE_USER_CONTRACT") != "1", (
+        "Historical contract is frozen; use the V4.1 exporter"
+    )
     if os.environ.get("TOKENSCOPE_UPDATE_USER_CONTRACT") == "1":
         out.mkdir(parents=True, exist_ok=True)
         with TestClient(app) as client:
@@ -601,8 +617,11 @@ def test_candidate_contract_artifacts(context):
             )
             + "\n"
         )
-    assert json.loads((out / "schema.json").read_text()) == schema
-    assert json.loads((out / "runtime.openapi.json").read_text()) == spec
+    current = Path("docs/contracts/simulator-v41/eight-models-r2")
+    assert json.loads((current / "user-discovery.schema.json").read_text()) == schema
+    expected = json.loads((current / "runtime.openapi.json").read_text())
+    assert {p: v for p, v in expected["paths"].items() if p.startswith(PREFIX + "/")} == paths
+    assert {name: expected["components"]["schemas"][name] for name in components} == components
     for name, expected in json.loads((out / "manifest.json").read_text())["sha256"].items():
         assert digest(out / name) == expected
     by_name = {model.__name__: model for model in models}

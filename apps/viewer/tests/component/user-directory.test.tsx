@@ -26,7 +26,7 @@ function setup(initial: DiscoveryEntry[], options: { delayDirectory?: boolean; d
     mocks.snapshot.mockImplementation(async (_: string, path: string, query: { appid: string }) => {
         const e = all.find(x => path.includes(x.source.base_run_id))!;
         // Only the unrelated S0 presentation leaves are stubbed; V2 HTTP uses real validators.
-        return { identity: { run_id: e.source.base_run_id, appid: query.appid, model_id: e.source.model_id }, provenance: { data_range_utc: { start: '2026-10-20T07:00:00.000000000Z', end: '2026-10-20T08:00:00.000000000Z' }, runtime: {} }, quality: { file_quality: { skipped_rows: '0' }, group_quality: { valid_requests: '2' } } };
+        return { identity: { run_id: e.source.base_run_id, appid: query.appid, model_id: e.source.model_id }, provenance: { settings: { model_id: e.source.model_id, block_size: e.source.model_id === "GLM-5.2" ? "128" : "1536", cp_world_size: "1", mtp: true }, data_range_utc: { start: '2026-10-20T07:00:00.000000000Z', end: '2026-10-20T08:00:00.000000000Z' }, runtime: {} }, quality: { file_quality: { skipped_rows: '0' }, group_quality: { valid_requests: '2' } } };
     });
     const fetcher = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = new URL(String(input), 'http://localhost'), path = url.pathname;

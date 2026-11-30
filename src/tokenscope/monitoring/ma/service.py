@@ -16,6 +16,10 @@ from tokenscope.monitoring.ma.contracts import (
 )
 from tokenscope.monitoring.ma.ingest import connect
 from tokenscope.monitoring.ma.pipeline import Processor
+from tokenscope.monitoring.ma.single_source import (
+    MaSingleSourceSubmit,
+    scan_and_resolve_single_source_windows,
+)
 from tokenscope.monitoring.ma.storage import Store, normalize
 from tokenscope.monitoring.publications import identity
 from tokenscope.monitoring.service import MonitoringService
@@ -42,6 +46,39 @@ class MaService:
             with self.base.inputs.open(ref):
                 pass
         return self.store.enqueue(binding)
+
+    def submit_single_source(self, request: MaSingleSourceSubmit) -> Receipt:
+        """Internal single-file 2-hour MA windowing entry (D1 P7; no frontend UI)."""
+        if not capability(self.base.control.settings(request.model_id)).executable:
+            raise TokenScopeError("UNSUPPORTED_CACHE_MODE", "Hybrid simulation is reserved", 422)
+        with self.base.inputs.open(request.file_ref) as stream:
+            pre_utc, now_utc, end_utc, manifest = scan_and_resolve_single_source_windows(
+                stream, request
+            )
+        binding = normalize(
+            Submit(
+                submission_key=request.submission_key,
+                pre_file_ref=f"{request.file_ref}#window=pre",
+                now_file_ref=f"{request.file_ref}#window=now",
+                model_standard_name=request.model_standard_name,
+                model_id=request.model_id,
+                pre_start=pre_utc,
+                now_start=now_utc,
+                now_end=end_utc,
+                source_timezone=request.source_timezone,
+            )
+        )
+        prior = self.store.find(binding.submission_key)
+        if prior is not None:
+            if prior.binding != binding:
+                raise TokenScopeError("SUBMISSION_CONFLICT", "Submission key binding differs", 409)
+            return prior
+        spec = {
+            "request": request.model_dump(mode="json"),
+            "resolved_window": {"pre_start": pre_utc, "now_start": now_utc, "now_end": end_utc},
+            "window_manifest_preview": manifest,
+        }
+        return self.store.enqueue(binding, single_source_spec=spec)
 
     def submission(self, key: str) -> Receipt:
         receipt = self.store.find(key)

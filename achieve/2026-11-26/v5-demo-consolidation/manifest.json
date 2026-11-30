@@ -1,0 +1,494 @@
+[
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/app.js",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/app.js",
+    "sha256": "6552778fbea1ab660c7de91ec465e237034373f2b94c25a6098f28436a7cf3da",
+    "bytes": 34052
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/index.html",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/index.html",
+    "sha256": "4911e402335f1a69006a6ae75b20971439f94c5fbaf102a7b3c6b3480bae427b",
+    "bytes": 483
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/package.json",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/package.json",
+    "sha256": "f192e74dd770571fe79e7c91dfe38750acf1da9e18268ce9eacf38fa0472e0d7",
+    "bytes": 76
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/preview.cjs",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/preview.cjs",
+    "sha256": "4600a2c3e1b69ba54252674563fc768cb73f87f9f45aad1e07a40743cd624adc",
+    "bytes": 858
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/01-users-desktop.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/01-users-desktop.png",
+    "sha256": "ece900214bf7deb9ea49a8927e6948d497d20ceab3a3d88765ff4bc43c48a3f7",
+    "bytes": 98842
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/02-quality-dialog.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/02-quality-dialog.png",
+    "sha256": "cb70a5d00e2c16038f295a5685a469fdbd691b148f86c1e29f2266c842148b2a",
+    "bytes": 195826
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/03-blocked-state.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/03-blocked-state.png",
+    "sha256": "6177ce152ef0c7ffdf44d433834a9b3db7dea67138f8b8dbb1959918aafb5901",
+    "bytes": 78190
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/04-ranking-desktop.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/04-ranking-desktop.png",
+    "sha256": "ac629321cbedcd49fed0b709fd9e645e7b5fac011bae61b400e806e380a24843",
+    "bytes": 124415
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/05-ma-desktop.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/05-ma-desktop.png",
+    "sha256": "069d20e59c848988d8996b9dd30c1b1671febd7aa44442808b9a5400b1f63c50",
+    "bytes": 111699
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/06-analysis-desktop.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/06-analysis-desktop.png",
+    "sha256": "48aedd53d4f63f249a7dd2f0b23c276a19bdcc1ae914b3148f6ef40f52b9423f",
+    "bytes": 133074
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/07-prompt-dialog.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/07-prompt-dialog.png",
+    "sha256": "148a07349fa31765e508917fd02e8cc3df25ab00f64974492bd3d4a7b6526bd7",
+    "bytes": 236392
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/08-users-mobile.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/08-users-mobile.png",
+    "sha256": "e768b0fdfee121395d897520aa94e475b87bedf1588ffe44e674a6ec3e0c2d1d",
+    "bytes": 78772
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/09-ma-mobile.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/09-ma-mobile.png",
+    "sha256": "e7ea71b7e287bd9637baed6e1a32a5643a97a2b375f5e6f2fa133e50d8875422",
+    "bytes": 99236
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/10-ranking-mobile.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/10-ranking-mobile.png",
+    "sha256": "f6d030eb3a3a9a83227ebe5957917010bbd9ed6a2aa6c3467586842c0e5eea57",
+    "bytes": 52239
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/11-analysis-mobile.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/11-analysis-mobile.png",
+    "sha256": "2af73b5e37600b8c25489c511c02ff504b32b7e12a85aa016343ee8e877c3875",
+    "bytes": 116893
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/result.json",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/result.json",
+    "sha256": "7a85ae83eea3fd0f253ef0afd1605114fd2d63455465afae16bb32bcda3fd924",
+    "bytes": 1557
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/TokenScope_three_prompt_drafts_R1.md",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/TokenScope_three_prompt_drafts_R1.md",
+    "sha256": "6f5249ef09e7e5bd8db1151f4a7ffc027e5fa18c9f238843592b5893930d23c3",
+    "bytes": 2423
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/TokenScope_three_prompt_drafts_R1.mdZone.Identifier",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa/TokenScope_three_prompt_drafts_R1.mdZone.Identifier",
+    "sha256": "86a3e68762720abe870d1396794850220935115d3ccc8bb134ffa521244e3ef8",
+    "bytes": 50
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa.cjs",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/qa.cjs",
+    "sha256": "4f21c2968eaac4d4ddf0a4b7527d92356bbc05976922019c692121a2665fe5ed",
+    "bytes": 7380
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/README.md",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/README.md",
+    "sha256": "5919f2e800a2da6417394fdaf518e5bb2da0577a3dcaa5b442ceee82c1762b13",
+    "bytes": 4258
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/styles.css",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/styles.css",
+    "sha256": "5077947b3630bf84c1693a85eff486502ec4433f017ba83aa33789bee206f172",
+    "bytes": 14067
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/superseded-index.html",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r1/superseded-index.html",
+    "sha256": "7e25c1fd7cdd3aa0a4834266241455ff2410cbc73b8f36d3e13817f8523062dd",
+    "bytes": 2155
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/baseline/assets/export-validator-COhuSX0T.js",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/baseline/assets/export-validator-COhuSX0T.js",
+    "sha256": "7a642768811e90a9b1e0b38d9a233a18e3fc153f910345ec156d4676e892454e",
+    "bytes": 217483
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/baseline/assets/index-B33oT_dk.css",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/baseline/assets/index-B33oT_dk.css",
+    "sha256": "078c8116f767795e3043c5b8fc31bd172c3ce77425beebb0a9d9b182874465b7",
+    "bytes": 87445
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/baseline/assets/index-DIX4qaaD.js",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/baseline/assets/index-DIX4qaaD.js",
+    "sha256": "8414e937c0ab6c75b144f4edcefdffa90456c831b5ab4bb8042e3ded282a0da1",
+    "bytes": 1592521
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/baseline/index.html",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/baseline/index.html",
+    "sha256": "cec1d230e81dd27cf2643cce1466e0a43e3950c23122fc7bbf066e9c597e161c",
+    "bytes": 499
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/baseline-manifest.json",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/baseline-manifest.json",
+    "sha256": "3622df93fd6417be8ab0e3511035fb009a70efcd2a7c66fed9c115436d6ce87c",
+    "bytes": 759
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/increment.js",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/increment.js",
+    "sha256": "debf2b052ec57f76e93e197b474c616adbbd85f15b7dfa9688e347b8cb0cf5db",
+    "bytes": 10697
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/index.html",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/index.html",
+    "sha256": "f111302e44cbe118cbde1ef880f7bb080a782165d139ed5432f0d7b92b1d1a1d",
+    "bytes": 2726
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/inspect.cjs",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/inspect.cjs",
+    "sha256": "699025fe10ec40695fcc54098d3815013919344c0869a84e6f744f90fd55d323",
+    "bytes": 999
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/package.json",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/package.json",
+    "sha256": "932dce69824f699d816f19aa22d2056e94c47d2d37986f71a3818dbbdc158ed3",
+    "bytes": 77
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/prepare.cjs",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/prepare.cjs",
+    "sha256": "a2f07c8471e83fa9e448e445383c945045b7446f09900fa256e6a6aa5aaf3f99",
+    "bytes": 3311
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/preview.cjs",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/preview.cjs",
+    "sha256": "10973c135f7bc4b493abf4117828caa4aee03cfc20a1f9aa5296d43b5f6eecff",
+    "bytes": 813
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/qa/00-users-baseline.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/qa/00-users-baseline.png",
+    "sha256": "91507937f85cfcde63b4952eee24fbecb3b93bbd26feda6ed4e312c60d35b863",
+    "bytes": 235921
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/qa/01-review-desktop.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/qa/01-review-desktop.png",
+    "sha256": "044ebcfb79bdd5e34fd520c2e45d049c66004e9cae6a55179c83befb80d87b05",
+    "bytes": 105795
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/qa/02-users-incremental.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/qa/02-users-incremental.png",
+    "sha256": "3b12d6b095813fc0a9a1e2b19f5fd9905f7ced5e00f8c36cc19f43f1b60e91cc",
+    "bytes": 239402
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/qa/03-quality-in-place.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/qa/03-quality-in-place.png",
+    "sha256": "ea82379b4bdf9b0f10bc893d745ad26b7efef8c4ba450ec80e6f6ef1314518b8",
+    "bytes": 9305
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/qa/04-ranking-incremental.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/qa/04-ranking-incremental.png",
+    "sha256": "6d310e5f182f44a03b07b9c91d72b16d1262b8f3687a52a2f73f32c9707b79e8",
+    "bytes": 189756
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/qa/05-review-mobile.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/qa/05-review-mobile.png",
+    "sha256": "b1208eb5345c30fcbb9e29052b533e4dceb38df747baff782f94e66de86eaf8b",
+    "bytes": 45269
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/qa/initial.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/qa/initial.png",
+    "sha256": "d17ac522571edece6d5f7266f14b06a66e730a5f63f2bcfca4d6ba8bc2b8386f",
+    "bytes": 62174
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/qa/result.json",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/qa/result.json",
+    "sha256": "fb6cc7b25a81b52613fcdd7ab7ce0fcbcdebefbdfb3913e683de037626021488",
+    "bytes": 1287
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/qa.cjs",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/qa.cjs",
+    "sha256": "177a18985ae359686edcce6b6821c2e8b5db1bc32656238bc1ad19a05fd11577",
+    "bytes": 6512
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/README.md",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/README.md",
+    "sha256": "9868060008b79b5a2ed03f70445b7e2b3ba072065b4e8a5b6e97059b44cc1071",
+    "bytes": 4352
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/replay-data.js",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/replay-data.js",
+    "sha256": "c429ed6dd18fe504cb452ceff6bf395717e71e0bf93af1230ddfd364065c07b2",
+    "bytes": 1614441
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/replay.js",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/replay.js",
+    "sha256": "40eae2369081945a5f16e1e55f644a6bf41fdf715eb2e46a1815a9dcab28ebdc",
+    "bytes": 4259
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/export-manifest.json",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/export-manifest.json",
+    "sha256": "1872ac6408b7e89c5a55d245f3c9a1db322f2ab1435d2da46e60ec2967354fbc",
+    "bytes": 746
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/export.cjs",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/export.cjs",
+    "sha256": "97da906559ee1c7efdbd262f60d13b9a1041087124a69242361893c0a2b52e55",
+    "bytes": 9560
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/index.html",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/index.html",
+    "sha256": "5d187d4d48de2598869adc641e6295e05fc34e6747c4cfbdb91110cff07b9ded",
+    "bytes": 1817071
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/interactions.js",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/interactions.js",
+    "sha256": "607711440426487cefce8311dd282d0848f99eabeb440d08fd8fb8195d2b3816",
+    "bytes": 9505
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/qa/01-users-desktop.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/qa/01-users-desktop.png",
+    "sha256": "cbd31a63a3d3e13fe6002ef08b762118a870f4ec1df29e63f09f3c2a8308a45f",
+    "bytes": 246403
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/qa/02-ranking-desktop.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/qa/02-ranking-desktop.png",
+    "sha256": "5b9e15ae2fd7bbb63097a8af5be4438a507e407471ebaa8c3244fdf1731ed2b5",
+    "bytes": 197228
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/qa/03-ranking-mobile.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/qa/03-ranking-mobile.png",
+    "sha256": "178e4f1a8732e0e230a2ff8b40d28b0d5a36c6b4b508c03c86e21901246286f0",
+    "bytes": 82708
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/qa/04-users-mobile.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/qa/04-users-mobile.png",
+    "sha256": "46416456f64f6156016f3e3167788d9fc3efefdcbca1ef5ccebb474528634eec",
+    "bytes": 231707
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/qa/geometry.json",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/qa/geometry.json",
+    "sha256": "5c7f16d0b1071f6e35d23b96ac92f695218c5033476f4ec9a93ca48919186459",
+    "bytes": 5144
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/qa/result.json",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/qa/result.json",
+    "sha256": "6d5dfef4cf64166affd73f253e5d86420dd48838ceb1b937b0a95f302f641049",
+    "bytes": 1604
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/qa.cjs",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/qa.cjs",
+    "sha256": "d0aeb8cd1753b114e244e9913251b25eea923c940cdd16cea6b9e5957cd0e6f3",
+    "bytes": 9321
+  },
+  {
+    "original": "docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/README.md",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/README.md",
+    "sha256": "ca5df7d8063a33f41c0fa8826accdc448083f9ce3bfc485421e63b27ec9a4462",
+    "bytes": 4052
+  },
+  {
+    "original": "docs/tasks/product-v5/kv-cache/demo-r1/analysis-preview.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r1/analysis-preview.png",
+    "sha256": "79e53b124f698330a218e673a2ecd0308406c1cc5a68ba1bf5b91dd81be52366",
+    "bytes": 125126
+  },
+  {
+    "original": "docs/tasks/product-v5/kv-cache/demo-r1/eviction-preview.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r1/eviction-preview.png",
+    "sha256": "ed433c8014a3c8f735d0410a149605e07019d84b1aa97f2872d30541c6ccf496",
+    "bytes": 96321
+  },
+  {
+    "original": "docs/tasks/product-v5/kv-cache/demo-r1/kv-workbench.html",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r1/kv-workbench.html",
+    "sha256": "8c163d4d6aaae193fc7a171ed7b186165d105445e2fda797ce3b67a3002b3f14",
+    "bytes": 38952
+  },
+  {
+    "original": "docs/tasks/product-v5/kv-cache/demo-r1/mobile-preview.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r1/mobile-preview.png",
+    "sha256": "7e9b3e5a53c0589701647b856a372d52bfc6a986a920736548e51cf341a94eaa",
+    "bytes": 81359
+  },
+  {
+    "original": "docs/tasks/product-v5/kv-cache/demo-r1/preview.html",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r1/preview.html",
+    "sha256": "f63052c606b64996b25a8e7d1d86a1cd500878982604b753507aa3a008660033",
+    "bytes": 134572
+  },
+  {
+    "original": "docs/tasks/product-v5/kv-cache/demo-r1/README.md",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r1/README.md",
+    "sha256": "cb466ad835ba98e974faa5b0bc035c2b2dd478effc5ac8428bdda3689551195f",
+    "bytes": 4217
+  },
+  {
+    "original": "docs/tasks/product-v5/kv-cache/demo-r1/retention-preview.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r1/retention-preview.png",
+    "sha256": "27ea10c6a234bfbfa69d7fc913bc705a966fb7a0afb4055ea059214e12a6c8e3",
+    "bytes": 94785
+  },
+  {
+    "original": "docs/tasks/product-v5/kv-cache/demo-r2/accepted-baseline.css",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r2/accepted-baseline.css",
+    "sha256": "078c8116f767795e3043c5b8fc31bd172c3ce77425beebb0a9d9b182874465b7",
+    "bytes": 87445
+  },
+  {
+    "original": "docs/tasks/product-v5/kv-cache/demo-r2/accepted-detail-reference.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r2/accepted-detail-reference.png",
+    "sha256": "3ffe0167a840ab25036f2643fd948f657f11df5091808c2b01f87307e3473ba9",
+    "bytes": 167937
+  },
+  {
+    "original": "docs/tasks/product-v5/kv-cache/demo-r2/accepted-ma-reference.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r2/accepted-ma-reference.png",
+    "sha256": "ce4eeced9aa455f75d772dbd19240c5c3320b5f17ce3bfd3759b7afa990ed8b3",
+    "bytes": 102570
+  },
+  {
+    "original": "docs/tasks/product-v5/kv-cache/demo-r2/accepted-reference.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r2/accepted-reference.png",
+    "sha256": "95294a204cf8f31ac048d693f6babe7277cd98231a1a679c66f8e9bf193e14e2",
+    "bytes": 95646
+  },
+  {
+    "original": "docs/tasks/product-v5/kv-cache/demo-r2/accepted-run-reference.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r2/accepted-run-reference.png",
+    "sha256": "56073377ea6525be3782308442151f252c4598220e3ad2ace0b91e179d3df079",
+    "bytes": 240974
+  },
+  {
+    "original": "docs/tasks/product-v5/kv-cache/demo-r2/build-info.json",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r2/build-info.json",
+    "sha256": "10e0988704618231b6fdc1268a93b6f9803f751a3e1d1575f2a1fbb0fe992800",
+    "bytes": 598
+  },
+  {
+    "original": "docs/tasks/product-v5/kv-cache/demo-r2/build_demo.py",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r2/build_demo.py",
+    "sha256": "a900a706da54830991282fdb590c7897e702810eda233ac1b3651da6da7fa790",
+    "bytes": 2235
+  },
+  {
+    "original": "docs/tasks/product-v5/kv-cache/demo-r2/data-page.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r2/data-page.png",
+    "sha256": "dbcdae6e3d5e1d74c379a8aced311fb284096eb700ee97602b3ab98112416a37",
+    "bytes": 196062
+  },
+  {
+    "original": "docs/tasks/product-v5/kv-cache/demo-r2/demo.css",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r2/demo.css",
+    "sha256": "5ecfd2bebfbe84c95655cb8b9d698db5459a499146d2d2a87ebf0c9c5fc449d6",
+    "bytes": 9588
+  },
+  {
+    "original": "docs/tasks/product-v5/kv-cache/demo-r2/demo.js",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r2/demo.js",
+    "sha256": "23c6825716e265543dd71960aed66317e9e3108de9487553dd1369147a2a9481",
+    "bytes": 19845
+  },
+  {
+    "original": "docs/tasks/product-v5/kv-cache/demo-r2/eviction-page.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r2/eviction-page.png",
+    "sha256": "243146fe7a7412a421f3ad0e94a8c9d5b89d290db53abc8a0be018e2b6cc5fd9",
+    "bytes": 139796
+  },
+  {
+    "original": "docs/tasks/product-v5/kv-cache/demo-r2/hotspot-detail.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r2/hotspot-detail.png",
+    "sha256": "9aee6f3584f0471499eb80accf8ed7b53da6c57ef74afeeac148d185da037221",
+    "bytes": 138946
+  },
+  {
+    "original": "docs/tasks/product-v5/kv-cache/demo-r2/index.html",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r2/index.html",
+    "sha256": "25e8caa890d9dc8840f00d6a2fb6cbf83eb7d23c8d37fe3922849aeb7f7fc34c",
+    "bytes": 137841
+  },
+  {
+    "original": "docs/tasks/product-v5/kv-cache/demo-r2/mobile-page.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r2/mobile-page.png",
+    "sha256": "ec907f627ac96093b846719d996170cb02fbb36ec45f20e8c63e8f1abccaa6d9",
+    "bytes": 159996
+  },
+  {
+    "original": "docs/tasks/product-v5/kv-cache/demo-r2/page.template.html",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r2/page.template.html",
+    "sha256": "0fe5441af90915fa65e1776147bf0bd5c495f4b857c6359fb6744e8bca46fa5a",
+    "bytes": 14039
+  },
+  {
+    "original": "docs/tasks/product-v5/kv-cache/demo-r2/qa-result.json",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r2/qa-result.json",
+    "sha256": "22f97ab4177a3da01652411a4830eaa16b3f3134fdaeaceb2a36acf8d8d3a39f",
+    "bytes": 689
+  },
+  {
+    "original": "docs/tasks/product-v5/kv-cache/demo-r2/README.md",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r2/README.md",
+    "sha256": "91277e9d909cb3f48da401afc6a1e9a11ec435ea30e119c6eecce8fcc28f5af6",
+    "bytes": 4034
+  },
+  {
+    "original": "docs/tasks/product-v5/kv-cache/demo-r2/retention-page.png",
+    "archived": "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r2/retention-page.png",
+    "sha256": "3f15b295527fe456bc435dc08ebea0cf8f51780f217b6f7dbad05d78ccf3623d",
+    "bytes": 139893
+  }
+]

@@ -3,6 +3,7 @@
 import json
 import sqlite3
 from pathlib import Path
+from typing import Any
 
 from tokenscope.domain import ModelSettings
 from tokenscope.encoding.batch import EncodingBatchService, EncodingFailure
@@ -17,6 +18,9 @@ def encode(
     encoder: EncodingBatchService,
     batch_rows: int = 256,
     batch_bytes: int = 16 * 1024 * 1024,
+    *,
+    cache: Any | None = None,
+    cache_stats: dict[str, Any] | None = None,
 ) -> None:
     if min(batch_rows, batch_bytes) <= 0:
         raise ValueError("invalid encoding budget")
@@ -40,7 +44,19 @@ def encode(
                 cursor.close()
                 if not rows:
                     break
-                results = encoder.encode_batch([row["request_input"] for row in rows])
+                raws = [row["request_input"] for row in rows]
+                if cache is not None:
+                    results = cache.encode_batch_with_cache(
+                        encoder,
+                        raws,
+                        compute_json_tokens=False,
+                        compact_evidence=True,
+                        stats=cache_stats,
+                    )
+                else:
+                    results = encoder.encode_batch(
+                        raws, compute_json_tokens=False, compact_evidence=True
+                    )
                 for row, result in zip(rows, results, strict=True):
                     if isinstance(result, EncodingFailure):
                         db.execute(

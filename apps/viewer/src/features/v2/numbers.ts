@@ -14,7 +14,13 @@ export function fractionText(value: {
     denominator: string;
 }) { const d = BigInt(value.denominator); if (!d)
     return '—'; const n = (BigInt(value.numerator) * 100n + d / 2n) / d; return `${(n / 100n).toLocaleString('en-US')}.${(n % 100n).toString().padStart(2, '0')}`; }
-export const sortNames = { request_count: '请求数', ideal_hit_rate: '理想命中率', total_ideal_compute_tokens: '理想重算Token总量', typical_ideal_compute_tokens: '典型重算长度' };
+export const sortNames = { mean_input_tokens: '平均输入长度', request_count: '请求数', ideal_hit_rate: '理想命中率', total_ideal_compute_tokens: '理想重算Token总量', typical_ideal_compute_tokens: '典型重算长度' };
+export function isLongLowRecommended(requestCount: string, promptTokens: string, cachedTokens: string): boolean {
+    const n = BigInt(requestCount);
+    const p = BigInt(promptTokens);
+    const h = BigInt(cachedTokens);
+    return n > 0n && p > 0n && p > 10000n * n && 2n * h < p;
+}
 export function rangeQuery(draft: Record<string, string>) { const result: Record<string, string> = {}; for (const k of Object.keys(sortNames)) {
     for (const side of ['min', 'max']) {
         const raw = draft[k + '_' + side]?.trim();

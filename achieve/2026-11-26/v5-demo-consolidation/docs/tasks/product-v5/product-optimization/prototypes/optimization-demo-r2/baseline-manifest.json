@@ -1,0 +1,11 @@
+{
+  "source": "V4.1 B08 frozen build; copied assets unchanged",
+  "hashes": {
+    "artifacts/validation/simulator-v41/V41-B08/dist/assets/index-B33oT_dk.css": "078c8116f767795e3043c5b8fc31bd172c3ce77425beebb0a9d9b182874465b7",
+    "artifacts/validation/simulator-v41/V41-B08/dist/assets/export-validator-COhuSX0T.js": "7a642768811e90a9b1e0b38d9a233a18e3fc153f910345ec156d4676e892454e",
+    "artifacts/validation/simulator-v41/V41-B08/dist/assets/index-DIX4qaaD.js": "8414e937c0ab6c75b144f4edcefdffa90456c831b5ab4bb8042e3ded282a0da1"
+  },
+  "fixture_source": "artifacts/validation/simulator-v41/V41-B08/e2e-01",
+  "fixture_note": "Previously generated synthetic acceptance fixtures; not Huawei rerun data",
+  "session": "01a21196-1e9b-7040-9dc2-b02d15ddd346"
+}

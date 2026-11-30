@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tokenscope.invalid/contracts/v5-opt/ma-single-source-1.1.schema.json",
+  "title": "TokenScope MA Single-Source Internal Windowing Adapter (1.1)",
+  "$defs": {
+    "UInt": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$",
+      "maxLength": 128
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "Text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "ModelId": {
+      "type": "string",
+      "enum": [
+        "GLM-5.2",
+        "Qwen3.6-27B",
+        "DeepSeek-V4-Flash-0731",
+        "DeepSeek-V4.1-Flash",
+        "GLM-5.3",
+        "GLM-5.3-Flash",
+        "Qwen3.8-27B",
+        "Qwen3.8-Flash-Next"
+      ]
+    },
+    "WindowOverride": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pre_start", "now_start", "now_end"],
+      "properties": {
+        "pre_start": { "$ref": "#/$defs/Text" },
+        "now_start": { "$ref": "#/$defs/Text" },
+        "now_end": { "$ref": "#/$defs/Text" }
+      }
+    },
+    "MaSingleSourceSubmit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "submission_key",
+        "file_ref",
+        "model_standard_name",
+        "model_id",
+        "source_timezone",
+        "window_override",
+        "outside_window_policy"
+      ],
+      "properties": {
+        "submission_key": { "$ref": "#/$defs/Text" },
+        "file_ref": { "$ref": "#/$defs/Text" },
+        "model_standard_name": { "$ref": "#/$defs/Text" },
+        "model_id": { "$ref": "#/$defs/ModelId" },
+        "source_timezone": { "const": "UTC" },
+        "window_override": {
+          "anyOf": [{ "$ref": "#/$defs/WindowOverride" }, { "type": "null" }]
+        },
+        "outside_window_policy": {
+          "type": "string",
+          "enum": ["reject", "record_and_exclude"]
+        }
+      }
+    },
+    "WindowManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "source_mode",
+        "source_file_sha256",
+        "window_resolution",
+        "pre_start",
+        "now_start",
+        "now_end",
+        "outside_window_policy",
+        "records_read",
+        "pre_count",
+        "now_count",
+        "outside_window_count",
+        "unparseable_time_count"
+      ],
+      "properties": {
+        "schema_version": { "const": "1.1.0" },
+        "source_mode": { "const": "single_file_windowed" },
+        "source_file_sha256": { "$ref": "#/$defs/Digest" },
+        "window_resolution": {
+          "type": "string",
+          "enum": ["auto_first_utc_hour", "explicit_override"]
+        },
+        "pre_start": { "$ref": "#/$defs/Text" },
+        "now_start": { "$ref": "#/$defs/Text" },
+        "now_end": { "$ref": "#/$defs/Text" },
+        "outside_window_policy": {
+          "type": "string",
+          "enum": ["reject", "record_and_exclude"]
+        },
+        "records_read": { "$ref": "#/$defs/UInt" },
+        "pre_count": { "$ref": "#/$defs/UInt" },
+        "now_count": { "$ref": "#/$defs/UInt" },
+        "outside_window_count": { "$ref": "#/$defs/UInt" },
+        "unparseable_time_count": { "$ref": "#/$defs/UInt" }
+      }
+    },
+    "HourlyBucket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hour_start_utc", "count"],
+      "properties": {
+        "hour_start_utc": { "$ref": "#/$defs/Text" },
+        "count": { "$ref": "#/$defs/UInt" }
+      }
+    },
+    "AmbiguousMultiHourDetails": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "observed_min_request_time_utc",
+        "observed_max_request_time_utc",
+        "inferred_t0_utc",
+        "outside_window_count",
+        "hourly_buckets",
+        "hourly_buckets_overflow_count"
+      ],
+      "properties": {
+        "code": { "const": "AMBIGUOUS_MULTI_HOUR_FILE" },
+        "observed_min_request_time_utc": { "$ref": "#/$defs/Text" },
+        "observed_max_request_time_utc": { "$ref": "#/$defs/Text" },
+        "inferred_t0_utc": { "$ref": "#/$defs/Text" },
+        "outside_window_count": { "$ref": "#/$defs/UInt" },
+        "hourly_buckets": {
+          "type": "array",
+          "maxItems": 72,
+          "items": { "$ref": "#/$defs/HourlyBucket" }
+        },
+        "hourly_buckets_overflow_count": { "$ref": "#/$defs/UInt" }
+      }
+    }
+  }
+}

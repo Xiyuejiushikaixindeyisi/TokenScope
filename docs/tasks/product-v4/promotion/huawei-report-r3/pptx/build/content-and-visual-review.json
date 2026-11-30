@@ -1,0 +1,65 @@
+{
+  "date": "2026-11-20",
+  "sha256": "7228081d362f0cac81743e513fd71b71f4d1940471e87ec6d0011d2e6bcf06d4",
+  "pages": [
+    {
+      "page": 1,
+      "shapes": 247,
+      "texts": 88,
+      "text_exact_match": true
+    },
+    {
+      "page": 2,
+      "shapes": 82,
+      "texts": 53,
+      "text_exact_match": true
+    },
+    {
+      "page": 3,
+      "shapes": 172,
+      "texts": 62,
+      "text_exact_match": true
+    },
+    {
+      "page": 4,
+      "shapes": 93,
+      "texts": 55,
+      "text_exact_match": true
+    },
+    {
+      "page": 5,
+      "shapes": 70,
+      "texts": 45,
+      "text_exact_match": true
+    },
+    {
+      "page": 6,
+      "shapes": 221,
+      "texts": 77,
+      "text_exact_match": true
+    }
+  ],
+  "native_shapes": 885,
+  "text_objects": 380,
+  "images": 0,
+  "scatter_points": 77,
+  "speaker_notes": 6,
+  "demo_link": "http://localhost:18002/#/users?run=ur-104155b7b5e947d6ac4504e5e5637fd8&appid=com.huawei.icsl.base&revision=66f89935ddcae6efdf5eea6786765ff112c21005f3e9b04c5883c6d75630dc82",
+  "hyperlink_verified": true,
+  "visual_review": {
+    "application": "WPS Office 12.1.0.29690",
+    "method": "all six slides inspected in full-screen slide show",
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "visible_clipping_or_unintended_overlap": false,
+    "geometry_warning_review": "Four frame overlap warnings are adjacent number/unit text boxes on pages 2 and 5; visible glyphs do not overlap."
+  },
+  "production_service_started": false,
+  "microsoft_powerpoint_tested": false
+}

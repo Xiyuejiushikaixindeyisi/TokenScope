@@ -15,6 +15,7 @@ from tokenscope.errors import TokenScopeError
 from tokenscope.monitoring.dispatcher import Dispatcher
 from tokenscope.monitoring.ma.contracts import Submit
 from tokenscope.monitoring.ma.service import MaService
+from tokenscope.monitoring.ma.single_source import MaSingleSourceSubmit
 from tokenscope.monitoring.rules import RuleUpdate
 from tokenscope.monitoring.service import MonitoringService
 from tokenscope.resources import configure_process
@@ -43,6 +44,8 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("run_id")
     ma_submit = subcommands.add_parser("ma-submit")
     ma_submit.add_argument("--json", required=True)
+    ma_submit_single = subcommands.add_parser("ma-submit-single")
+    ma_submit_single.add_argument("--json", required=True)
     ma_run = subcommands.add_parser("ma-run")
     ma_run.add_argument("run_id")
     ma_snapshot = subcommands.add_parser("ma-snapshot")
@@ -119,6 +122,10 @@ def main(argv: list[str] | None = None) -> int:
             ma = MaService(service)
             if args.command == "ma-submit":
                 result = ma.submit(Submit.model_validate_json(args.json)).model_dump(mode="json")
+            elif args.command == "ma-submit-single":
+                result = ma.submit_single_source(
+                    MaSingleSourceSubmit.model_validate_json(args.json)
+                ).model_dump(mode="json")
             elif args.command == "ma-run":
                 result = ma.store.receipt(args.run_id).model_dump(mode="json")
             elif args.command == "ma-snapshot":

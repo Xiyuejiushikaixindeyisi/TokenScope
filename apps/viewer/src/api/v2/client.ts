@@ -5,6 +5,7 @@ import hv2Schemas from './generated/user/hv2-schemas.json';
 import type { DiscoveryPage } from './generated/user/HV2DiscoveryPage';
 import type { DefaultPage } from './generated/user/HV2DefaultPage';
 import type { AutoEvaluation } from './generated/user/HV2AutoEvaluation';
+import { v22Schemas, type GlobalRankingPage, type QualityProvenanceV2 } from './v22-contracts';
 import { assertUserContract } from './user-contract';
 import maSchemas from './generated/ma/schemas.json';
 import maAvailability from './generated/ma/AvailabilityResponse.json';
@@ -20,6 +21,8 @@ type User = {
     DiscoveryPage: DiscoveryPage;
     DefaultPage: DefaultPage;
     AutoEvaluation: AutoEvaluation;
+    GlobalRankingPage: GlobalRankingPage;
+    QualityProvenanceV2: QualityProvenanceV2;
     Receipt: U.Receipt;
     Ranking: U.Ranking;
     Modes: U.Modes;
@@ -44,7 +47,7 @@ export function validateV2<K extends Kind, N extends keyof Contract[K] & string>
     const key = `${kind}/${name}`;
     let validator = validators.get(key);
     if (!validator) {
-        const schemas: Record<string, object> = kind === 'user' ? { ...hv2Schemas, ...userSchemas } : { ...maSchemas, AvailabilityResponse: maAvailability };
+        const schemas: Record<string, object> = kind === 'user' ? { ...hv2Schemas, ...userSchemas, ...v22Schemas } : { ...maSchemas, AvailabilityResponse: maAvailability };
         const schema = kind === 'user' && name === 'Scenario' ? { $defs: userSchemas.Scenario.$defs, anyOf: [{ $ref: '#/$defs/Scenario' }, { $ref: '#/$defs/BatchScenario' }] } : schemas[name];
         if (!schema)
             throw new ProtocolError(key);

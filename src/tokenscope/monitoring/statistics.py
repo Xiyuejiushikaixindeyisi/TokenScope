@@ -67,7 +67,10 @@ def aggregate(db: sqlite3.Connection) -> None:
     if not db.execute("SELECT complete FROM replay_status").fetchone()[0]:
         raise ValueError("Replay incomplete")
     db.execute("""CREATE TABLE facts AS SELECT r.hash_id,r.appid,r.time_ns,r.time_utc,
-        r.completion_tokens,e.* FROM request_records r JOIN encoded_requests e
+        r.completion_tokens,e.source_record_index,e.json_tokens,e.prompt_tokens,
+        e.token_slice_json,e.encoder_identity,e.ideal_cached_input_tokens,
+        e.ideal_compute_input_tokens,e.cache_status
+        FROM request_records r JOIN encoded_requests e
         USING(source_record_index)""")
     db.execute("CREATE UNIQUE INDEX fact_ref ON facts(source_record_index)")
     for metric in LENGTHS:

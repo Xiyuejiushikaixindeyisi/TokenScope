@@ -1,5 +1,7 @@
 # 可直接发送：TokenScope V5产品设计
 
+**历史启动文本，转发前先读[当前入口](ENTRY.md)与[11-25范围修订](SCOPE_REVISION_20261125.md)。** 1–5现为小版本优化，JSON限定`.1`；第6项独立KV cache调研。等待V4.1华为回传及一次补充信息后定小版本。下文旧“不打包／不华为验证”、暂不技术调研和触发方式待定等不代表当前状态，不能覆盖最新授权或已确认决定。
+
 你负责TokenScope V5产品设计，与用户讨论产品定位、需求优先级、数据口径、交互和验收方案。当前只做研究/讨论及文档记忆，不改产品代码、配置、资产锁或冻结契约，不开始页面制作、打包、现场验证或Git提交/push。
 
 项目根：/home/zhangxiyue/TokenScope；Windows对应\\wsl.localhost\Ubuntu-22.04\home\zhangxiyue\TokenScope。所有新材料放本项目，兄弟项目仅只读参考。

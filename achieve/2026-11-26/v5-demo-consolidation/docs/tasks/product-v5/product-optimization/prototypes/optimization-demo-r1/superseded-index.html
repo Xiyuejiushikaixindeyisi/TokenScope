@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TokenScope · 产品优化 DEMO R1</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#/users"><span class="brand-bars"><i></i><i></i><i></i></span>TokenScope</a>
+    <small>用户工作台</small>
+    <nav aria-label="用户工作台">
+      <a href="#/users" data-nav="users"><span>▦</span>用户监控</a>
+      <a href="#/users/ranking" data-nav="ranking"><span>☷</span>搜索与排行</a>
+      <a href="#/analysis" data-nav="analysis"><span>⌁</span>异常分析</a>
+    </nav>
+    <small>同事工作台</small>
+    <nav aria-label="同事工作台"><a href="#/ma" data-nav="ma"><span>▦</span>MA 集群监控</a></nav>
+    <div class="sidebar-foot"><b>产品优化 · R1 待审批</b><p>沿用四个工作台入口<br>独立交互原型 · 未连接服务</p></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><span>工作台 <i>/</i> <b id="breadcrumb">用户监控</b></span><span class="top-right">北京时间 UTC+8 <em>TS</em></span></header>
+    <nav class="mobile-nav" aria-label="移动导航"><a href="#/users">用户监控</a><a href="#/users/ranking">搜索与排行</a><a href="#/analysis">异常分析</a><a href="#/ma">MA监控</a></nav>
+    <main>
+      <div class="review-banner"><span><b>交互 DEMO R1</b> 全部为合成演示数据，不代表华为修复或重跑结果。</span><button class="text-btn" data-action="guide">查看本轮修改 ↗</button></div>
+      <div id="page"></div>
+      <footer>读取与切换页面不会创建分析。当前为独立产品原型，所有提交仅改变本页演示状态。</footer>
+    </main>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title"></h2><button class="icon-btn" data-action="close" aria-label="关闭弹窗">×</button></div><div id="dialog-body"></div></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

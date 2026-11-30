@@ -134,7 +134,10 @@ def create_app(
     app.include_router(diagnostic_recommendations_router(diagnostics, user.service_id))
     app.include_router(
         diagnostics_v3_router(
-            preparation.store, user.service_id, preparation_enabled=not legacy_diagnostics
+            preparation.store,
+            user.service_id,
+            preparation_enabled=not legacy_diagnostics,
+            coordinated=preparation.coordinated,
         )
     )
     app.state.diagnostics = diagnostics

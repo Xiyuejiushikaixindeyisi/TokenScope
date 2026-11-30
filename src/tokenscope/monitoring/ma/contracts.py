@@ -4,6 +4,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
 
+from tokenscope.domain import ModelId
 from tokenscope.ingestion.csv_reader import parse_utc
 
 Text = Annotated[str, Field(min_length=1, max_length=512)]
@@ -19,7 +20,7 @@ class Submit(DTO):
     pre_file_ref: Text
     now_file_ref: Text
     model_standard_name: Text
-    model_id: Literal["GLM-5.2", "Qwen3.6-27B", "DeepSeek-V4-Flash-0731"]
+    model_id: ModelId
     pre_start: Text
     now_start: Text
     now_end: Text

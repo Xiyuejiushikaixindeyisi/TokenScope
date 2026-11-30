@@ -1,5 +1,7 @@
 # V4本机、华为与人机协作
 
+**2026-11-16当前阶段：** 用户指定已完成的[流量与用户协同优化HTML R2](../product-v4/traffic/PRODUCTION_TRAFFIC_AND_USER_OPTIMIZATION.html)和[场景路由与MaaS架构HTML R1](../product-v4/maas/SCENARIO_ROUTING_MAAS_ARCHITECTURE.html)为新的高优先级主入口。两线HANDOFF已接收，主会话完成[内容初审](../product-v4/reviews/RESEARCH_HTML_INTAKE_20261116.md)，继续汇报取舍讨论；原研究正文及证据保留重点支撑地位。P3-5单轮已回传，副线交接明确用户不再继续实验；旧“prompt-3未生成／等待试点／未启动”是历史状态，不再执行。未来生产架构／资源池／Tokenization实施仍未启动；本轮不改HTML/PPT、不提交或push。
+
 ## 身份与职责
 
 **2026-11-15新增三线安排：** 以[主会话＋两fork协作表](../product-v4/SESSION_COLLABORATION_20261115.md)为本轮当前分工。主会话整理汇报并审核／提交；副本1维护流量研究并形成独立研究HTML；副本2先试点设计、有初步结果后形成架构粗评稿。副线只写自己目录／指定正文／个人记忆，共享入口及Git由主会话统筹。以下产品开发、镜像和现场职责仍有效，不因fork代为执行。

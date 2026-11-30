@@ -151,4 +151,48 @@ export class SampleClient3 {
   async report(task: string, signal?: AbortSignal): Promise<Obj> {
     return validateSampleReport(await this.request(`/diagnostics/v3/tasks/${encodeURIComponent(task)}/report`, undefined, signal), task);
   }
+  async coordinatedLaunch(body: {
+    submission_key: string;
+    source: {
+      source_kind: 'user_v2' | 'base';
+      user_run_id?: string | null;
+      base_run_id?: string | null;
+      appid: string;
+      expected_index_revision?: string | null;
+      window: null;
+    };
+    direction: 'low_hit';
+    discovery_mode: 'automatic';
+    mode: 'reuse_or_create' | 'retry';
+    previous_attempt_id?: string | null;
+  }, signal?: AbortSignal): Promise<CoordinatedLaunchReceipt> {
+    return (await this.request('/diagnostics/v3/coordinated-launches', body, signal)) as unknown as CoordinatedLaunchReceipt;
+  }
+  async getCoordinatedLaunch(launchId: string, signal?: AbortSignal): Promise<CoordinatedLaunchReceipt> {
+    return (await this.request(`/diagnostics/v3/coordinated-launches/${encodeURIComponent(launchId)}`, undefined, signal)) as unknown as CoordinatedLaunchReceipt;
+  }
+  async lookupCoordinatedLaunch(reuseKey: string, signal?: AbortSignal): Promise<CoordinatedLaunchReceipt> {
+    return (await this.request('/diagnostics/v3/coordinated-launches', undefined, signal, { reuse_key: reuseKey })) as unknown as CoordinatedLaunchReceipt;
+  }
+}
+
+export interface CoordinatedLaunchReceipt {
+  version: 'diagnostics-launch-3.1';
+  service_instance_id: string;
+  launch_id: string;
+  reuse_key: string;
+  launch_status: 'created' | 'reused_active' | 'reused_completed' | 'existing_terminal';
+  attempt_number: string;
+  parent_attempt_id: string | null;
+  overall_state: 'queued' | 'preparing' | 'diagnosing' | 'completed' | 'stopped' | 'failed' | 'interrupted';
+  preparation_id: string;
+  preparation_state: 'queued' | 'running' | 'completed' | 'stopped' | 'failed' | 'interrupted';
+  task_id: string | null;
+  diagnosis_state: 'queued' | 'running' | 'completed' | 'stopped' | 'failed' | 'interrupted' | null;
+  reason_code: string | null;
+  report_ready: boolean;
+  report_url: string | null;
+  partial_results_readable: boolean;
+  retry_allowed: boolean;
+  stop_diagnostics: Record<string, unknown> | null;
 }

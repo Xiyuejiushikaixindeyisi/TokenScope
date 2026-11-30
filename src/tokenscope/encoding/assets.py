@@ -7,7 +7,7 @@ from pathlib import Path
 
 from pydantic import Field, ValidationError
 
-from tokenscope.domain import ModelId, StrictModel
+from tokenscope.domain import DEEPSEEK_MODELS, ModelId, StrictModel
 from tokenscope.errors import TokenScopeError
 
 
@@ -79,7 +79,7 @@ class AssetRegistry:
                 raise TokenScopeError("INVALID_ASSET_LOCK", "Duplicate asset role", 503)
             contents[item.role] = content
         required = {"tokenizer.json", "tokenizer_config.json"}
-        if model_id != "DeepSeek-V4-Flash-0731":
+        if model_id not in DEEPSEEK_MODELS:
             required.add("chat_template.jinja")
         if not required <= contents.keys():
             raise TokenScopeError("ASSET_MISSING", "Required model encoding files are absent", 503)

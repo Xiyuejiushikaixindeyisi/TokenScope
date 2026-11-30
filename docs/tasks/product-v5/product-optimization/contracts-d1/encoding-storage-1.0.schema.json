@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tokenscope.invalid/contracts/v5-opt/encoding-storage-1.0.schema.json",
+  "title": "TokenScope Shared L1/L2 Encoding Cache, Input Content Ref & BodyResolver (1.0)",
+  "$defs": {
+    "UInt": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$",
+      "maxLength": 128
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "Name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "TokenSliceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["shard", "offset_bytes", "token_count", "sha256"],
+      "properties": {
+        "shard": { "type": "string", "pattern": "^tokens-[0-9]{6,}\\.bin$" },
+        "offset_bytes": { "$ref": "#/$defs/UInt" },
+        "token_count": { "$ref": "#/$defs/UInt" },
+        "sha256": { "$ref": "#/$defs/Digest" }
+      }
+    },
+    "EncodingCacheRuntimeVersions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tokenizers", "transformers", "normalizer_rule_version"],
+      "properties": {
+        "tokenizers": { "$ref": "#/$defs/Name" },
+        "transformers": { "anyOf": [{ "$ref": "#/$defs/Name" }, { "type": "null" }] },
+        "normalizer_rule_version": { "const": "leading-zero-v1" }
+      }
+    },
+    "EncodingCacheEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cache_schema_version",
+        "cache_level",
+        "cache_key",
+        "encoder_identity",
+        "recipe_digest",
+        "runtime_versions",
+        "effective_raw_sha256",
+        "rendered_sha256",
+        "special_ranges_sha256",
+        "rendered_characters",
+        "rendered_utf8_bytes",
+        "special_ranges_count",
+        "source_fields_count",
+        "effective_options_json",
+        "json_tokens",
+        "prompt_tokens",
+        "prompt_digest",
+        "token_slice",
+        "evidence_schema_version"
+      ],
+      "properties": {
+        "cache_schema_version": { "const": 1 },
+        "cache_level": { "type": "string", "enum": ["L1_effective_body", "L2_rendered_prompt"] },
+        "cache_key": { "$ref": "#/$defs/Digest" },
+        "encoder_identity": { "$ref": "#/$defs/Digest" },
+        "recipe_digest": { "anyOf": [{ "$ref": "#/$defs/Digest" }, { "type": "null" }] },
+        "runtime_versions": { "$ref": "#/$defs/EncodingCacheRuntimeVersions" },
+        "effective_raw_sha256": { "anyOf": [{ "$ref": "#/$defs/Digest" }, { "type": "null" }] },
+        "rendered_sha256": { "$ref": "#/$defs/Digest" },
+        "special_ranges_sha256": { "$ref": "#/$defs/Digest" },
+        "rendered_characters": { "$ref": "#/$defs/UInt" },
+        "rendered_utf8_bytes": { "$ref": "#/$defs/UInt" },
+        "special_ranges_count": { "$ref": "#/$defs/UInt" },
+        "source_fields_count": { "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] },
+        "effective_options_json": { "type": "string", "minLength": 2 },
+        "json_tokens": { "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] },
+        "prompt_tokens": { "$ref": "#/$defs/UInt" },
+        "prompt_digest": { "$ref": "#/$defs/Digest" },
+        "token_slice": { "$ref": "#/$defs/TokenSliceRef" },
+        "evidence_schema_version": { "const": 2 }
+      }
+    },
+    "ContentRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "content_sha256",
+        "bytes",
+        "storage_mode",
+        "relative_path",
+        "consumer_kind",
+        "consumer_id"
+      ],
+      "properties": {
+        "schema_version": { "const": "content-ref-1" },
+        "content_sha256": { "$ref": "#/$defs/Digest" },
+        "bytes": { "$ref": "#/$defs/UInt" },
+        "storage_mode": { "type": "string", "enum": ["hardlink", "copy", "content_ref"] },
+        "relative_path": { "$ref": "#/$defs/Name" },
+        "consumer_kind": {
+          "type": "string",
+          "enum": ["monitoring_run", "ma_run", "kv_workbench"]
+        },
+        "consumer_id": { "$ref": "#/$defs/Name" }
+      }
+    },
+    "BodyLocator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "layout",
+        "source_record_index",
+        "raw_sha256",
+        "effective_sha256",
+        "effective_utf8_bytes",
+        "json_nodes",
+        "json_depth",
+        "chunk_file",
+        "chunk_offset_bytes",
+        "chunk_length_bytes"
+      ],
+      "properties": {
+        "layout": {
+          "type": "string",
+          "enum": ["legacy_sqlite_inline", "indexed_body_chunks_v1"]
+        },
+        "source_record_index": { "$ref": "#/$defs/UInt" },
+        "raw_sha256": { "$ref": "#/$defs/Digest" },
+        "effective_sha256": { "$ref": "#/$defs/Digest" },
+        "effective_utf8_bytes": { "$ref": "#/$defs/UInt" },
+        "json_nodes": { "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] },
+        "json_depth": { "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] },
+        "chunk_file": {
+          "anyOf": [
+            { "type": "string", "pattern": "^bodies-[0-9]{6,}\\.bin$" },
+            { "type": "null" }
+          ]
+        },
+        "chunk_offset_bytes": { "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] },
+        "chunk_length_bytes": { "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] }
+      }
+    }
+  }
+}

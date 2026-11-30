@@ -30,6 +30,11 @@ from tokenscope.user_monitoring.discovery_contracts import (
     DiscoveryQuery,
 )
 from tokenscope.user_monitoring.estimator import EstimatorService
+from tokenscope.user_monitoring.global_contracts import (
+    GlobalRankingPage,
+    GlobalRankQuery,
+    QualityProvenanceV2,
+)
 from tokenscope.user_monitoring.ranking import ModeQuery, RankingService, RankQuery
 from tokenscope.user_monitoring.service import UserRunService
 
@@ -107,6 +112,32 @@ def router(service: UserRunService) -> APIRouter:
     def evaluation(evaluation_id: str) -> Evaluation:
         return estimator.evaluation(evaluation_id)
 
+    @api.get("/global-rankings", response_model=GlobalRankingPage)
+    def global_rankings(query: Annotated[GlobalRankQuery, Query()]) -> GlobalRankingPage:
+        return service.global_catalog.query(query)
+
+    @api.get("/runs/{user_run_id}/quality-provenance", response_model=QualityProvenanceV2)
+    def user_quality_provenance(
+        user_run_id: str,
+        scope: str = "file",
+        appid: str | None = None,
+    ) -> QualityProvenanceV2:
+        rec = service.receipt(user_run_id)
+        if not rec.base_run_id:
+            raise TokenScopeError("RESULT_NOT_READY", "User run has no base result", 409)
+        data = service.base.views.quality_provenance(
+            rec.base_run_id,
+            scope=scope,
+            appid=appid,
+            user_run_id=user_run_id,
+            index_revision=rec.index_revision,
+        )
+        return QualityProvenanceV2.model_validate(data)
+
+    v22_paths = {
+        "/monitoring/user-v2/global-rankings",
+        "/monitoring/user-v2/runs/{user_run_id}/quality-provenance",
+    }
     for route in api.routes:
         if isinstance(route, APIRoute):
             route.openapi_extra = {
@@ -119,6 +150,6 @@ def router(service: UserRunService) -> APIRouter:
                     }
                 ],
                 "x-runtime-implemented": True,
-                "x-user-contract-version": "2.1.0",
+                "x-user-contract-version": "2.2.0" if route.path in v22_paths else "2.1.0",
             }
     return api

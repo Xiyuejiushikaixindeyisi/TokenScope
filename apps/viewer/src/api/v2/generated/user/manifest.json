@@ -1,7 +1,37 @@
 {
-  "design.openapi.json": "1f0e148dab552126b05ff4276606cb13b5cd758932fa4aa19043d2e978384e75",
-  "schema.json": "3eee4349acefb3f30d62e4e80cf6ae6f7b94d08fa9003316803218e21999749d",
-  "runtime.examples.json": "7bd3d9ba9372980e178e2d21937fb9774243270479bbac7090e5324e5eb6fd18",
-  "examples.json": "a54ca1a4a5ffdd238e3efcc9cba01e78ccab0e3b7d21b689a630d99c795b6bd9",
-  "runtime.openapi.json": "97a71ac19637e1fdbf6911ec55cd5a38f76deabe48a14f74949b0f476b990255"
+  "contract_revision": "eight-models-r2",
+  "status": "backend_verified_frozen",
+  "models": [
+    "GLM-5.2",
+    "Qwen3.6-27B",
+    "DeepSeek-V4-Flash-0731",
+    "DeepSeek-V4.1-Flash",
+    "GLM-5.3",
+    "GLM-5.3-Flash",
+    "Qwen3.8-27B",
+    "Qwen3.8-Flash-Next"
+  ],
+  "files": {
+    "ma.schema.json": "2a3b1de070aa70f95c6a37ff3c7dd7eca81c10aa1d40d62b928ceb49d6832ab3",
+    "models.json": "be7537734fa319fe6a88a44a356509d3ea58d34ecfc38d5450fce2c4772266b1",
+    "runtime.openapi.json": "26c46d348330327c2cce75228275dbfc02b271007cb9c612a26704d1e6c26bb1",
+    "user-discovery.schema.json": "7ec1fdeba537e5504ae760c2050e657a87ac3808b870b7f3e29ee4bc737a2be1",
+    "user-original-operations.openapi.json": "755ee0eeb1bb3a98a78027131a093a2102d3e9a9160db77f3a64028f238843d5",
+    "user.openapi.json": "122c235ce670b0a3c3f3d38182f5e9861a92e5a9c71287458a8fc313599ddb0e",
+    "user.schema.json": "42d8feb28abd1c9433355a28ff31cfd09ea228efbe2b70505e74dc190464014c",
+    "view.openapi.json": "1e2d322c4a21a0a40cbe3df2176c3975ed2a4764eb0e7d5f2dc2ef5db9e25a3e",
+    "view.schema.json": "3b7e6773c020b9f2ab1f4d3e16dc9c5614f24f4fd0d17d29b438cef76356a49f"
+  },
+  "historical_inputs": {
+    "docs/contracts/schemas/monitoring-view-v1.schema.json": "dcbd50142d2fedcac32d68c76228f2db2e9a9d8a212d7e92b4ae674b53e8ccc5",
+    "src/tokenscope/api/monitoring_view_openapi.json": "65638c2d62090c0e5a9707ff2a7112b0c2c1ea4bfa3dfa4fbc082270bb5fcf27",
+    "docs/contracts/user-monitoring-v2/2.0.0/schema.json": "3eee4349acefb3f30d62e4e80cf6ae6f7b94d08fa9003316803218e21999749d",
+    "docs/contracts/user-monitoring-v2/2.1.0/schema.json": "bafca55ae1cba4087435046f2c08896f39d50a3f63eaa8d74681a0315d5ad497",
+    "docs/contracts/ma-monitoring-v2/schema.json": "726a65e2a485cbec8655b3065178d41de4c7cea030d98005b1ea117db121d364"
+  },
+  "validation": [
+    "artifacts/validation/simulator-v41/V41-B04/pytest-01.xml (73 passed; fixture setup errors corrected in attempt02)",
+    "artifacts/validation/simulator-v41/V41-B04/pytest-02.xml (38 passed)",
+    "artifacts/validation/simulator-v41/V41-B04/contract-check-01.json"
+  ]
 }

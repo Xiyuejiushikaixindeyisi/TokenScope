@@ -1,0 +1,12 @@
+{
+  "date": "2026-11-20",
+  "source": "\\\\wsl.localhost\\Ubuntu-22.04\\home\\zhangxiyue\\TokenScope\\docs\\tasks\\product-v4\\promotion\\huawei-report-r3\\dist\\index.html",
+  "target": "C:\\Users\\ALIENWARE\\Desktop\\TokenScope_V4_六页汇报_审批版_20261120\\TokenScope_V4_六页汇报_审批版.html",
+  "source_sha256": "0e6d2c834699bc64df4623d53e3f6b8351bb975685752bc2a23ac0d448c3b01e",
+  "desktop_sha256": "d20aa2aa003000eecb37dfdae3977dfbae0195716f3fae2e19dd56d7a9d7ca69",
+  "bytes": 131528,
+  "rewritten_links": 32,
+  "unique_sources": 12,
+  "changes": "Only relative evidence hrefs converted to absolute local file URLs",
+  "ppt_generated": true
+}

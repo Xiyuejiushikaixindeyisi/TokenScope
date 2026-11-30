@@ -1,8 +1,16 @@
-/* Generated from frozen user 2.1.0; do not edit. */
+/* Generated from verified V4.1 eight-models-r2; do not edit. */
 
 export type SubmissionKey = string;
 export type CommonName = string;
-export type ModelId = "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+export type ModelId =
+  | "GLM-5.2"
+  | "Qwen3.6-27B"
+  | "DeepSeek-V4-Flash-0731"
+  | "DeepSeek-V4.1-Flash"
+  | "GLM-5.3"
+  | "GLM-5.3-Flash"
+  | "Qwen3.8-27B"
+  | "Qwen3.8-Flash-Next";
 export type ExpectedRevision = string;
 export type ChunkTokens = string;
 export type ChunkSeconds = string | null;

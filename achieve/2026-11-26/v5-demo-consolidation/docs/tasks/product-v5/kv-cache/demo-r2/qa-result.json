@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-25",
+  "baseline": "http://127.0.0.1:18766/",
+  "offline": true,
+  "networkRequests": [],
+  "pageErrors": [],
+  "primaryFlows": [
+    "three-page navigation",
+    "hotspot sort",
+    "hotspot modal and JSON",
+    "capacity sync",
+    "legend toggle",
+    "TTL selector",
+    "curve table",
+    "scope modal",
+    "chart hover",
+    "JSON export"
+  ],
+  "sortFirst": [
+    "1\t",
+    "多轮对话历史前缀",
+    "前缀标识 demo-prefix-history\tdemo-chat-05\t6,400\t263\t查看热点"
+  ],
+  "scopeStatesCorrect": true,
+  "tooltipContainsCounts": true,
+  "exportName": "TokenScope_KV_DEMO_R2_eviction.json",
+  "mobileViewport": 390,
+  "mobileDocumentWidth": 390
+}

@@ -1,0 +1,223 @@
+{
+  "employee": {
+    "replay_groups": 17,
+    "totals": {
+      "N": 120,
+      "P": 866101,
+      "H": 239616,
+      "C": 626485,
+      "rate_pct": 27.66605742286408
+    },
+    "rows": [
+      {
+        "scenario": "工具调用规划器 (Tool Planner)",
+        "N": 28,
+        "P": 425788,
+        "H": 239616
+      },
+      {
+        "scenario": "员工助手主链路 (HIS版)",
+        "N": 3,
+        "P": 77548,
+        "H": 0
+      },
+      {
+        "scenario": "员工助手主链路 (名字版)",
+        "N": 2,
+        "P": 110841,
+        "H": 0
+      },
+      {
+        "scenario": "员工助手主链路 (质量IT版)",
+        "N": 1,
+        "P": 16900,
+        "H": 0
+      },
+      {
+        "scenario": "情感/态度分类器",
+        "N": 21,
+        "P": 67889,
+        "H": 0
+      },
+      {
+        "scenario": "信息提取",
+        "N": 10,
+        "P": 64592,
+        "H": 0
+      },
+      {
+        "scenario": "Agent问题分类器",
+        "N": 20,
+        "P": 33187,
+        "H": 0
+      },
+      {
+        "scenario": "会议纪要总结助手",
+        "N": 7,
+        "P": 27997,
+        "H": 0
+      },
+      {
+        "scenario": "文本总结改写器",
+        "N": 16,
+        "P": 10018,
+        "H": 0
+      },
+      {
+        "scenario": "结构化提取-英文(table)",
+        "N": 1,
+        "P": 9985,
+        "H": 0
+      },
+      {
+        "scenario": "结构化提取-英文(paragraph)",
+        "N": 2,
+        "P": 4323,
+        "H": 0
+      },
+      {
+        "scenario": "结构化提取-英文(title)",
+        "N": 1,
+        "P": 4377,
+        "H": 0
+      },
+      {
+        "scenario": "结构化提取-英文(input_text)",
+        "N": 1,
+        "P": 3354,
+        "H": 0
+      },
+      {
+        "scenario": "文档审核",
+        "N": 2,
+        "P": 4069,
+        "H": 0
+      },
+      {
+        "scenario": "会议问答",
+        "N": 2,
+        "P": 3023,
+        "H": 0
+      },
+      {
+        "scenario": "文档筛选",
+        "N": 2,
+        "P": 2158,
+        "H": 0
+      },
+      {
+        "scenario": "文本清洗",
+        "N": 1,
+        "P": 52,
+        "H": 0
+      }
+    ]
+  },
+  "contract": {
+    "replay_groups": 8,
+    "totals": {
+      "N": 120,
+      "P": 436542,
+      "H": 0,
+      "C": 436542,
+      "rate_pct": 0.0
+    },
+    "rows": [
+      {
+        "scenario": "合同多标签分类 V2",
+        "N": 99,
+        "P": 362943,
+        "H": 0
+      },
+      {
+        "scenario": "合同多标签分类 V1",
+        "N": 11,
+        "P": 13143,
+        "H": 0
+      },
+      {
+        "scenario": "合同风控审查",
+        "N": 3,
+        "P": 19140,
+        "H": 0
+      },
+      {
+        "scenario": "合同解析提取",
+        "N": 1,
+        "P": 13827,
+        "H": 0
+      },
+      {
+        "scenario": "合同法律审核",
+        "N": 2,
+        "P": 11654,
+        "H": 0
+      },
+      {
+        "scenario": "合同事实判读",
+        "N": 2,
+        "P": 8671,
+        "H": 0
+      },
+      {
+        "scenario": "合同文档筛选",
+        "N": 1,
+        "P": 7051,
+        "H": 0
+      },
+      {
+        "scenario": "合同风险要素",
+        "N": 1,
+        "P": 113,
+        "H": 0
+      }
+    ]
+  },
+  "comparisons": {
+    "employee_planner_rate_pct": 56.2758931674918,
+    "employee_mixed_rate_pct": 28.02075046674695,
+    "employee_split_minus_mixed_pp": -0.35469304388287276,
+    "employee_split_minus_mixed_hit_tokens": -3072,
+    "employee_all_hit_tokens_divisible_by_1536": true
+  },
+  "source_report": "docs/huawei/HUAWEI_V4_TRAFFIC_R2_STAGE1_SCENARIO_REPLAY.md",
+  "source_sha256": "46dd8be088ea31990b0ebe5f19663fc5204c69b230ad2fd1ae1f0c8c8848b5ab",
+  "source_bytes": 21279,
+  "review_date": "2026-11-15",
+  "reviewer_session_id": "01a1de7c-8ea4-7cb2-b8e6-114aeba29a60",
+  "fixed_commit": "57fe9f64d78f6363ee18a12ff97693e00ae1fe3d",
+  "code_identities": [
+    {
+      "path": "src/tokenscope/monitoring/simulation.py",
+      "reported_sha256": "10e6d20ee0b8e2886e57d241a80bae69a1f0aa607896f484827df47550a0be17",
+      "fixed_commit_sha256": "10e6d20ee0b8e2886e57d241a80bae69a1f0aa607896f484827df47550a0be17",
+      "matches": true
+    },
+    {
+      "path": "src/tokenscope/domain.py",
+      "reported_sha256": "b235a9f554ab6273e5bf414f81b1d4476f04b0d29e1169a6616d7bfd4f4655a4",
+      "fixed_commit_sha256": "b235a9f554ab6273e5bf414f81b1d4476f04b0d29e1169a6616d7bfd4f4655a4",
+      "matches": true
+    },
+    {
+      "path": "src/tokenscope/encoding/shards.py",
+      "reported_sha256": "1ea6145650967adfc97f97c98de826674bffbfcff143e01c6a248e76071e76e4",
+      "fixed_commit_sha256": "1ea6145650967adfc97f97c98de826674bffbfcff143e01c6a248e76071e76e4",
+      "matches": true
+    }
+  ],
+  "verification_scope": "Read reported integers and fixed source only; no raw token IDs, remote execution or simulation replay.",
+  "mtp_interpretation": {
+    "block_size": 1536,
+    "mtp": true,
+    "zero_H_does_not_imply_zero_matched_blocks": true,
+    "positive_H_requires_at_least_two_eligible_matched_blocks": true,
+    "requests_with_P_lte_3072_cannot_have_positive_H_under_this_configuration": true
+  },
+  "not_revalidated": [
+    "sample membership and grouping",
+    "actual replay ordering and per-request H",
+    "raw request excerpts and body digests",
+    "which requests account for mixed-minus-independent 3072 H tokens"
+  ]
+}

@@ -1,0 +1,324 @@
+{
+  "date": "2026-11-16",
+  "artifact": "SCENARIO_ROUTING_MAAS_ARCHITECTURE.html",
+  "sha256": "4904b36d11fe6af5c6be5059cf413a085c744d5c0072a1a8bd2af30b45b1da9b",
+  "mode": "offline local document only",
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 1000,
+      "document": 1440,
+      "body": 1440,
+      "noPageOverflow": true,
+      "anchorClear": true
+    },
+    {
+      "width": 1024,
+      "height": 900,
+      "document": 1024,
+      "body": 1024,
+      "noPageOverflow": true,
+      "anchorClear": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "document": 768,
+      "body": 768,
+      "noPageOverflow": true,
+      "anchorClear": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "document": 390,
+      "body": 390,
+      "noPageOverflow": true,
+      "anchorClear": true
+    }
+  ],
+  "screenshots": [
+    "pilot-1440.png",
+    "overview-1440.png",
+    "pilot-1024.png",
+    "overview-1024.png",
+    "pilot-768.png",
+    "overview-768.png",
+    "pilot-390.png",
+    "overview-390.png",
+    "inferx.png",
+    "deepseek.png",
+    "mooncake.png",
+    "landscape.png",
+    "current.png",
+    "pilot.png",
+    "direction.png",
+    "deepseek-mobile.png"
+  ],
+  "structure": {
+    "title": "TokenScope · 场景路由与MaaS架构演进",
+    "lang": "zh-CN",
+    "duplicateIds": [],
+    "missingAnchors": [],
+    "links": [
+      "../traffic/PRODUCTION_TRAFFIC_AND_USER_OPTIMIZATION.html",
+      "../PRODUCTION_TRAFFIC_STUDY_20261114.md",
+      "../../product-v3/promotion/quadrant-detail/dist/index.html",
+      "../../../huawei/HUAWEI_V4_P3_5_TWO_HOUR_REPLAY_RESULTS.md",
+      "HUAWEI_PROMPT_3_5_TWO_HOUR_REPLAY_20261116.md",
+      "https://help.aliyun.com/zh/pai/inferx-smart-model-selection",
+      "https://help.aliyun.com/zh/pai/inferx-config-center",
+      "https://help.aliyun.com/zh/pai/inferx-kv-cache",
+      "../figures/maas-architecture-20261114/inferx.svg",
+      "https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md",
+      "https://github.com/deepseek-ai/3FS",
+      "../figures/maas-architecture-20261114/deepseek.svg",
+      "https://www.usenix.org/system/files/fast25-qin.pdf",
+      "https://kvcache-ai.github.io/Mooncake/design/architecture.html",
+      "https://kvcache-ai.github.io/Mooncake/design/conductor/conductor-architecture-design.html",
+      "../figures/maas-architecture-20261114/mooncake.svg",
+      "../../../huawei/HUAWEI_V4_P1_STAGE1_MIXED_SCENARIOS.md",
+      "../../../huawei/HUAWEI_V4_P1_STAGE2_LONG_TAIL.md",
+      "../../../huawei/HUAWEI_V4_P1_STAGE3_OUTPUT_HISTOGRAMS.md",
+      "../../../architecture/MAAS_REFERENCE.md",
+      "../../../huawei/HUAWEI_V4_P2_MAAS_TRAFFIC_AND_FEASIBILITY.md",
+      "../HUAWEI_P2_REVIEW_AND_PILOT_INPUTS_20261115.md",
+      "../INFERX_DEEPSEEK_MOONCAKE_ARCHITECTURE_COMPARISON_20261114.md",
+      "SCENARIO_ROUTING_LEADERSHIP_BRIEF_20261116.md",
+      "../../../huawei/MA_TRAFFIC_PROFILE.html",
+      "HANDOFF.md"
+    ],
+    "dependencies": [],
+    "images": [
+      {
+        "alt": "InferX逻辑图：可选难度分类与模型选择，实例调度结合会话前缀亲和和负载，P/D分离及可选FlashKV共享能力",
+        "loaded": true
+      },
+      {
+        "alt": "DeepSeek逻辑图：长度分档与Prefill配额调度、Decode工作量调度、共享主块KV与独立SWA缓存机制",
+        "loaded": true
+      },
+      {
+        "alt": "Mooncake逻辑图：全局调度结合缓存位置、远程传输和排队计算成本，共享KV资源与P/D分离；区分论文与当前开源组件",
+        "loaded": true
+      }
+    ],
+    "placeholders": false,
+    "initialClosed": true,
+    "metricCards": 4
+  },
+  "links": [
+    {
+      "href": "../traffic/PRODUCTION_TRAFFIC_AND_USER_OPTIMIZATION.html",
+      "type": "local",
+      "exists": true
+    },
+    {
+      "href": "../PRODUCTION_TRAFFIC_STUDY_20261114.md",
+      "type": "local",
+      "exists": true
+    },
+    {
+      "href": "../../product-v3/promotion/quadrant-detail/dist/index.html",
+      "type": "local",
+      "exists": true
+    },
+    {
+      "href": "../../../huawei/HUAWEI_V4_P3_5_TWO_HOUR_REPLAY_RESULTS.md",
+      "type": "local",
+      "exists": true
+    },
+    {
+      "href": "HUAWEI_PROMPT_3_5_TWO_HOUR_REPLAY_20261116.md",
+      "type": "local",
+      "exists": true
+    },
+    {
+      "href": "https://help.aliyun.com/zh/pai/inferx-smart-model-selection",
+      "type": "external",
+      "exists": null
+    },
+    {
+      "href": "https://help.aliyun.com/zh/pai/inferx-config-center",
+      "type": "external",
+      "exists": null
+    },
+    {
+      "href": "https://help.aliyun.com/zh/pai/inferx-kv-cache",
+      "type": "external",
+      "exists": null
+    },
+    {
+      "href": "../figures/maas-architecture-20261114/inferx.svg",
+      "type": "local",
+      "exists": true
+    },
+    {
+      "href": "https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md",
+      "type": "external",
+      "exists": null
+    },
+    {
+      "href": "https://github.com/deepseek-ai/3FS",
+      "type": "external",
+      "exists": null
+    },
+    {
+      "href": "../figures/maas-architecture-20261114/deepseek.svg",
+      "type": "local",
+      "exists": true
+    },
+    {
+      "href": "https://www.usenix.org/system/files/fast25-qin.pdf",
+      "type": "external",
+      "exists": null
+    },
+    {
+      "href": "https://kvcache-ai.github.io/Mooncake/design/architecture.html",
+      "type": "external",
+      "exists": null
+    },
+    {
+      "href": "https://kvcache-ai.github.io/Mooncake/design/conductor/conductor-architecture-design.html",
+      "type": "external",
+      "exists": null
+    },
+    {
+      "href": "../figures/maas-architecture-20261114/mooncake.svg",
+      "type": "local",
+      "exists": true
+    },
+    {
+      "href": "../../../huawei/HUAWEI_V4_P1_STAGE1_MIXED_SCENARIOS.md",
+      "type": "local",
+      "exists": true
+    },
+    {
+      "href": "../../../huawei/HUAWEI_V4_P1_STAGE2_LONG_TAIL.md",
+      "type": "local",
+      "exists": true
+    },
+    {
+      "href": "../../../huawei/HUAWEI_V4_P1_STAGE3_OUTPUT_HISTOGRAMS.md",
+      "type": "local",
+      "exists": true
+    },
+    {
+      "href": "../../../architecture/MAAS_REFERENCE.md",
+      "type": "local",
+      "exists": true
+    },
+    {
+      "href": "../../../huawei/HUAWEI_V4_P2_MAAS_TRAFFIC_AND_FEASIBILITY.md",
+      "type": "local",
+      "exists": true
+    },
+    {
+      "href": "../HUAWEI_P2_REVIEW_AND_PILOT_INPUTS_20261115.md",
+      "type": "local",
+      "exists": true
+    },
+    {
+      "href": "../INFERX_DEEPSEEK_MOONCAKE_ARCHITECTURE_COMPARISON_20261114.md",
+      "type": "local",
+      "exists": true
+    },
+    {
+      "href": "SCENARIO_ROUTING_LEADERSHIP_BRIEF_20261116.md",
+      "type": "local",
+      "exists": true
+    },
+    {
+      "href": "../../../huawei/MA_TRAFFIC_PROFILE.html",
+      "type": "local",
+      "exists": true
+    },
+    {
+      "href": "HANDOFF.md",
+      "type": "local",
+      "exists": true
+    }
+  ],
+  "tabs": [
+    {
+      "name": "inferx",
+      "selected": "true",
+      "visible": true,
+      "visibleCount": 1
+    },
+    {
+      "name": "deepseek",
+      "selected": "true",
+      "visible": true,
+      "visibleCount": 1
+    },
+    {
+      "name": "mooncake",
+      "selected": "true",
+      "visible": true,
+      "visibleCount": 1
+    }
+  ],
+  "keyboardTab": true,
+  "anchorOpensEvidence": true,
+  "expandAll": true,
+  "collapseAll": true,
+  "mobileDiagram": {
+    "scrollable": true,
+    "pageOverflow": false
+  },
+  "print": {
+    "panels": 3,
+    "detailsOpen": true,
+    "imagesLoaded": true,
+    "restore": true
+  },
+  "rawEvidence": [
+    {
+      "file": "../../product-v3/promotion/quadrant-detail/dist/index.html",
+      "sha256": "8d76928147dd8a4f274fd0e160a916a493e7878d4ba14c7c339683877ba2a354",
+      "unchanged": true
+    },
+    {
+      "file": "../../../architecture/MAAS_REFERENCE.md",
+      "sha256": "c3b2201aa925e691a03bbcb099534e52cb6999edc1380847242bbd8130a0e363",
+      "unchanged": true
+    },
+    {
+      "file": "../../../huawei/HUAWEI_V4_P2_MAAS_TRAFFIC_AND_FEASIBILITY.md",
+      "sha256": "d5d3c8fc6c40e16390b19e76d4865c6083cd6a2baf6ec2e84b80228d8d799b6a",
+      "unchanged": true
+    },
+    {
+      "file": "../../../huawei/HUAWEI_V4_P3_5_TWO_HOUR_REPLAY_RESULTS.md",
+      "sha256": "37dc5dde1244c22eb88a164d47582ac2305819139e1ed0e6725de32eb2d38614",
+      "unchanged": true
+    }
+  ],
+  "embeddedDiagrams": [
+    {
+      "name": "inferx",
+      "matches": true
+    },
+    {
+      "name": "deepseek",
+      "matches": true
+    },
+    {
+      "name": "mooncake",
+      "matches": true
+    }
+  ],
+  "calculations": {
+    "quadrantTotal": 150698,
+    "dispatchedTotal": 2911,
+    "hit": 79.17818218523867,
+    "inputPerSecond": 13313.656388888889,
+    "uncachedPerSecond": 2772.1452777777777,
+    "outputPerSecond": 109.32145623311396,
+    "endFailure": 81.73076923076923
+  },
+  "errors": [],
+  "httpRequests": [],
+  "pass": true
+}

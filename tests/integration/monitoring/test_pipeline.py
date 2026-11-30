@@ -14,8 +14,13 @@ from tokenscope.monitoring.rules import RuleUpdate
 def prepare(service, model="GLM-5.2"):
     raw = json.dumps(
         {
-            "messages": [{"role": "user", "content": "prefix shared " * 4000}],
-            "enable_thinking": False,
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "prefix shared " * max(4000, DEFAULT_SETTINGS[model].block_size * 3),
+                }
+            ],
+            "enable_thinking": model in {"GLM-5.3", "GLM-5.3-Flash"},
         },
         ensure_ascii=False,
     )

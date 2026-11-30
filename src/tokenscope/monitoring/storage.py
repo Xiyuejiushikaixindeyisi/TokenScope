@@ -444,16 +444,19 @@ class RawRequestStore:
                 physical_line_end INTEGER NOT NULL, hash_id TEXT NOT NULL, appid TEXT NOT NULL,
                 time_ns INTEGER NOT NULL, time_utc TEXT NOT NULL,
                 completion_tokens INTEGER NOT NULL,
-                request_input TEXT NOT NULL, duplicate_hash_id INTEGER NOT NULL)""")
+                request_input TEXT NOT NULL, duplicate_hash_id INTEGER NOT NULL,
+                raw_sha256 TEXT, effective_sha256 TEXT, normalization_json TEXT,
+                json_nodes INTEGER, json_depth INTEGER)""")
             db.execute("CREATE INDEX record_hash ON request_records(hash_id)")
             db.execute(
                 "CREATE INDEX replay_order ON request_records(appid,time_ns,source_record_index)"
             )
             db.execute("""CREATE TABLE row_errors (source_record_index INTEGER PRIMARY KEY,
-                physical_line_start INTEGER, physical_line_end INTEGER, code TEXT, field TEXT)""")
+                physical_line_start INTEGER, physical_line_end INTEGER, code TEXT, field TEXT,
+                stage TEXT, repaired INTEGER NOT NULL DEFAULT 0)""")
             db.execute("""CREATE TABLE input_status (started INTEGER NOT NULL,
-                       complete INTEGER NOT NULL, quality_json TEXT)""")
-            db.execute("INSERT INTO input_status VALUES (0,0,NULL)")
+                       complete INTEGER NOT NULL, quality_json TEXT, provenance_json TEXT)""")
+            db.execute("INSERT INTO input_status VALUES (0,0,NULL,NULL)")
 
     @contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:
@@ -473,6 +476,9 @@ class RawRequestStore:
                     "INPUT_ALREADY_STARTED", "Use a new staging store for retry", 409
                 )
         read = valid = invalid = duplicates = 0
+        rejected_stages = {"csv": 0, "syntax": 0, "schema": 0}
+        repaired_ingested = 0
+        repaired_rejected_schema = 0
         with self.connect() as db, snapshot.open("rb") as stream:
             for batch in reader.batches(stream):
                 with db:
@@ -480,12 +486,28 @@ class RawRequestStore:
                         read += 1
                         if isinstance(record, RowIssue):
                             invalid += 1
+                            stage = record.stage if record.stage in rejected_stages else "schema"
+                            rejected_stages[stage] += 1
+                            if record.repaired and stage == "schema":
+                                repaired_rejected_schema += 1
                             db.execute(
-                                "INSERT INTO row_errors VALUES (?,?,?,?,?)",
-                                tuple(asdict(record).values()),
+                                """INSERT INTO row_errors
+                                (source_record_index,physical_line_start,physical_line_end,
+                                 code,field,stage,repaired) VALUES (?,?,?,?,?,?,?)""",
+                                (
+                                    record.source_record_index,
+                                    record.physical_line_start,
+                                    record.physical_line_end,
+                                    record.code,
+                                    record.field,
+                                    stage,
+                                    int(record.repaired),
+                                ),
                             )
                         else:
                             valid += 1
+                            if record.normalization_json is not None:
+                                repaired_ingested += 1
                             duplicate = (
                                 db.execute(
                                     "SELECT 1 FROM request_records WHERE hash_id=? LIMIT 1",
@@ -495,8 +517,29 @@ class RawRequestStore:
                             )
                             duplicates += int(duplicate)
                             db.execute(
-                                "INSERT INTO request_records VALUES (?,?,?,?,?,?,?,?,?,?)",
-                                (*asdict(record).values(), int(duplicate)),
+                                """INSERT INTO request_records
+                                (source_record_index,physical_line_start,physical_line_end,
+                                 hash_id,appid,time_ns,time_utc,completion_tokens,
+                                 request_input,duplicate_hash_id,raw_sha256,effective_sha256,
+                                 normalization_json,json_nodes,json_depth)
+                                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                                (
+                                    record.source_record_index,
+                                    record.physical_line_start,
+                                    record.physical_line_end,
+                                    record.hash_id,
+                                    record.appid,
+                                    record.time_ns,
+                                    record.time_utc,
+                                    record.completion_tokens,
+                                    record.request_input,
+                                    int(duplicate),
+                                    record.raw_sha256 or None,
+                                    record.effective_sha256 or None,
+                                    record.normalization_json,
+                                    record.json_nodes,
+                                    record.json_depth,
+                                ),
                             )
             quality = Quality(
                 records_read=read,
@@ -504,8 +547,14 @@ class RawRequestStore:
                 skipped_rows=invalid,
                 duplicate_hash_id_rows=duplicates,
             )
+            ingest_provenance = {
+                "rejected_by_stage": rejected_stages,
+                "repaired_ingested": repaired_ingested,
+                "repaired_then_rejected_schema": repaired_rejected_schema,
+            }
             db.execute(
-                "UPDATE input_status SET complete=1,quality_json=?", (quality.model_dump_json(),)
+                "UPDATE input_status SET complete=1,quality_json=?,provenance_json=?",
+                (quality.model_dump_json(), json.dumps(ingest_provenance)),
             )
         return quality
 
@@ -517,5 +566,20 @@ class RawRequestStore:
                 "SELECT * FROM request_records ORDER BY appid,time_ns,source_record_index"
             ):
                 values = dict(row)
-                values.pop("duplicate_hash_id")
-                yield RequestRecord(**values)
+                values.pop("duplicate_hash_id", None)
+                yield RequestRecord(
+                    source_record_index=values["source_record_index"],
+                    physical_line_start=values["physical_line_start"],
+                    physical_line_end=values["physical_line_end"],
+                    hash_id=values["hash_id"],
+                    appid=values["appid"],
+                    time_ns=values["time_ns"],
+                    time_utc=values["time_utc"],
+                    completion_tokens=values["completion_tokens"],
+                    request_input=values["request_input"],
+                    raw_sha256=values.get("raw_sha256") or "",
+                    effective_sha256=values.get("effective_sha256") or "",
+                    normalization_json=values.get("normalization_json"),
+                    json_nodes=values.get("json_nodes"),
+                    json_depth=values.get("json_depth"),
+                )

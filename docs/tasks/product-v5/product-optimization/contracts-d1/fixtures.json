@@ -1,0 +1,494 @@
+{
+  "contract_bundle_version": "v5-opt-d1-frozen-1.0.0",
+  "cases": [
+    {
+      "id": "p1_valid_global_ranking_normal_and_bigint",
+      "schema": "user-global-2.2.0.schema.json",
+      "def": "GlobalRankingPage",
+      "expect_valid": true,
+      "payload": {
+        "service_instance_id": "svc-00000000-0000-0000-0000-000000000001",
+        "contract_version": "2.2.0",
+        "catalog_revision": "42",
+        "default_policy": "latest_registered_published_run_per_appid_model_service",
+        "bin_width": 5000,
+        "sort": "mean_input_tokens",
+        "direction": "desc",
+        "total": "2",
+        "next_offset": null,
+        "coverage": {
+          "status": "complete",
+          "published_user_runs": "5",
+          "default_group_count": "2",
+          "unbound_base_runs_count": "1",
+          "corrupted_or_pending_runs_count": "0",
+          "available_services": [
+            {
+              "common_name": "qwen38-prod",
+              "model_id": "Qwen3.8-27B",
+              "default_group_count": "2"
+            }
+          ]
+        },
+        "rows": [
+          {
+            "source": {
+              "dataset_kind": "trace",
+              "source_kind": "user_v2",
+              "base_run_id": "run-base-001",
+              "user_run_id": "ur-00000000000000000000000000000001",
+              "common_name": "qwen38-prod",
+              "model_id": "Qwen3.8-27B",
+              "index_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "input_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "manifest_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "settings_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "encoder_identity": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "asset_identity": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "file_observed_time_range_utc": [
+                "2026-11-25T08:00:00.000000000Z",
+                "2026-11-25T10:00:00.000000000Z"
+              ],
+              "range_kind": "entire_appid_valid_set"
+            },
+            "appid": "app-bigint-boundary",
+            "registration_order": "12",
+            "is_default": true,
+            "history_run_count": "3",
+            "request_count": "2",
+            "total_prompt_tokens": "9007199254740995",
+            "total_ideal_cached_tokens": "4000000000000000",
+            "total_ideal_compute_tokens": "5007199254740995",
+            "mean_input_tokens": {
+              "numerator": "9007199254740995",
+              "denominator": "2"
+            },
+            "ideal_hit_rate": 0.4440892098500625,
+            "ideal_hit_rate_exact": {
+              "numerator": "4000000000000000",
+              "denominator": "9007199254740995"
+            },
+            "prompt_p90": "4503599627370498",
+            "typical_compute_tokens": {
+              "numerator": "5007199254740995",
+              "denominator": "2"
+            },
+            "representative_bin": {
+              "lower": "2503599625000000",
+              "upper": "2503599630000000",
+              "count": "2",
+              "sum_compute_tokens": "5007199254740995",
+              "share": 1.0,
+              "mean": {
+                "numerator": "5007199254740995",
+                "denominator": "2"
+              }
+            },
+            "tie_count": "1",
+            "long_low_recommendation": {
+              "recommended": true,
+              "rule_version": "long-low-v1",
+              "mean_gt_10000": true,
+              "hit_lt_50pct": true,
+              "sample_count": "2",
+              "small_sample_notice": true
+            }
+          },
+          {
+            "source": {
+              "dataset_kind": "trace",
+              "source_kind": "user_v2",
+              "base_run_id": "run-base-001",
+              "user_run_id": "ur-00000000000000000000000000000001",
+              "common_name": "qwen38-prod",
+              "model_id": "Qwen3.8-27B",
+              "index_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "input_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "manifest_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "settings_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "encoder_identity": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "asset_identity": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "file_observed_time_range_utc": [
+                "2026-11-25T08:00:00.000000000Z",
+                "2026-11-25T10:00:00.000000000Z"
+              ],
+              "range_kind": "entire_appid_valid_set"
+            },
+            "appid": "app-zero-prompt-edge",
+            "registration_order": "12",
+            "is_default": true,
+            "history_run_count": "1",
+            "request_count": "1",
+            "total_prompt_tokens": "0",
+            "total_ideal_cached_tokens": "0",
+            "total_ideal_compute_tokens": "0",
+            "mean_input_tokens": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "ideal_hit_rate": null,
+            "ideal_hit_rate_exact": null,
+            "prompt_p90": "0",
+            "typical_compute_tokens": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "representative_bin": {
+              "lower": "0",
+              "upper": "5000",
+              "count": "1",
+              "sum_compute_tokens": "0",
+              "share": 1.0,
+              "mean": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "tie_count": "1",
+            "long_low_recommendation": {
+              "recommended": false,
+              "rule_version": "long-low-v1",
+              "mean_gt_10000": false,
+              "hit_lt_50pct": false,
+              "sample_count": "1",
+              "small_sample_notice": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "p1_invalid_extra_field_rejected",
+      "schema": "user-global-2.2.0.schema.json",
+      "def": "GlobalRankingPage",
+      "expect_valid": false,
+      "payload": {
+        "service_instance_id": "svc-1",
+        "contract_version": "2.2.0",
+        "catalog_revision": "1",
+        "default_policy": "latest_registered_published_run_per_appid_model_service",
+        "bin_width": 5000,
+        "sort": "mean_input_tokens",
+        "direction": "desc",
+        "total": "0",
+        "next_offset": null,
+        "coverage": {
+          "status": "complete",
+          "published_user_runs": "0",
+          "default_group_count": "0",
+          "unbound_base_runs_count": "0",
+          "corrupted_or_pending_runs_count": "0",
+          "available_services": []
+        },
+        "rows": [],
+        "unexpected_extra": true
+      }
+    },
+    {
+      "id": "p2_valid_quality_provenance_v2_file",
+      "schema": "user-global-2.2.0.schema.json",
+      "def": "QualityProvenanceV2",
+      "expect_valid": true,
+      "payload": {
+        "service_instance_id": "svc-1",
+        "provenance_version": "quality-provenance-2",
+        "scope": "file",
+        "base_run_id": "run-base-001",
+        "user_run_id": "ur-00000000000000000000000000000001",
+        "index_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "appid": null,
+        "records_read": "63896",
+        "encoded_valid": "63415",
+        "skipped_rows": "481",
+        "duplicate_hash_id_rows": "120",
+        "unattributed_file_skips_in_file_scope": false,
+        "rejected_by_stage": {
+          "csv": "0",
+          "syntax": "4",
+          "schema": "23",
+          "encoding": "454"
+        },
+        "normalization": {
+          "rule_version": "leading-zero-v1",
+          "repaired_fields": ["temperature", "top_p"],
+          "syntax_repaired_leading_zero": "63892",
+          "repaired_and_encoded": "63415",
+          "repaired_then_rejected_schema": "23",
+          "repaired_then_rejected_encoding": "454"
+        }
+      }
+    },
+    {
+      "id": "p2_valid_quality_provenance_legacy_compat",
+      "schema": "user-global-2.2.0.schema.json",
+      "def": "QualityProvenanceV2",
+      "expect_valid": true,
+      "payload": {
+        "service_instance_id": "svc-1",
+        "provenance_version": "legacy_v1_compat",
+        "scope": "appid",
+        "base_run_id": "run-old-v41",
+        "user_run_id": null,
+        "index_revision": null,
+        "appid": "app-legacy",
+        "records_read": null,
+        "encoded_valid": "2705",
+        "skipped_rows": null,
+        "duplicate_hash_id_rows": "0",
+        "unattributed_file_skips_in_file_scope": true,
+        "rejected_by_stage": {
+          "csv": null,
+          "syntax": null,
+          "schema": null,
+          "encoding": "12"
+        },
+        "normalization": {
+          "rule_version": null,
+          "repaired_fields": [],
+          "syntax_repaired_leading_zero": null,
+          "repaired_and_encoded": null,
+          "repaired_then_rejected_schema": null,
+          "repaired_then_rejected_encoding": null
+        }
+      }
+    },
+    {
+      "id": "p3_valid_coordinated_launch_request_pinned",
+      "schema": "diagnostics-launch-3.1.schema.json",
+      "def": "CoordinatedLaunchRequest",
+      "expect_valid": true,
+      "payload": {
+        "submission_key": "sub-20261130-001",
+        "source": {
+          "source_kind": "user_v2",
+          "base_run_id": null,
+          "user_run_id": "ur-00000000000000000000000000000001",
+          "appid": "aidevenv",
+          "window": null,
+          "expected_index_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "direction": "low_hit",
+        "discovery_mode": "automatic",
+        "mode": "reuse_or_create",
+        "previous_attempt_id": null
+      }
+    },
+    {
+      "id": "p3_valid_coordinated_launch_receipt_terminal_with_stop_diagnostics",
+      "schema": "diagnostics-launch-3.1.schema.json",
+      "def": "CoordinatedLaunchReceipt",
+      "expect_valid": true,
+      "payload": {
+        "version": "diagnostics-launch-3.1",
+        "service_instance_id": "svc-1",
+        "launch_id": "launch-0123456789abcdef0123456789abcdef",
+        "reuse_key": "reuse:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "launch_status": "existing_terminal",
+        "attempt_number": "1",
+        "parent_attempt_id": null,
+        "overall_state": "stopped",
+        "preparation_id": "prep-0123456789abcdef0123456789abcdef",
+        "preparation_state": "stopped",
+        "task_id": null,
+        "diagnosis_state": null,
+        "reason_code": "NO_ADMISSIBLE_SAMPLE",
+        "report_ready": false,
+        "report_url": null,
+        "partial_results_readable": false,
+        "retry_allowed": true,
+        "stop_diagnostics": {
+          "reason_code": "JSON_NODE_LIMIT",
+          "phase": "snapshot",
+          "target_kind": "request_input",
+          "source_record_index": "4128",
+          "measured_bytes": "1274880",
+          "measured_nodes": "200001",
+          "measured_depth": "14",
+          "limit_bytes": "8388608",
+          "limit_nodes": "200000",
+          "limit_depth": "128",
+          "excluded_by_node_limit_count": "63413",
+          "admissible_count_remaining": "0"
+        }
+      }
+    },
+    {
+      "id": "p3_invalid_integer_instead_of_string_rejected",
+      "schema": "diagnostics-launch-3.1.schema.json",
+      "def": "CoordinatedLaunchReceipt",
+      "expect_valid": false,
+      "payload": {
+        "version": "diagnostics-launch-3.1",
+        "service_instance_id": "svc-1",
+        "launch_id": "launch-0123456789abcdef0123456789abcdef",
+        "reuse_key": "reuse:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "launch_status": "created",
+        "attempt_number": 1,
+        "parent_attempt_id": null,
+        "overall_state": "queued",
+        "preparation_id": "prep-0123456789abcdef0123456789abcdef",
+        "preparation_state": "queued",
+        "task_id": null,
+        "diagnosis_state": null,
+        "reason_code": null,
+        "report_ready": false,
+        "report_url": null,
+        "partial_results_readable": false,
+        "retry_allowed": false,
+        "stop_diagnostics": null
+      }
+    },
+    {
+      "id": "p5_valid_resource_telemetry_zero_overlap_ma_skip_json_tokens",
+      "schema": "diagnostics-launch-3.1.schema.json",
+      "def": "ResourceTelemetry",
+      "expect_valid": true,
+      "payload": {
+        "schema_version": "resource-telemetry-1",
+        "process": {
+          "rss_current_bytes": "1920000000",
+          "rss_peak_bytes": "2684354560",
+          "vm_peak_bytes": "4294967296",
+          "rss_peak_scope": "ru_maxrss_process_lifetime"
+        },
+        "cgroup": {
+          "version": "v1",
+          "limit_bytes": "34359738368",
+          "usage_bytes": "16106127360",
+          "rss_bytes": "2147483648",
+          "file_cache_bytes": "13958643712",
+          "max_usage_bytes": "28991029248",
+          "failcnt": "0",
+          "oom_killed_observed": false
+        },
+        "disk": {
+          "state_root_free_bytes_before": "214748364800",
+          "state_root_free_bytes_after": "182536110080",
+          "run_directory_bytes": "32212254720",
+          "sqlite_bytes": "12884901888",
+          "token_shards_bytes": "19327352832",
+          "input_snapshot_mode": "hardlink"
+        },
+        "verification": {
+          "mode": "scoped_member_and_manifest_seal",
+          "bytes_read": "10485760",
+          "elapsed_ms": "180"
+        },
+        "encoding_cache": {
+          "mode": "auto",
+          "empty_partition_short_circuit": false,
+          "candidates": "11072",
+          "l1_hits": "0",
+          "l1_hits_backfilled_json_tokens": "0",
+          "l2_hits": "3200",
+          "intra_run_dedup_hits": "412",
+          "misses": "7460",
+          "corrupt_fallbacks": "0",
+          "json_tokens_skipped_for_ma": "11072",
+          "probe_elapsed_ms": "62"
+        }
+      }
+    },
+    {
+      "id": "p6_valid_encoding_cache_l2_rendered_entry_ma_null_json_tokens",
+      "schema": "encoding-storage-1.0.schema.json",
+      "def": "EncodingCacheEntry",
+      "expect_valid": true,
+      "payload": {
+        "cache_schema_version": 1,
+        "cache_level": "L2_rendered_prompt",
+        "cache_key": "1111111111111111111111111111111111111111111111111111111111111111",
+        "encoder_identity": "2222222222222222222222222222222222222222222222222222222222222222",
+        "recipe_digest": null,
+        "runtime_versions": {
+          "tokenizers": "0.21.0",
+          "transformers": "4.51.0",
+          "normalizer_rule_version": "leading-zero-v1"
+        },
+        "effective_raw_sha256": null,
+        "rendered_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "special_ranges_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+        "rendered_characters": "240000",
+        "rendered_utf8_bytes": "260000",
+        "special_ranges_count": "18",
+        "source_fields_count": null,
+        "effective_options_json": "{\"add_generation_prompt\":true}",
+        "json_tokens": null,
+        "prompt_tokens": "79818",
+        "prompt_digest": "5555555555555555555555555555555555555555555555555555555555555555",
+        "token_slice": {
+          "shard": "tokens-000001.bin",
+          "offset_bytes": "0",
+          "token_count": "79818",
+          "sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+        },
+        "evidence_schema_version": 2
+      }
+    },
+    {
+      "id": "p6_invalid_bad_digest_rejected",
+      "schema": "encoding-storage-1.0.schema.json",
+      "def": "ContentRef",
+      "expect_valid": false,
+      "payload": {
+        "schema_version": "content-ref-1",
+        "content_sha256": "not-a-sha256",
+        "bytes": "1024",
+        "storage_mode": "hardlink",
+        "relative_path": "content-inputs/ab/abcd.csv",
+        "consumer_kind": "monitoring_run",
+        "consumer_id": "run-1"
+      }
+    },
+    {
+      "id": "p7_valid_ma_single_source_submit_auto",
+      "schema": "ma-single-source-1.1.schema.json",
+      "def": "MaSingleSourceSubmit",
+      "expect_valid": true,
+      "payload": {
+        "submission_key": "ma-single-20261130-01",
+        "file_ref": "qwen38_ma_2h.csv",
+        "model_standard_name": "qwen38-27b-prod",
+        "model_id": "Qwen3.8-27B",
+        "source_timezone": "UTC",
+        "window_override": null,
+        "outside_window_policy": "reject"
+      }
+    },
+    {
+      "id": "p7_valid_ambiguous_multi_hour_details",
+      "schema": "ma-single-source-1.1.schema.json",
+      "def": "AmbiguousMultiHourDetails",
+      "expect_valid": true,
+      "payload": {
+        "code": "AMBIGUOUS_MULTI_HOUR_FILE",
+        "observed_min_request_time_utc": "2026-11-25T08:01:12.000000000Z",
+        "observed_max_request_time_utc": "2026-11-25T13:55:00.000000000Z",
+        "inferred_t0_utc": "2026-11-25T08:00:00.000000000Z",
+        "outside_window_count": "4200",
+        "hourly_buckets": [
+          { "hour_start_utc": "2026-11-25T08:00:00Z", "count": "5446" },
+          { "hour_start_utc": "2026-11-25T09:00:00Z", "count": "5626" },
+          { "hour_start_utc": "2026-11-25T10:00:00Z", "count": "2100" },
+          { "hour_start_utc": "2026-11-25T13:00:00Z", "count": "2100" }
+        ],
+        "hourly_buckets_overflow_count": "0"
+      }
+    },
+    {
+      "id": "p7_invalid_non_utc_timezone_rejected",
+      "schema": "ma-single-source-1.1.schema.json",
+      "def": "MaSingleSourceSubmit",
+      "expect_valid": false,
+      "payload": {
+        "submission_key": "ma-single-bad-tz",
+        "file_ref": "qwen38_ma_2h.csv",
+        "model_standard_name": "qwen38-27b-prod",
+        "model_id": "Qwen3.8-27B",
+        "source_timezone": "Asia/Shanghai",
+        "window_override": null,
+        "outside_window_policy": "reject"
+      }
+    }
+  ]
+}

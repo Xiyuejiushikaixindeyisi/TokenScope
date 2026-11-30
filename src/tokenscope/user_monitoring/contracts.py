@@ -5,6 +5,8 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 
+from tokenscope.domain import ModelId as ModelId
+
 UInt = Annotated[str, Field(pattern=r"^(0|[1-9][0-9]*)$", max_length=128)]
 # A ratio of two 128-character decimal inputs can have up to 254 integer digits.
 ChunkCount = Annotated[str, Field(pattern=r"^(0|[1-9][0-9]*)$", max_length=256)]
@@ -12,7 +14,6 @@ PositiveIntText = Annotated[str, Field(pattern=r"^[1-9][0-9]*$", max_length=128)
 Text = Annotated[str, Field(min_length=1, max_length=4096)]
 DecimalText = Annotated[str, Field(pattern=r"^(0|[1-9][0-9]*)(\.[0-9]+)?$", max_length=128)]
 Ratio = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)]
-ModelId = Literal["GLM-5.2", "Qwen3.6-27B", "DeepSeek-V4-Flash-0731"]
 Width = Literal[1000, 2000, 5000]
 
 

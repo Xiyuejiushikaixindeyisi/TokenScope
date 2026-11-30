@@ -135,6 +135,7 @@ class SourceResolver:
         digest: Callable[[Path], str] | None = None,
         read_metadata: Callable[[Path], Any] | None = None,
         checkpoint: Callable[[], None] | None = None,
+        verification_mode: str = "full_directory_seal",
     ) -> ResolvedSource:
         digest_file = digest or file_digest
         base_id = selection.base_run_id
@@ -168,6 +169,11 @@ class SourceResolver:
             digest=digest,
             read_metadata=read_metadata,
             include_signals=False,
+            files_filter=(
+                {"summary.json"}
+                if verification_mode == "scoped_member_and_manifest_seal"
+                else None
+            ),
         )["summary"]
         # Monitoring adds post-seal timings only to the control result, deliberately.
         timing_fields = {"elapsed_seconds", "elapsed_scope", "timings_seconds"}

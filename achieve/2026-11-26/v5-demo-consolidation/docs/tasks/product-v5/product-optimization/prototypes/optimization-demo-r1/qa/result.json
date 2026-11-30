@@ -1,0 +1,51 @@
+{
+  "scope": "isolated synthetic prototype only; not V4.1 validation",
+  "checks": 30,
+  "passed": [
+    "same-set exact mean and ideal hit displayed",
+    "limited repair and original message shown",
+    "cancel does not create a task",
+    "confirmed task is reused",
+    "equality does not recommend",
+    "mean equal to 10000 fails strict greater-than",
+    "hit equal to 50 fails strict less-than",
+    "zero valid records have missing metrics",
+    "blocked is not zero-hit recommendation",
+    "global ranking independent of blocked user selection",
+    "descending exact mean default",
+    "ascending toggle works",
+    "search spans two model services",
+    "service filtering works",
+    "row opens its fixed result",
+    "history remains readable",
+    "single input suggested windows visible",
+    "overlapping windows cannot submit",
+    "out-of-range windows cannot submit",
+    "valid windows can confirm",
+    "L4 and L5 both preserved",
+    "L5 evidence opens",
+    "three prompt preview switches",
+    "prompt draft download works",
+    "08-users-mobile no page overflow",
+    "09-ma-mobile no page overflow",
+    "10-ranking-mobile no page overflow",
+    "11-analysis-mobile no page overflow",
+    "no browser script errors",
+    "no API or external calls"
+  ],
+  "errors": [],
+  "network": [
+    {
+      "url": "http://127.0.0.1:18765/",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:18765/styles.css",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:18765/app.js",
+      "method": "GET"
+    }
+  ]
+}

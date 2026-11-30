@@ -1,4 +1,4 @@
-/* Generated from frozen user 2.1.0; do not edit. */
+/* Generated from verified V4.1 eight-models-r2; do not edit. */
 
 export type ServiceInstanceId = string;
 export type ContractVersion = "2.1.0";
@@ -11,7 +11,15 @@ export type SourceKind = "user_v2";
 export type BaseRunId = string;
 export type UserRunId = string;
 export type CommonName = string;
-export type ModelId = "GLM-5.2" | "Qwen3.6-27B" | "DeepSeek-V4-Flash-0731";
+export type ModelId =
+  | "GLM-5.2"
+  | "Qwen3.6-27B"
+  | "DeepSeek-V4-Flash-0731"
+  | "DeepSeek-V4.1-Flash"
+  | "GLM-5.3"
+  | "GLM-5.3-Flash"
+  | "Qwen3.8-27B"
+  | "Qwen3.8-Flash-Next";
 export type IndexRevision = string;
 export type InputSha256 = string;
 export type ManifestSha256 = string;

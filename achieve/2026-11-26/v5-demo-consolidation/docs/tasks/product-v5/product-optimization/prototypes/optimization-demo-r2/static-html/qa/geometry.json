@@ -1,0 +1,310 @@
+{
+  "sourceGeometry": [
+    {
+      "tag": "H1",
+      "text": "用户 Token 监控",
+      "x": 240,
+      "y": 92,
+      "width": 288,
+      "height": 37
+    },
+    {
+      "tag": "H2",
+      "text": "监控概览",
+      "x": 240,
+      "y": 478,
+      "width": 67,
+      "height": 22
+    },
+    {
+      "tag": "ARTICLE",
+      "text": "",
+      "x": 240,
+      "y": 514,
+      "width": 380,
+      "height": 127
+    },
+    {
+      "tag": "ARTICLE",
+      "text": "",
+      "x": 634,
+      "y": 514,
+      "width": 380,
+      "height": 127
+    },
+    {
+      "tag": "ARTICLE",
+      "text": "",
+      "x": 1028,
+      "y": 514,
+      "width": 380,
+      "height": 127
+    },
+    {
+      "tag": "ARTICLE",
+      "text": "",
+      "x": 240,
+      "y": 655,
+      "width": 380,
+      "height": 127
+    },
+    {
+      "tag": "ARTICLE",
+      "text": "",
+      "x": 634,
+      "y": 655,
+      "width": 380,
+      "height": 127
+    },
+    {
+      "tag": "ARTICLE",
+      "text": "",
+      "x": 1028,
+      "y": 655,
+      "width": 380,
+      "height": 127
+    },
+    {
+      "tag": "SECTION",
+      "text": "",
+      "x": 240,
+      "y": 912,
+      "width": 1168,
+      "height": 456
+    },
+    {
+      "tag": "H2",
+      "text": "P90长度请求所需参考前缀命中率",
+      "x": 281,
+      "y": 950,
+      "width": 357,
+      "height": 22
+    },
+    {
+      "tag": "H2",
+      "text": "请求长度分布",
+      "x": 240,
+      "y": 1396,
+      "width": 101,
+      "height": 22
+    },
+    {
+      "tag": "ARTICLE",
+      "text": "",
+      "x": 240,
+      "y": 1501,
+      "width": 380,
+      "height": 448
+    },
+    {
+      "tag": "H2",
+      "text": "原始 JSON 长度",
+      "x": 258,
+      "y": 1519,
+      "width": 344,
+      "height": 17
+    },
+    {
+      "tag": "ARTICLE",
+      "text": "",
+      "x": 634,
+      "y": 1501,
+      "width": 380,
+      "height": 448
+    },
+    {
+      "tag": "H2",
+      "text": "模板后输入长度",
+      "x": 652,
+      "y": 1519,
+      "width": 344,
+      "height": 17
+    },
+    {
+      "tag": "ARTICLE",
+      "text": "",
+      "x": 1028,
+      "y": 1501,
+      "width": 380,
+      "height": 448
+    },
+    {
+      "tag": "H2",
+      "text": "输入重算长度",
+      "x": 1046,
+      "y": 1519,
+      "width": 344,
+      "height": 17
+    },
+    {
+      "tag": "H2",
+      "text": "监控信号",
+      "x": 261,
+      "y": 2071,
+      "width": 1126,
+      "height": 22
+    },
+    {
+      "tag": "H2",
+      "text": "请求明细",
+      "x": 261,
+      "y": 2298,
+      "width": 1126,
+      "height": 22
+    }
+  ],
+  "staticGeometry": [
+    {
+      "tag": "H1",
+      "text": "用户 Token 监控",
+      "x": 240,
+      "y": 92,
+      "width": 288,
+      "height": 37
+    },
+    {
+      "tag": "H2",
+      "text": "监控概览",
+      "x": 240,
+      "y": 478,
+      "width": 67,
+      "height": 22
+    },
+    {
+      "tag": "ARTICLE",
+      "text": "",
+      "x": 240,
+      "y": 514,
+      "width": 380,
+      "height": 127
+    },
+    {
+      "tag": "ARTICLE",
+      "text": "",
+      "x": 634,
+      "y": 514,
+      "width": 380,
+      "height": 127
+    },
+    {
+      "tag": "ARTICLE",
+      "text": "",
+      "x": 1028,
+      "y": 514,
+      "width": 380,
+      "height": 127
+    },
+    {
+      "tag": "ARTICLE",
+      "text": "",
+      "x": 240,
+      "y": 655,
+      "width": 380,
+      "height": 127
+    },
+    {
+      "tag": "ARTICLE",
+      "text": "",
+      "x": 634,
+      "y": 655,
+      "width": 380,
+      "height": 127
+    },
+    {
+      "tag": "ARTICLE",
+      "text": "",
+      "x": 1028,
+      "y": 655,
+      "width": 380,
+      "height": 127
+    },
+    {
+      "tag": "SECTION",
+      "text": "",
+      "x": 240,
+      "y": 912,
+      "width": 1168,
+      "height": 456
+    },
+    {
+      "tag": "H2",
+      "text": "P90长度请求所需参考前缀命中率",
+      "x": 281,
+      "y": 950,
+      "width": 357,
+      "height": 22
+    },
+    {
+      "tag": "H2",
+      "text": "请求长度分布",
+      "x": 240,
+      "y": 1396,
+      "width": 101,
+      "height": 22
+    },
+    {
+      "tag": "ARTICLE",
+      "text": "",
+      "x": 240,
+      "y": 1501,
+      "width": 380,
+      "height": 448
+    },
+    {
+      "tag": "H2",
+      "text": "原始 JSON 长度",
+      "x": 258,
+      "y": 1519,
+      "width": 344,
+      "height": 17
+    },
+    {
+      "tag": "ARTICLE",
+      "text": "",
+      "x": 634,
+      "y": 1501,
+      "width": 380,
+      "height": 448
+    },
+    {
+      "tag": "H2",
+      "text": "模板后输入长度",
+      "x": 652,
+      "y": 1519,
+      "width": 344,
+      "height": 17
+    },
+    {
+      "tag": "ARTICLE",
+      "text": "",
+      "x": 1028,
+      "y": 1501,
+      "width": 380,
+      "height": 448
+    },
+    {
+      "tag": "H2",
+      "text": "输入重算长度",
+      "x": 1046,
+      "y": 1519,
+      "width": 344,
+      "height": 17
+    },
+    {
+      "tag": "H2",
+      "text": "监控信号",
+      "x": 261,
+      "y": 2071,
+      "width": 1126,
+      "height": 22
+    },
+    {
+      "tag": "H2",
+      "text": "请求明细",
+      "x": 261,
+      "y": 2298,
+      "width": 1126,
+      "height": 22
+    }
+  ]
+}

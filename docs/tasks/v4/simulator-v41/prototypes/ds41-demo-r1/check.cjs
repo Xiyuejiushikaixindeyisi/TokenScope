@@ -1,0 +1,74 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require(path.join(process.cwd(), 'apps/viewer/node_modules/playwright'));
+const out = path.resolve(process.argv[2]);
+if (!out.startsWith(path.join(process.cwd(), 'artifacts', 'validation') + path.sep)) throw Error('OUTSIDE_VALIDATION');
+fs.mkdirSync(out, { recursive: false });
+(async () => {
+  const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  const errors = [], writes = [], checks = [];
+  page.on('pageerror', e => errors.push(String(e)));
+  page.on('request', r => { if (!['GET','HEAD'].includes(r.method())) writes.push(r.method()+' '+r.url()); });
+  const assert = (value, label) => { if (!value) throw Error(label); checks.push(label); };
+  try {
+    await page.goto('http://127.0.0.1:18141/#/users');
+    await page.getByRole('heading', { name: '用户 Token 监控', exact: true }).waitFor();
+    assert(await page.locator('#service-select option').count() === 4, 'pilot_has_old_three_plus_ds41');
+    assert((await page.locator('.config-summary').innerText()).includes('Block 128 · CP 1 · MTP 开'), 'ds41_defaults_128_cp1_mtp_on');
+    await page.screenshot({ path: path.join(out,'users-desktop.png'), fullPage: true });
+    await page.getByRole('button', { name: '新建分析', exact: true }).click();
+    assert((await page.locator('#new-config').innerText()).includes('Block 128 · CP 1 · MTP 开'), 'new_form_uses_ds41_defaults');
+    await page.screenshot({ path: path.join(out,'new-analysis.png'), fullPage: true });
+    await page.getByRole('button', { name: '预览提交', exact: true }).click();
+    await page.getByRole('button', { name: '运行设置', exact: true }).first().click();
+    assert(await page.locator('input[name=mtp]').isChecked(), 'mtp_checked_in_settings');
+    await page.screenshot({ path: path.join(out,'settings.png'), fullPage: true });
+    await page.locator('input[name=block]').fill('256');
+    await page.getByRole('button', { name: '保存演示设置' }).click();
+    assert((await page.locator('.config-summary').innerText()).includes('Block 128'), 'history_not_changed_by_settings');
+    await page.getByRole('button', { name: '新建分析', exact: true }).click();
+    assert((await page.locator('#new-config').innerText()).includes('Block 256'), 'next_submission_uses_updated_demo_default');
+    await page.locator('#modal-close').click();
+    await page.getByRole('button', { name: '运行设置', exact: true }).first().click();
+    await page.locator('input[name=block]').fill('128');
+    await page.getByRole('button', { name: '保存演示设置' }).click();
+    await page.getByRole('button', { name: '打开运行', exact: true }).click();
+    await page.locator('[data-run="demo-dsv4"]').click();
+    assert((await page.locator('.config-summary').innerText()).includes('Block 32'), 'old_v4_history_keeps_block32');
+    await page.getByRole('button', { name: '运行设置', exact: true }).first().click();
+    assert(await page.locator('input[name=block]').inputValue() === '4096', 'old_v4_new_default4096_separate');
+    await page.locator('#modal-close').click();
+    await page.locator('#service-select').selectOption('DeepSeek-V4.1-Flash');
+    for (const [route,title] of [['users/ranking','搜索与排行'],['analysis','异常分析'],['ma','MA集群 Token 监控']]) {
+      await page.goto('http://127.0.0.1:18141/#/'+route);
+      await page.getByRole('heading', { name: title, exact: true }).waitFor();
+      assert((await page.locator('#page').innerText()).includes('DeepSeek'), 'route_'+route+'_model_identity');
+      await page.screenshot({ path: path.join(out,route.replaceAll('/','-')+'.png'), fullPage: true });
+    }
+    await page.getByRole('button', { name: '新建MA分析', exact: true }).click();
+    assert((await page.locator('#new-config').innerText()).includes('MTP 开'), 'ma_submission_mtp_on');
+    await page.locator('#modal-close').click();
+    await page.goto('http://127.0.0.1:18141/#/analysis');
+    await page.getByRole('button', { name: '查看证据与改法' }).click();
+    assert((await page.locator('#modal-body').innerText()).includes('4,096 Token'), 'evidence_includes_absolute_compute_delta');
+    await page.screenshot({ path: path.join(out,'evidence.png'), fullPage: true });
+    await page.locator('#modal-close').click();
+    assert(await page.locator('[data-rule=L4]').count()===1 && await page.locator('[data-rule=L5]').count()===1, 'l4_l5_preserved');
+    await page.getByRole('button', { name: 'Token异常分析', exact: true }).click();
+    assert((await page.locator('#page').innerText()).includes('待业务确认'), 'token_unknown_not_zero');
+    await page.setViewportSize({ width:390, height:844 });
+    await page.goto('http://127.0.0.1:18141/#/users');
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'mobile_no_page_overflow');
+    await page.screenshot({ path:path.join(out,'users-mobile.png'), fullPage:true });
+    await page.getByRole('button', { name:'新建分析',exact:true }).click();
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'mobile_dialog_no_page_overflow');
+    await page.screenshot({ path:path.join(out,'new-mobile.png'), fullPage:true });
+    assert(errors.length===0,'no_page_errors'); assert(writes.length===0,'no_backend_writes');
+    fs.writeFileSync(path.join(out,'CHECK.json'), JSON.stringify({status:'PASS',scope:'standalone_demo_only_not_product_e2e',checks,errors,writes},null,2),{flag:'wx'});
+    console.log(JSON.stringify({status:'PASS',checks:checks.length,out}));
+  } catch(e) {
+    await page.screenshot({path:path.join(out,'failure.png'),fullPage:true});
+    fs.writeFileSync(path.join(out,'FAIL.json'),JSON.stringify({error:String(e),checks,errors,writes},null,2),{flag:'wx'});throw e;
+  } finally { await browser.close(); }
+})();

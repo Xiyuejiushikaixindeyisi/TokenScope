@@ -12,6 +12,7 @@ from tokenscope.monitoring.ma.contracts import (
     Submit,
 )
 from tokenscope.monitoring.ma.service import MaService
+from tokenscope.monitoring.ma.single_source import MaSingleSourceSubmit
 from tokenscope.monitoring.view_models import QueryDecimal
 
 
@@ -30,6 +31,10 @@ def router(service: MaService) -> APIRouter:
     @api.post("/runs", response_model=Receipt, status_code=202)
     def submit(body: Submit) -> Receipt:
         return service.submit(body)
+
+    @api.post("/single-source-runs", response_model=Receipt, status_code=202)
+    def submit_single_source(body: MaSingleSourceSubmit) -> Receipt:
+        return service.submit_single_source(body)
 
     @api.get("/runs/{ma_run_id}", response_model=Receipt)
     def receipt(ma_run_id: str) -> Receipt:

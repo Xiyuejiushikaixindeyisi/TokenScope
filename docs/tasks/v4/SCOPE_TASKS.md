@@ -1,5 +1,7 @@
 # V4范围、任务及完成标准
 
+**2026-11-16当前阶段：** 用户指定已完成的[流量与用户协同优化HTML R2](../product-v4/traffic/PRODUCTION_TRAFFIC_AND_USER_OPTIMIZATION.html)和[场景路由与MaaS架构HTML R1](../product-v4/maas/SCENARIO_ROUTING_MAAS_ARCHITECTURE.html)为新的高优先级主入口。两线HANDOFF已接收，主会话完成[内容初审](../product-v4/reviews/RESEARCH_HTML_INTAKE_20261116.md)，继续汇报取舍讨论；原研究正文及证据保留重点支撑地位。P3-5单轮已回传，副线交接明确用户不再继续实验；旧“prompt-3未生成／等待试点／未启动”是历史状态，不再执行。未来生产架构／资源池／Tokenization实施仍未启动；本轮不改HTML/PPT、不提交或push。
+
 ## 用户决定
 
 V3已验收通过；V4核心是1汇报、2模型演进。希望小版本之间尽量复用Tokenizer和Chat Template。这是优化目标，不是未经核对就复用的授权，也不要求用改名掩盖实际编码差异。模型目标沿此前用户指定：Qwen3.6→3.8、GLM5.2→5.3、DeepSeekV4→V4.1；确切仓库/服务规格仍待证据。

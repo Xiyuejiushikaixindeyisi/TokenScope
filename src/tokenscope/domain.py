@@ -6,7 +6,17 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 PositiveInt = Annotated[int, Field(strict=True, gt=0)]
 NonnegativeInt = Annotated[int, Field(strict=True, ge=0, le=2**63 - 1)]
-ModelId = Literal["GLM-5.2", "Qwen3.6-27B", "DeepSeek-V4-Flash-0731"]
+ModelId = Literal[
+    "GLM-5.2",
+    "Qwen3.6-27B",
+    "DeepSeek-V4-Flash-0731",
+    "DeepSeek-V4.1-Flash",
+    "GLM-5.3",
+    "GLM-5.3-Flash",
+    "Qwen3.8-27B",
+    "Qwen3.8-Flash-Next",
+]
+DEEPSEEK_MODELS = frozenset({"DeepSeek-V4-Flash-0731", "DeepSeek-V4.1-Flash"})
 CacheMode = Literal["full_block", "full_block_approximation", "qwen_hybrid", "deepseek_hybrid"]
 RunStatus = Literal["queued", "running", "completed", "no_valid_rows", "failed", "interrupted"]
 
@@ -21,6 +31,7 @@ class ModelSettings(StrictModel):
     block_size: PositiveInt
     block_size_unit: Literal["simulation_input_tokens"] = "simulation_input_tokens"
     cp_world_size: PositiveInt = 1
+    # Legacy payloads may omit mtp. Product defaults are explicit in DEFAULT_SETTINGS.
     mtp: Annotated[bool, Field(strict=True)] = True
     prefix_cache_enabled: Annotated[bool, Field(strict=True)] = True
     hybrid_enabled: Annotated[bool, Field(strict=True)] = False
@@ -34,9 +45,19 @@ class ModelSettings(StrictModel):
             "GLM-5.2": {"full_block"},
             "Qwen3.6-27B": {"full_block_approximation", "qwen_hybrid"},
             "DeepSeek-V4-Flash-0731": {"full_block_approximation", "deepseek_hybrid"},
+            "DeepSeek-V4.1-Flash": {"full_block_approximation", "deepseek_hybrid"},
+            "GLM-5.3": {"full_block"},
+            "GLM-5.3-Flash": {"full_block_approximation"},
+            "Qwen3.8-27B": {"full_block_approximation", "qwen_hybrid"},
+            "Qwen3.8-Flash-Next": {"full_block_approximation", "qwen_hybrid"},
         }
         if self.cache_mode not in allowed[self.model_id]:
             raise ValueError("cache_mode does not belong to this model")
+        if (
+            self.model_id in {"GLM-5.3", "GLM-5.3-Flash"}
+            and self.encoding_profile == "thinking_disabled"
+        ):
+            raise ValueError("This fixed GLM template does not support disabling thinking")
         if not self.encoding_profile.strip() or any(not a.strip() for a in self.model_aliases):
             raise ValueError("encoding profile and aliases must be nonempty")
         if len(set(self.model_aliases)) != len(self.model_aliases):
@@ -78,7 +99,9 @@ class ModelView(StrictModel):
 
 def capability(settings: ModelSettings) -> Capability:
     semantics: Literal["full_block_rule", "chained_approximation"] = (
-        "full_block_rule" if settings.model_id == "GLM-5.2" else "chained_approximation"
+        "full_block_rule"
+        if settings.model_id in {"GLM-5.2", "GLM-5.3"}
+        else "chained_approximation"
     )
     enhanced = settings.hybrid_enabled or settings.cache_mode.endswith("_hybrid")
     return Capability(
@@ -98,12 +121,14 @@ def capability(settings: ModelSettings) -> Capability:
 DEFAULT_SETTINGS: dict[str, ModelSettings] = {
     "GLM-5.2": ModelSettings(
         model_id="GLM-5.2",
+        mtp=False,
         block_size=128,
         cache_mode="full_block",
         model_aliases=("glm-5.2", "GLM-V5.2", "GLM-V5.2-32K", "GLM-V5.2-64K", "GLM-V5.2-128K"),
     ),
     "Qwen3.6-27B": ModelSettings(
         model_id="Qwen3.6-27B",
+        mtp=False,
         block_size=1536,
         cache_mode="full_block_approximation",
         model_aliases=(
@@ -116,7 +141,8 @@ DEFAULT_SETTINGS: dict[str, ModelSettings] = {
     ),
     "DeepSeek-V4-Flash-0731": ModelSettings(
         model_id="DeepSeek-V4-Flash-0731",
-        block_size=32,
+        mtp=False,
+        block_size=4096,
         cache_mode="full_block_approximation",
         model_aliases=(
             "deepseek-v4-flash-0731",
@@ -128,6 +154,42 @@ DEFAULT_SETTINGS: dict[str, ModelSettings] = {
         ),
         encoding_profile="thinking_disabled",
     ),
+    "DeepSeek-V4.1-Flash": ModelSettings(
+        model_id="DeepSeek-V4.1-Flash",
+        mtp=False,
+        block_size=128,
+        cache_mode="full_block_approximation",
+        model_aliases=("deepseek-v4.1-flash", "DeepSeek-V4.1-Flash-1017-Core-200K"),
+        encoding_profile="thinking_enabled",
+    ),
+    "GLM-5.3": ModelSettings(
+        model_id="GLM-5.3",
+        mtp=False,
+        block_size=128,
+        cache_mode="full_block",
+        model_aliases=("glm-5.3", "GLM-V5.3"),
+    ),
+    "GLM-5.3-Flash": ModelSettings(
+        model_id="GLM-5.3-Flash",
+        mtp=False,
+        block_size=640,
+        cache_mode="full_block_approximation",
+        model_aliases=("glm-5.3-flash", "GLM-V5.3-Flash"),
+    ),
+    "Qwen3.8-27B": ModelSettings(
+        model_id="Qwen3.8-27B",
+        mtp=False,
+        block_size=896,
+        cache_mode="full_block_approximation",
+        model_aliases=("qwen3.8-27b", "Qwen-V3.8-27B"),
+    ),
+    "Qwen3.8-Flash-Next": ModelSettings(
+        model_id="Qwen3.8-Flash-Next",
+        mtp=False,
+        block_size=896,
+        cache_mode="full_block_approximation",
+        model_aliases=("qwen3.8-flash-next", "Qwen-Flash-Next"),
+    ),
 }
 
 
@@ -135,6 +197,49 @@ class RunSubmission(StrictModel):
     submission_key: str | None = Field(default=None, pattern=r"^[A-Za-z0-9._-]{1,128}$")
     file_ref: str = Field(min_length=1)
     model_id: ModelId
+
+
+def parameter_source(settings: ModelSettings) -> dict[str, Any] | None:
+    """Lightweight provenance for new models; never retrofit historical results."""
+    references = {
+        "DeepSeek-V4-Flash-0731": (
+            4096,
+            "user-selected V4.1 default; historical 32 retained",
+            False,
+        ),
+        "DeepSeek-V4.1-Flash": (128, "original_input_token_span; no compression multiplier", False),
+        "GLM-5.3": (128, "ordinary path; CP1", False),
+        "GLM-5.3-Flash": (640, "TP8; BF16 KV; FP32 state; reference layout without MTP", True),
+        "Qwen3.8-27B": (
+            896,
+            "B896 confirmed by user from deployment logs on 2026-11-24; TP4; MTP off; "
+            "full encoding/cache behavior not verified",
+            False,
+        ),
+        "Qwen3.8-Flash-Next": (
+            896,
+            "TP4; BF16 KV/conv; FP32 state; reference layout without MTP; "
+            "deployed service name unverified",
+            True,
+        ),
+    }
+    if settings.model_id not in references:
+        return None
+    block, condition, provisional = references[settings.model_id]
+    return {
+        "id": "v41-ds41-mtp-off-20261124"
+        if settings.model_id == "DeepSeek-V4.1-Flash"
+        else "v41-model-defaults-mtp-off-20261124",
+        "reference_default_block_size": block,
+        "condition": condition,
+        "provisional": provisional,
+        "applied_policy": "CP1 and MTP=false fresh-state defaults; optional one-block "
+        "MTP deduction is an independent approximation",
+        "deployment_verified": False,
+        "block_size_overridden": settings.block_size != block,
+        "cp_or_mtp_overridden": settings.cp_world_size != 1 or settings.mtp,
+        "semantics": "single_block_chained_approximation",
+    }
 
 
 class Quality(StrictModel):

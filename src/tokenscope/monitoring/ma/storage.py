@@ -35,6 +35,10 @@ class Store:
               run_id TEXT UNIQUE, submission_key TEXT UNIQUE, binding TEXT NOT NULL,
               state TEXT NOT NULL, error_code TEXT, settings TEXT, revision INTEGER,
               summary TEXT);
+            CREATE TABLE IF NOT EXISTS single_source_specs (
+              run_id TEXT PRIMARY KEY,
+              spec_json TEXT NOT NULL
+            );
             PRAGMA user_version=1;
             """)
             if "error_detail" not in {row[1] for row in db.execute("PRAGMA table_info(runs)")}:
@@ -60,7 +64,7 @@ class Store:
             row = db.execute("SELECT run_id FROM runs WHERE submission_key=?", (key,)).fetchone()
         return self.receipt(row[0]) if row else None
 
-    def enqueue(self, binding: Submit) -> Receipt:
+    def enqueue(self, binding: Submit, *, single_source_spec: dict[str, Any] | None = None) -> Receipt:
         binding = normalize(binding)
         with connect(self.path) as db:
             db.execute("BEGIN IMMEDIATE")
@@ -79,7 +83,19 @@ class Store:
                     "INSERT INTO runs(run_id,submission_key,binding,state) VALUES (?,?,?,'queued')",
                     (run_id, binding.submission_key, binding.model_dump_json()),
                 )
+                if single_source_spec is not None:
+                    db.execute(
+                        "INSERT INTO single_source_specs VALUES (?,?)",
+                        (run_id, json.dumps(single_source_spec, ensure_ascii=False)),
+                    )
         return self.receipt(run_id)
+
+    def single_source_spec(self, run_id: str) -> dict[str, Any] | None:
+        with connect(self.path, readonly=True) as db:
+            row = db.execute(
+                "SELECT spec_json FROM single_source_specs WHERE run_id=?", (run_id,)
+            ).fetchone()
+        return json.loads(row[0]) if row else None
 
     def queued(self) -> Receipt | None:
         with connect(self.path, readonly=True) as db:

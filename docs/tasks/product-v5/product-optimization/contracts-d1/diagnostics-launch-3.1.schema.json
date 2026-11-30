@@ -1,0 +1,359 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tokenscope.invalid/contracts/v5-opt/diagnostics-launch-3.1.schema.json",
+  "title": "TokenScope Diagnostics V3.1 Coordinated Launch, Sampling & Resource Telemetry",
+  "$defs": {
+    "UInt": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$",
+      "maxLength": 128
+    },
+    "PositiveIntText": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$",
+      "maxLength": 128
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "Name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "TimeWindow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start_ns", "end_ns"],
+      "properties": {
+        "start_ns": { "type": "string", "pattern": "^(0|-?[1-9][0-9]*)$" },
+        "end_ns": { "type": "string", "pattern": "^(0|-?[1-9][0-9]*)$" }
+      }
+    },
+    "PinnedSourceSelection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_kind",
+        "base_run_id",
+        "user_run_id",
+        "appid",
+        "window",
+        "expected_index_revision"
+      ],
+      "properties": {
+        "source_kind": { "type": "string", "enum": ["base", "user_v2"] },
+        "base_run_id": { "anyOf": [{ "$ref": "#/$defs/Name" }, { "type": "null" }] },
+        "user_run_id": { "anyOf": [{ "$ref": "#/$defs/Name" }, { "type": "null" }] },
+        "appid": { "$ref": "#/$defs/Name" },
+        "window": { "anyOf": [{ "$ref": "#/$defs/TimeWindow" }, { "type": "null" }] },
+        "expected_index_revision": {
+          "anyOf": [{ "$ref": "#/$defs/Digest" }, { "type": "null" }]
+        }
+      }
+    },
+    "CoordinatedLaunchRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "submission_key",
+        "source",
+        "direction",
+        "discovery_mode",
+        "mode",
+        "previous_attempt_id"
+      ],
+      "properties": {
+        "submission_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "source": { "$ref": "#/$defs/PinnedSourceSelection" },
+        "direction": { "const": "low_hit" },
+        "discovery_mode": { "const": "automatic" },
+        "mode": { "type": "string", "enum": ["reuse_or_create", "retry"] },
+        "previous_attempt_id": {
+          "anyOf": [
+            { "type": "string", "pattern": "^launch-[0-9a-f]{32}$" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "StopDiagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reason_code",
+        "phase",
+        "target_kind",
+        "source_record_index",
+        "measured_bytes",
+        "measured_nodes",
+        "measured_depth",
+        "limit_bytes",
+        "limit_nodes",
+        "limit_depth",
+        "excluded_by_node_limit_count",
+        "admissible_count_remaining"
+      ],
+      "properties": {
+        "reason_code": { "$ref": "#/$defs/Name" },
+        "phase": { "$ref": "#/$defs/Name" },
+        "target_kind": {
+          "type": "string",
+          "enum": [
+            "manifest",
+            "summary",
+            "evidence_json",
+            "token_slice_json",
+            "request_input",
+            "sample_view",
+            "unknown"
+          ]
+        },
+        "source_record_index": {
+          "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }]
+        },
+        "measured_bytes": { "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] },
+        "measured_nodes": { "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] },
+        "measured_depth": { "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] },
+        "limit_bytes": { "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] },
+        "limit_nodes": { "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] },
+        "limit_depth": { "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] },
+        "excluded_by_node_limit_count": { "$ref": "#/$defs/UInt" },
+        "admissible_count_remaining": {
+          "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }]
+        }
+      }
+    },
+    "CoordinatedLaunchReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "service_instance_id",
+        "launch_id",
+        "reuse_key",
+        "launch_status",
+        "attempt_number",
+        "parent_attempt_id",
+        "overall_state",
+        "preparation_id",
+        "preparation_state",
+        "task_id",
+        "diagnosis_state",
+        "reason_code",
+        "report_ready",
+        "report_url",
+        "partial_results_readable",
+        "retry_allowed",
+        "stop_diagnostics"
+      ],
+      "properties": {
+        "version": { "const": "diagnostics-launch-3.1" },
+        "service_instance_id": { "$ref": "#/$defs/Name" },
+        "launch_id": { "type": "string", "pattern": "^launch-[0-9a-f]{32}$" },
+        "reuse_key": { "type": "string", "pattern": "^reuse:[0-9a-f]{64}$" },
+        "launch_status": {
+          "type": "string",
+          "enum": ["created", "reused_active", "reused_completed", "existing_terminal"]
+        },
+        "attempt_number": { "$ref": "#/$defs/PositiveIntText" },
+        "parent_attempt_id": {
+          "anyOf": [
+            { "type": "string", "pattern": "^launch-[0-9a-f]{32}$" },
+            { "type": "null" }
+          ]
+        },
+        "overall_state": {
+          "type": "string",
+          "enum": ["queued", "preparing", "diagnosing", "completed", "stopped", "failed", "interrupted"]
+        },
+        "preparation_id": { "type": "string", "pattern": "^prep-[0-9a-f]{32}$" },
+        "preparation_state": {
+          "type": "string",
+          "enum": ["queued", "running", "completed", "stopped", "failed", "interrupted"]
+        },
+        "task_id": {
+          "anyOf": [
+            { "type": "string", "pattern": "^diag-[0-9a-f]{32}$" },
+            { "type": "null" }
+          ]
+        },
+        "diagnosis_state": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": ["queued", "running", "completed", "stopped", "failed", "interrupted"]
+            },
+            { "type": "null" }
+          ]
+        },
+        "reason_code": { "anyOf": [{ "$ref": "#/$defs/Name" }, { "type": "null" }] },
+        "report_ready": { "type": "boolean" },
+        "report_url": { "anyOf": [{ "$ref": "#/$defs/Name" }, { "type": "null" }] },
+        "partial_results_readable": { "type": "boolean" },
+        "retry_allowed": { "type": "boolean" },
+        "stop_diagnostics": {
+          "anyOf": [{ "$ref": "#/$defs/StopDiagnostics" }, { "type": "null" }]
+        }
+      }
+    },
+    "SamplingManifest31Extension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "verification_mode",
+        "verification_bytes",
+        "max_record_json_nodes",
+        "max_record_json_depth",
+        "exclusion_counts"
+      ],
+      "properties": {
+        "version": { "const": "diagnostics-sampling-3.1" },
+        "verification_mode": {
+          "type": "string",
+          "enum": ["full_directory_seal", "scoped_member_and_manifest_seal"]
+        },
+        "verification_bytes": { "$ref": "#/$defs/UInt" },
+        "max_record_json_nodes": { "$ref": "#/$defs/PositiveIntText" },
+        "max_record_json_depth": { "$ref": "#/$defs/PositiveIntText" },
+        "exclusion_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "UNENCODED_RECORD": { "$ref": "#/$defs/UInt" },
+            "RECORD_BYTE_LIMIT": { "$ref": "#/$defs/UInt" },
+            "RECORD_TOKEN_LIMIT": { "$ref": "#/$defs/UInt" },
+            "RECORD_JSON_NODE_LIMIT": { "$ref": "#/$defs/UInt" },
+            "RECORD_JSON_DEPTH_LIMIT": { "$ref": "#/$defs/UInt" }
+          }
+        }
+      }
+    },
+    "ProcessMemoryTelemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rss_current_bytes", "rss_peak_bytes", "vm_peak_bytes", "rss_peak_scope"],
+      "properties": {
+        "rss_current_bytes": { "$ref": "#/$defs/UInt" },
+        "rss_peak_bytes": { "$ref": "#/$defs/UInt" },
+        "vm_peak_bytes": { "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] },
+        "rss_peak_scope": { "$ref": "#/$defs/Name" }
+      }
+    },
+    "CgroupMemoryTelemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "limit_bytes",
+        "usage_bytes",
+        "rss_bytes",
+        "file_cache_bytes",
+        "max_usage_bytes",
+        "failcnt",
+        "oom_killed_observed"
+      ],
+      "properties": {
+        "version": { "type": "string", "enum": ["v1", "v2", "none"] },
+        "limit_bytes": { "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] },
+        "usage_bytes": { "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] },
+        "rss_bytes": { "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] },
+        "file_cache_bytes": { "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] },
+        "max_usage_bytes": { "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] },
+        "failcnt": { "anyOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] },
+        "oom_killed_observed": { "anyOf": [{ "type": "boolean" }, { "type": "null" }] }
+      }
+    },
+    "DiskTelemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state_root_free_bytes_before",
+        "state_root_free_bytes_after",
+        "run_directory_bytes",
+        "sqlite_bytes",
+        "token_shards_bytes",
+        "input_snapshot_mode"
+      ],
+      "properties": {
+        "state_root_free_bytes_before": { "$ref": "#/$defs/UInt" },
+        "state_root_free_bytes_after": { "$ref": "#/$defs/UInt" },
+        "run_directory_bytes": { "$ref": "#/$defs/UInt" },
+        "sqlite_bytes": { "$ref": "#/$defs/UInt" },
+        "token_shards_bytes": { "$ref": "#/$defs/UInt" },
+        "input_snapshot_mode": {
+          "type": "string",
+          "enum": ["hardlink", "copy", "content_ref"]
+        }
+      }
+    },
+    "VerificationTelemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "bytes_read", "elapsed_ms"],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["full_directory_seal", "scoped_member_and_manifest_seal", "none"]
+        },
+        "bytes_read": { "$ref": "#/$defs/UInt" },
+        "elapsed_ms": { "$ref": "#/$defs/UInt" }
+      }
+    },
+    "EncodingCacheTelemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "empty_partition_short_circuit",
+        "candidates",
+        "l1_hits",
+        "l1_hits_backfilled_json_tokens",
+        "l2_hits",
+        "intra_run_dedup_hits",
+        "misses",
+        "corrupt_fallbacks",
+        "json_tokens_skipped_for_ma",
+        "probe_elapsed_ms"
+      ],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["auto", "read_only", "write_only", "disabled"]
+        },
+        "empty_partition_short_circuit": { "type": "boolean" },
+        "candidates": { "$ref": "#/$defs/UInt" },
+        "l1_hits": { "$ref": "#/$defs/UInt" },
+        "l1_hits_backfilled_json_tokens": { "$ref": "#/$defs/UInt" },
+        "l2_hits": { "$ref": "#/$defs/UInt" },
+        "intra_run_dedup_hits": { "$ref": "#/$defs/UInt" },
+        "misses": { "$ref": "#/$defs/UInt" },
+        "corrupt_fallbacks": { "$ref": "#/$defs/UInt" },
+        "json_tokens_skipped_for_ma": { "$ref": "#/$defs/UInt" },
+        "probe_elapsed_ms": { "$ref": "#/$defs/UInt" }
+      }
+    },
+    "ResourceTelemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "process",
+        "cgroup",
+        "disk",
+        "verification",
+        "encoding_cache"
+      ],
+      "properties": {
+        "schema_version": { "const": "resource-telemetry-1" },
+        "process": { "$ref": "#/$defs/ProcessMemoryTelemetry" },
+        "cgroup": { "$ref": "#/$defs/CgroupMemoryTelemetry" },
+        "disk": { "$ref": "#/$defs/DiskTelemetry" },
+        "verification": { "$ref": "#/$defs/VerificationTelemetry" },
+        "encoding_cache": { "$ref": "#/$defs/EncodingCacheTelemetry" }
+      }
+    }
+  }
+}

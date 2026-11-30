@@ -14,7 +14,7 @@ from tokenscope.monitoring.simulation import (
 )
 
 
-@pytest.mark.parametrize("block", [1, 2, 32, 128, 1536])
+@pytest.mark.parametrize("block", [1, 2, 32, 128, 640, 896, 1536, 4096])
 @pytest.mark.parametrize("mtp", [False, True])
 @pytest.mark.parametrize("cp", [1, 2])
 def test_boundaries_against_history_prefix_reference(tmp_path, block, mtp, cp):

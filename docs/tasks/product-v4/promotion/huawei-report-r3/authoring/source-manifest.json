@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-20",
+  "revision": "R3.1",
+  "session_id": "01a1d3e3-0c34-7320-bf6f-14438c120aed",
+  "status": "ppt_approved_by_user",
+  "source": "docs/tasks/product-v4/promotion/huawei-report-r2/dist/index.html",
+  "source_sha256": "aacfec49589d14724891ae2f206de50c5cca52a84efca66b8d28687de7ec7e5c",
+  "output_sha256": "0e6d2c834699bc64df4623d53e3f6b8351bb975685752bc2a23ac0d448c3b01e",
+  "slides": 6,
+  "original_preserved": true,
+  "scatter_svg_preserved": true,
+  "icsl": {
+    "appid": "com.huawei.icsl.peict.ipa",
+    "model_user_label": "GLM-V5.1",
+    "requests": 1378,
+    "average_input_tokens": 28450,
+    "report_ideal_hit": 36.25,
+    "user_confirmed_results": {
+      "ideal_hit": "35%→90%+",
+      "actual_hit": "11%→70%+",
+      "p90_ttft": "降低35秒以上"
+    },
+    "raw_attachment_sha256": "6a3ca98d352bd80f7982a6fbef570fd4c5f19db42e4dadeb37b71907deb63a69"
+  },
+  "opening_claims": {
+    "actual_average": "约30%",
+    "maximum_gap": "约50%",
+    "provenance": "用户提供的候选现网概括，原始统计与GAP单位待核；说明中保留"
+  },
+  "ppt_generated": true,
+  "ppt_authorized_by_user": "修改完成后可以开始制作PPT",
+  "user_approval": {
+    "date": "2026-11-20",
+    "quote": "PPT审批通过"
+  }
+}

@@ -23,9 +23,18 @@ def change(store, changes, revision=1, model="GLM-5.2"):
 
 
 def test_defaults_and_immutable_models():
-    assert [s.block_size for s in DEFAULT_SETTINGS.values()] == [128, 1536, 32]
+    assert {m: s.block_size for m, s in DEFAULT_SETTINGS.items()} == {
+        "GLM-5.2": 128,
+        "Qwen3.6-27B": 1536,
+        "DeepSeek-V4-Flash-0731": 4096,
+        "DeepSeek-V4.1-Flash": 128,
+        "GLM-5.3": 128,
+        "GLM-5.3-Flash": 640,
+        "Qwen3.8-27B": 896,
+        "Qwen3.8-Flash-Next": 896,
+    }
     for settings in DEFAULT_SETTINGS.values():
-        assert settings.mtp and settings.cp_world_size == 1
+        assert settings.mtp is False and settings.cp_world_size == 1
         assert capability(settings).executable
         with pytest.raises(ValidationError):
             settings.block_size = 1

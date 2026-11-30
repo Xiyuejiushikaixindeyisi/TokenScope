@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-19",
+  "pptx": "C:\\Users\\ALIENWARE\\Desktop\\TokenScope_V4_三页汇报_20261119\\TokenScope_V4_三页汇报_可编辑.pptx",
+  "pptx_sha256": "ccb6ce1f5970bb63a805fb2a3a012d30710114bff158dbe0ca3d95aa9885a22a",
+  "html": "C:\\Users\\ALIENWARE\\Desktop\\TokenScope_V4_三页汇报_20261119\\TokenScope_V4_三页汇报.html",
+  "html_sha256": "8d15c30ed2a4108b63cb1184ce10fd2e2e49f7e84b5c7ef477c647222b137648",
+  "source_html": "\\\\wsl.localhost\\Ubuntu-22.04\\home\\zhangxiyue\\TokenScope\\docs\\tasks\\product-v4\\promotion\\huawei-report-r2\\dist\\index.html",
+  "source_html_sha256": "aacfec49589d14724891ae2f206de50c5cca52a84efca66b8d28687de7ec7e5c",
+  "reference_links": [
+    "\\\\wsl.localhost\\Ubuntu-22.04\\home\\zhangxiyue\\TokenScope\\docs\\tasks\\product-v4\\traffic\\PRODUCTION_TRAFFIC_AND_USER_OPTIMIZATION.html",
+    "\\\\wsl.localhost\\Ubuntu-22.04\\home\\zhangxiyue\\TokenScope\\docs\\tasks\\product-v4\\maas\\SCENARIO_ROUTING_MAAS_ARCHITECTURE.html",
+    "\\\\wsl.localhost\\Ubuntu-22.04\\home\\zhangxiyue\\TokenScope\\docs\\tasks\\delivery\\V3_C04_SUPPLEMENT_REVIEW_AND_CLOSE_20261113.md",
+    "\\\\wsl.localhost\\Ubuntu-22.04\\home\\zhangxiyue\\TokenScope\\docs\\huawei\\HUAWEI_V4_TRAFFIC_R2_STAGE2_TOOL_EVIDENCE.md",
+    "\\\\wsl.localhost\\Ubuntu-22.04\\home\\zhangxiyue\\TokenScope\\docs\\huawei\\HUAWEI_V4_P3_5_TWO_HOUR_REPLAY_RESULTS.md",
+    "\\\\wsl.localhost\\Ubuntu-22.04\\home\\zhangxiyue\\TokenScope\\docs\\huawei\\HUAWEI_V3_C04_ACCEPTANCE_REPORT.md",
+    "\\\\wsl.localhost\\Ubuntu-22.04\\home\\zhangxiyue\\TokenScope\\docs\\huawei\\TOKENSCOPE_PROMOTION_READONLY_20261109.md"
+  ],
+  "source_preserved": true
+}

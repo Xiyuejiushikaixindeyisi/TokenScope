@@ -1,0 +1,99 @@
+{
+  "date": "2026-11-23",
+  "session_id": "01a1d3e3-0c34-7320-bf6f-14438c120aed",
+  "authorization": "用户认可优化方案；两份独立Markdown；P7保留原数据口径；原稿及HTML/PPT不改",
+  "original_body_han": 1926,
+  "original_page_checks": [
+    {
+      "page": 1,
+      "han": 357,
+      "source_text_match_after_removing_annotations": true
+    },
+    {
+      "page": 2,
+      "han": 221,
+      "source_text_match_after_removing_annotations": true
+    },
+    {
+      "page": 3,
+      "han": 395,
+      "source_text_match_after_removing_annotations": true
+    },
+    {
+      "page": 4,
+      "han": 509,
+      "source_text_match_after_removing_annotations": true
+    },
+    {
+      "page": 6,
+      "han": 202,
+      "source_text_match_after_removing_annotations": true
+    },
+    {
+      "page": 7,
+      "han": 242,
+      "source_text_match_after_removing_annotations": true
+    }
+  ],
+  "optimized_body_han": 2685,
+  "optimized_page_counts": [
+    {
+      "page": 1,
+      "han": 444,
+      "short_pauses": 7,
+      "long_pauses": 4
+    },
+    {
+      "page": 2,
+      "han": 186,
+      "short_pauses": 5,
+      "long_pauses": 3
+    },
+    {
+      "page": 3,
+      "han": 587,
+      "short_pauses": 12,
+      "long_pauses": 5
+    },
+    {
+      "page": 4,
+      "han": 586,
+      "short_pauses": 12,
+      "long_pauses": 6
+    },
+    {
+      "page": 6,
+      "han": 346,
+      "short_pauses": 4,
+      "long_pauses": 4
+    },
+    {
+      "page": 7,
+      "han": 536,
+      "short_pauses": 7,
+      "long_pauses": 7
+    }
+  ],
+  "timing": "原稿11:30+00:30弹性；优化稿14:00+01:00弹性；均不含演示。按文字和标记估算，非实人口播。",
+  "p7_metric_definition": "沿用户原单位算力tokens及提升了15倍／3倍，不改为Token/s/卡、达到倍数或新增前后绝对值",
+  "protected_files_unchanged": {
+    "\\\\wsl.localhost\\Ubuntu-22.04\\home\\zhangxiyue\\TokenScope\\docs\\tasks\\product-v4\\promotion\\huawei-report-r3\\dist\\index.html": "0e6d2c834699bc64df4623d53e3f6b8351bb975685752bc2a23ac0d448c3b01e",
+    "\\\\wsl.localhost\\Ubuntu-22.04\\home\\zhangxiyue\\TokenScope\\docs\\tasks\\product-v4\\promotion\\huawei-report-r3\\pptx\\output\\TokenScope_V4_六页汇报_可编辑.pptx": "7228081d362f0cac81743e513fd71b71f4d1940471e87ec6d0011d2e6bcf06d4",
+    "\\\\wsl.localhost\\Ubuntu-22.04\\home\\zhangxiyue\\TokenScope\\docs\\tasks\\product-v4\\promotion\\huawei-report-r3\\speech\\TOKENSCOPE_V4_SPEECH_15MIN_20261120.md": "014ac2c79e095648978adce9ce7ba6fd29b418e2e5b00d5edca4b1ef8081b7cf",
+    "C:\\Users\\ALIENWARE\\Desktop\\TokenScope_V4_六页汇报_审批版_20261120\\TokenScope_V4_六页汇报_审批版.html": "d20aa2aa003000eecb37dfdae3977dfbae0195716f3fae2e19dd56d7a9d7ca69",
+    "C:\\Users\\ALIENWARE\\Desktop\\TokenScope_V4_六页汇报_审批版_20261120\\TokenScope_V4_六页汇报_可编辑.pptx": "7228081d362f0cac81743e513fd71b71f4d1940471e87ec6d0011d2e6bcf06d4",
+    "C:\\Users\\ALIENWARE\\Desktop\\TokenScope_V4_六页汇报_审批版_20261120\\TokenScope_V4_15分钟演讲稿.md": "014ac2c79e095648978adce9ce7ba6fd29b418e2e5b00d5edca4b1ef8081b7cf"
+  },
+  "outputs": [
+    {
+      "name": "TokenScope_V4_演讲稿_优化后_重点断句版_20261123.md",
+      "desktop": "C:\\Users\\ALIENWARE\\Desktop\\TokenScope_V4_讲稿对照_20261123\\TokenScope_V4_演讲稿_优化后_重点断句版_20261123.md",
+      "sha256": "46c8c4241a70f63b3bf0876fdc12f74da09421fff26f03262440097a02d98548"
+    },
+    {
+      "name": "TokenScope_V4_演讲稿_优化前_重点断句版_20261123.md",
+      "desktop": "C:\\Users\\ALIENWARE\\Desktop\\TokenScope_V4_讲稿对照_20261123\\TokenScope_V4_演讲稿_优化前_重点断句版_20261123.md",
+      "sha256": "2c5c9a92722b8522bffa2f00bbc538fe026dd05281e062d93cf84845b13c8417"
+    }
+  ]
+}

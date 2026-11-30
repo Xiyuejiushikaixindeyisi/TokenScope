@@ -5,6 +5,7 @@ import threading
 from pathlib import Path
 
 from tokenscope.analysis_common.contracts_v3 import PreparationReceipt3
+from tokenscope.analysis_common.coordinated_launch import CoordinatedLaunchStore
 from tokenscope.analysis_common.diagnostic_store_v3 import DiagnosticStore3
 from tokenscope.analysis_common.execution_v3 import (
     Execution3,
@@ -25,6 +26,9 @@ class PreparationService:
         self.base, self.user = base, user
         self.store = PreparationStore(base.state_root / "diagnostics-v3")
         self.diagnoses = DiagnosticStore3(self.store)
+        self.coordinated = CoordinatedLaunchStore(
+            self.store, self.diagnoses, user.service_id, base=base, user=user
+        )
         self.supervisor = WorkerSupervisor()
         self.shutdown = threading.Event()
 
@@ -93,7 +97,10 @@ class PreparationService:
                 }
             except OSError:
                 result = {"state": "failed", "reason_code": "STORAGE_UNAVAILABLE"}
-            return self.store.finish(ident, result, profile_digest)
+            finished = self.store.finish(ident, result, profile_digest)
+            if finished.state == "completed":
+                self.coordinated.chain_diagnosis_after_preparation(ident)
+            return finished
 
     def process_diagnosis(self) -> Execution3 | None:
         """Caller owns worker.lock; no automatic full or another dispatcher."""
