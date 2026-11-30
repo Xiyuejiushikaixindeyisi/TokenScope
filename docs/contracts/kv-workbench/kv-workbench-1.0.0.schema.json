@@ -1,0 +1,398 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tokenscope.local/contracts/kv-workbench/1.0.0/schema.json",
+  "title": "TokenScope V5 KV Workbench Contract (KV-S0 Frozen 1.0.0)",
+  "description": "Strict schema definitions for /monitoring/kv-workbench/* APIs, full 2-hour MA analysis, per-APPID profiles, 3-mode retention simulation, and V6 tiered budget reservations.",
+  "$defs": {
+    "UInt": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "PositiveIntText": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "DecimalText": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+    },
+    "Sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "NonEmptyText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "ModelId": {
+      "type": "string",
+      "enum": [
+        "GLM-5.2",
+        "Qwen3.6-27B",
+        "DeepSeek-V4-Flash-0731",
+        "DeepSeek-V4.1-Flash",
+        "GLM-5.3",
+        "GLM-5.3-Flash",
+        "Qwen3.8-27B",
+        "Qwen3.8-Flash-Next"
+      ]
+    },
+    "Precision": {
+      "type": "string",
+      "enum": ["fp16", "fp8", "int8", "int4"]
+    },
+    "JobState": {
+      "type": "string",
+      "enum": ["queued", "running", "completed", "failed", "interrupted"]
+    },
+    "OutlierStatus": {
+      "type": "string",
+      "enum": ["none", "found", "insufficient_evidence"]
+    },
+    "LayoutStatus": {
+      "type": "string",
+      "enum": ["verified_payload", "conditional_estimate", "unavailable"]
+    },
+    "ErrorEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["error"],
+      "properties": {
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "message"],
+          "properties": {
+            "code": { "$ref": "#/$defs/NonEmptyText" },
+            "message": { "$ref": "#/$defs/NonEmptyText" }
+          }
+        }
+      }
+    },
+    "SourceSpec": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source_kind", "ma_run_id"],
+          "properties": {
+            "source_kind": { "const": "ma_run_full_2h" },
+            "ma_run_id": { "$ref": "#/$defs/NonEmptyText" },
+            "expected_manifest_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source_kind", "file_ref", "model_id", "model_standard_name", "window_start_utc", "window_end_utc"],
+          "properties": {
+            "source_kind": { "const": "ma_file_2h" },
+            "file_ref": { "$ref": "#/$defs/NonEmptyText" },
+            "model_id": { "$ref": "#/$defs/ModelId" },
+            "model_standard_name": { "$ref": "#/$defs/NonEmptyText" },
+            "window_start_utc": { "$ref": "#/$defs/NonEmptyText" },
+            "window_end_utc": { "$ref": "#/$defs/NonEmptyText" }
+          }
+        }
+      ]
+    },
+    "ScopePlanSubmit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["submission_key", "source", "selection_seed"],
+      "properties": {
+        "submission_key": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}$" },
+        "source": { "$ref": "#/$defs/SourceSpec" },
+        "selection_seed": { "$ref": "#/$defs/NonEmptyText" },
+        "selection_policy_version": { "const": "conservative-mad-v1" }
+      }
+    },
+    "ScopePlanReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "service_instance_id",
+        "plan_id",
+        "submission_key",
+        "reused",
+        "state",
+        "window_coverage",
+        "window_start_utc",
+        "window_end_utc",
+        "window_seconds",
+        "cohort_identity",
+        "outlier_status",
+        "selected_uuids"
+      ],
+      "properties": {
+        "schema_version": { "const": "kv-workbench-1.0.0" },
+        "service_instance_id": { "$ref": "#/$defs/NonEmptyText" },
+        "plan_id": { "$ref": "#/$defs/NonEmptyText" },
+        "plan_manifest_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "submission_key": { "$ref": "#/$defs/NonEmptyText" },
+        "reused": { "type": "boolean" },
+        "state": { "$ref": "#/$defs/JobState" },
+        "window_coverage": { "type": "string", "enum": ["full_2h", "partial_1h", "custom"] },
+        "window_start_utc": { "$ref": "#/$defs/NonEmptyText" },
+        "window_end_utc": { "$ref": "#/$defs/NonEmptyText" },
+        "window_seconds": { "$ref": "#/$defs/PositiveIntText" },
+        "cohort_identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["model_id", "model_standard_name", "spec_evidence"],
+          "properties": {
+            "model_id": { "$ref": "#/$defs/ModelId" },
+            "model_standard_name": { "$ref": "#/$defs/NonEmptyText" },
+            "spec_evidence": { "type": "string", "enum": ["reported_spec_only", "deployment_verified"] }
+          }
+        },
+        "outlier_status": { "$ref": "#/$defs/OutlierStatus" },
+        "representative_uuid": { "type": ["string", "null"] },
+        "outlier_uuids": { "type": "array", "items": { "$ref": "#/$defs/NonEmptyText" }, "maxItems": 2 },
+        "selected_uuids": { "type": "array", "items": { "$ref": "#/$defs/NonEmptyText" }, "maxItems": 3 },
+        "error_code": { "type": ["string", "null"] },
+        "error_detail": { "type": ["string", "null"] }
+      }
+    },
+    "AnalysisSubmit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["submission_key", "plan_id", "plan_manifest_sha256"],
+      "properties": {
+        "submission_key": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}$" },
+        "plan_id": { "$ref": "#/$defs/NonEmptyText" },
+        "plan_manifest_sha256": { "$ref": "#/$defs/Sha256" }
+      }
+    },
+    "AppidProfileRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "appid",
+        "request_count",
+        "request_share",
+        "input_tokens",
+        "ideal_hit_tokens",
+        "ideal_hit_rate",
+        "unique_block_count",
+        "one_shot_block_count",
+        "one_shot_block_ratio",
+        "hotspot_chain_count",
+        "hotspot_working_set_blocks",
+        "reuse_interval_p50_ns",
+        "reuse_interval_p90_ns",
+        "active_span_p50_ns",
+        "active_span_p90_ns",
+        "traffic_archetype"
+      ],
+      "properties": {
+        "appid": { "$ref": "#/$defs/NonEmptyText" },
+        "request_count": { "$ref": "#/$defs/UInt" },
+        "request_share": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "input_tokens": { "$ref": "#/$defs/UInt" },
+        "ideal_hit_tokens": { "$ref": "#/$defs/UInt" },
+        "ideal_hit_rate": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "unique_block_count": { "$ref": "#/$defs/UInt" },
+        "one_shot_block_count": { "$ref": "#/$defs/UInt" },
+        "one_shot_block_ratio": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "hotspot_chain_count": { "$ref": "#/$defs/UInt" },
+        "hotspot_working_set_blocks": { "$ref": "#/$defs/UInt" },
+        "reuse_interval_p50_ns": { "oneOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] },
+        "reuse_interval_p90_ns": { "oneOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] },
+        "active_span_p50_ns": { "oneOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] },
+        "active_span_p90_ns": { "oneOf": [{ "$ref": "#/$defs/UInt" }, { "type": "null" }] },
+        "traffic_archetype": {
+          "type": "string",
+          "enum": [
+            "high_freq_short_interval",
+            "long_span_template",
+            "medium_long_multi_turn",
+            "long_context_workflow",
+            "high_one_shot_cold",
+            "unclassified"
+          ]
+        }
+      }
+    },
+    "AppidRetentionRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["appid", "tier", "protection_duration_ns", "refresh_mode"],
+      "properties": {
+        "appid": { "$ref": "#/$defs/NonEmptyText" },
+        "tier": { "type": "string", "enum": ["high", "normal", "bypass"] },
+        "protection_duration_ns": { "$ref": "#/$defs/UInt" },
+        "refresh_mode": { "type": "string", "enum": ["sliding", "fixed"] }
+      }
+    },
+    "TierBudgetSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tier", "capacity_gb", "precision"],
+      "properties": {
+        "tier": { "type": "string", "enum": ["L1_HBM", "L2_DRAM", "L3_SSD"] },
+        "capacity_gb": { "$ref": "#/$defs/DecimalText" },
+        "precision": { "$ref": "#/$defs/Precision" }
+      }
+    },
+    "ComparisonSubmit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "submission_key",
+        "analysis_id",
+        "facts_digest",
+        "instance_uuid",
+        "comparison_kind",
+        "layout_id",
+        "precisions",
+        "capacities_gb"
+      ],
+      "properties": {
+        "submission_key": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}$" },
+        "analysis_id": { "$ref": "#/$defs/NonEmptyText" },
+        "facts_digest": { "$ref": "#/$defs/Sha256" },
+        "instance_uuid": { "$ref": "#/$defs/NonEmptyText" },
+        "comparison_kind": {
+          "type": "string",
+          "enum": ["eviction", "retention_auto", "retention_appid_priority", "retention_hard_ttl"]
+        },
+        "layout_id": { "$ref": "#/$defs/NonEmptyText" },
+        "precisions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/Precision" }
+        },
+        "capacities_gb": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/DecimalText" }
+        },
+        "policies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "lru_leaf_v1",
+              "fifo_leaf_v1",
+              "lfu_leaf_v1",
+              "s3fifo_prefix_v1",
+              "freq_admit_lru_v1",
+              "retention_appid_priority_v1",
+              "hard_ttl_lru_v1"
+            ]
+          }
+        },
+        "validation_mode": {
+          "type": "string",
+          "enum": ["full_2h_offline", "split_h1_to_h2_online"],
+          "default": "full_2h_offline"
+        },
+        "protection_cap_ratio": { "type": "number", "minimum": 0.1, "maximum": 0.8 },
+        "appid_rules": { "type": "array", "items": { "$ref": "#/$defs/AppidRetentionRule" } },
+        "hard_ttl_durations_ns": { "type": "array", "items": { "$ref": "#/$defs/PositiveIntText" } },
+        "hard_ttl_mode": { "type": "string", "enum": ["sliding", "fixed"] },
+        "tier_budgets": {
+          "description": "V6 architectural reservation. V5 rejects >1 tier with 422 V6_TIERED_NOT_ENABLED.",
+          "type": ["array", "null"],
+          "items": { "$ref": "#/$defs/TierBudgetSpec" }
+        },
+        "write_policy": {
+          "description": "V6 architectural reservation for multi-tier write amplification control.",
+          "type": ["string", "null"],
+          "enum": ["write_through", "write_through_selective", "write_back", "creation_time_placement", null]
+        }
+      }
+    },
+    "AppidBreakdownRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "appid",
+        "tier",
+        "protection_duration_ns",
+        "input_tokens",
+        "baseline_hit_tokens",
+        "candidate_hit_tokens",
+        "baseline_hit_rate",
+        "candidate_hit_rate",
+        "delta_pp",
+        "protected_blocks_peak"
+      ],
+      "properties": {
+        "appid": { "$ref": "#/$defs/NonEmptyText" },
+        "tier": { "type": "string", "enum": ["high", "normal", "bypass"] },
+        "protection_duration_ns": { "$ref": "#/$defs/UInt" },
+        "input_tokens": { "$ref": "#/$defs/UInt" },
+        "baseline_hit_tokens": { "$ref": "#/$defs/UInt" },
+        "candidate_hit_tokens": { "$ref": "#/$defs/UInt" },
+        "baseline_hit_rate": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "candidate_hit_rate": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "delta_pp": { "type": ["number", "null"] },
+        "protected_blocks_peak": { "$ref": "#/$defs/UInt" }
+      }
+    },
+    "ComparisonPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope_id",
+        "facts_digest",
+        "policy_id",
+        "policy_version",
+        "validation_mode",
+        "layout_id",
+        "precision",
+        "capacity_gb",
+        "capacity_bytes",
+        "charged_block_capacity",
+        "input_tokens",
+        "hit_tokens",
+        "hit_rate",
+        "request_count",
+        "status"
+      ],
+      "properties": {
+        "scope_id": { "$ref": "#/$defs/NonEmptyText" },
+        "facts_digest": { "$ref": "#/$defs/Sha256" },
+        "policy_id": { "$ref": "#/$defs/NonEmptyText" },
+        "policy_version": { "$ref": "#/$defs/NonEmptyText" },
+        "validation_mode": { "type": "string", "enum": ["full_2h_offline", "split_h1_to_h2_online"] },
+        "layout_id": { "$ref": "#/$defs/NonEmptyText" },
+        "precision": { "$ref": "#/$defs/Precision" },
+        "capacity_gb": { "$ref": "#/$defs/DecimalText" },
+        "capacity_bytes": { "$ref": "#/$defs/UInt" },
+        "charged_block_capacity": { "$ref": "#/$defs/UInt" },
+        "input_tokens": { "$ref": "#/$defs/UInt" },
+        "hit_tokens": { "$ref": "#/$defs/UInt" },
+        "hit_rate": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "request_count": { "$ref": "#/$defs/UInt" },
+        "status": { "type": "string", "enum": ["computed", "unavailable", "failed"] },
+        "reason": { "type": ["string", "null"] },
+        "retention_parameters": { "type": ["object", "null"] },
+        "appid_breakdown": {
+          "type": ["array", "null"],
+          "items": { "$ref": "#/$defs/AppidBreakdownRow" }
+        },
+        "tiered_stats": {
+          "description": "V6 reservation: null in V5 single-tier comparisons.",
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "l1_hit_tokens": { "$ref": "#/$defs/UInt" },
+            "l2_hit_tokens": { "$ref": "#/$defs/UInt" },
+            "l3_hit_tokens": { "$ref": "#/$defs/UInt" },
+            "l1_to_l2_evict_bytes": { "$ref": "#/$defs/UInt" },
+            "l2_to_l3_write_bytes": { "$ref": "#/$defs/UInt" },
+            "l3_to_l1_read_bytes": { "$ref": "#/$defs/UInt" }
+          }
+        }
+      }
+    }
+  }
+}

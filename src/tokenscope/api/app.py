@@ -27,6 +27,8 @@ from tokenscope.api.user import router as user_router
 from tokenscope.api.views import router as view_router
 from tokenscope.domain import ModelId, ModelView, RunState, RunSubmission, SettingsUpdate
 from tokenscope.errors import TokenScopeError
+from tokenscope.kv_workbench.router import router as kv_workbench_router
+from tokenscope.kv_workbench.service import KvWorkbenchService
 from tokenscope.monitoring.dispatcher import Dispatcher
 from tokenscope.monitoring.events import EventResponse, PublicationEventReader
 from tokenscope.monitoring.ma.service import MaService
@@ -54,6 +56,8 @@ def create_app(
     preparation = PreparationService(service, user)
     # Explicit legacy mode is for isolated compatibility tests, never exposed by CLI/HTTP.
     dispatcher.register(diagnostics if legacy_diagnostics else preparation)
+    kv_workbench = KvWorkbenchService(service)
+    dispatcher.register(kv_workbench.processor)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -140,10 +144,12 @@ def create_app(
             coordinated=preparation.coordinated,
         )
     )
+    app.include_router(kv_workbench_router(kv_workbench))
     app.state.diagnostics = diagnostics
     app.state.preparation = preparation
     app.state.user = user
     app.state.ma = ma
+    app.state.kv_workbench = kv_workbench
     app.state.dispatcher = dispatcher
     app.state.events = events
 

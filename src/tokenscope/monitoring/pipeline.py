@@ -324,6 +324,12 @@ class RunProcessor:
             if token_dir.exists()
             else 0
         )
+        bodies_dir = directory / "bodies"
+        body_chunks_bytes = (
+            sum(p.stat().st_size for p in bodies_dir.rglob("*") if p.is_file())
+            if bodies_dir.exists()
+            else 0
+        )
         run_dir_bytes = sum(p.stat().st_size for p in directory.rglob("*") if p.is_file())
         telemetry = collect_resource_telemetry(
             state_root_free_before=free_before,
@@ -331,6 +337,8 @@ class RunProcessor:
             run_directory_bytes=run_dir_bytes,
             sqlite_bytes=sqlite_bytes,
             token_shards_bytes=token_shards_bytes,
+            body_storage_mode=store.body_mode,
+            body_chunks_bytes=body_chunks_bytes,
             input_snapshot_mode=snapshot_mode,
             encoding_cache=finalize_cache_stats(cache_stats),
         )

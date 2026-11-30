@@ -12,7 +12,6 @@ from tokenscope.monitoring.publications import identity
 from tokenscope.monitoring.view_models import canonical, page, sha, utc_ns, wire
 from tokenscope.monitoring.view_projection import SORTS, location
 
-
 EVIDENCE_SUMMARY_KEYS = (
     "raw_json_sha256",
     "rendered_sha256",
@@ -225,33 +224,33 @@ class MonitoringViewService:
         )
         return summary, evidence
 
+    def _body_resolver(self, run_id: str) -> Any:
+        from tokenscope.storage.content_store import open_body_resolver
+
+        return open_body_resolver(self.root / "runs" / run_id / "requests.sqlite3")
+
     def _derive_evidence_section(self, run_id: str, index: int, section: str) -> list[Any]:
         """Pure read-only on-demand derivation for slim evidence_schema_version=2 (never runs ModelEncoder)."""
         if section != "source_fields":
             raise TokenScopeError(
                 "VIEW_ARTIFACT_UNAVAILABLE", "Stored special_ranges unavailable", 503
             )
-        with self.original(run_id) as db:
-            row = db.execute(
-                "SELECT request_input FROM request_records WHERE source_record_index=?", (index,)
-            ).fetchone()
-        if row is None:
-            raise TokenScopeError("VIEW_ARTIFACT_UNAVAILABLE", "Stored request unavailable", 503)
+        try:
+            raw_text = self._body_resolver(run_id).read_effective_body(
+                index, 64 * 1024 * 1024, verify_digest=False
+            )
+        except TokenScopeError as exc:
+            raise TokenScopeError(
+                "VIEW_ARTIFACT_UNAVAILABLE", "Stored request unavailable", 503
+            ) from exc
         from tokenscope.encoding.models import source_fields
 
-        return list(source_fields(json.loads(row[0])))
+        return list(source_fields(json.loads(raw_text)))
 
     def detail(self, run_id: str, appid: str, index: int) -> dict[str, Any]:
         ident, fact = self.request_identity(run_id, appid, index)
         summary, _ = self.stored_evidence(run_id, index)
-        with self.original(run_id) as db:
-            row = db.execute(
-                "SELECT length(CAST(request_input AS BLOB)), "
-                "substr(CAST(request_input AS BLOB),1,65536) FROM request_records "
-                "WHERE source_record_index=?",
-                (index,),
-            ).fetchone()
-        text = row[1].decode("utf-8", errors="ignore")
+        text, total_bytes = self._body_resolver(run_id).read_preview(index, 65536)
         n = len(text.encode())
         from urllib.parse import urlencode
 
@@ -263,30 +262,19 @@ class MonitoringViewService:
             "evidence_summary": summary,
             "body_preview": dict(
                 text=text,
-                total_utf8_bytes=str(row[0]),
+                total_utf8_bytes=str(total_bytes),
                 preview_utf8_bytes=str(n),
-                truncated=n < row[0],
+                truncated=n < total_bytes,
             ),
             "capabilities": dict(original_json=True, light_evidence=True, templated_text=False),
             "links": dict(body=base + "/body?" + query, evidence=base + "/evidence?" + query),
         }
 
     def body(self, run_id: str, index: int) -> Iterator[bytes]:
-        with self.original(run_id) as db:
-            position = 1
-            while True:
-                row = db.execute(
-                    "SELECT substr(CAST(request_input AS BLOB),?,65536) FROM request_records "
-                    "WHERE source_record_index=?",
-                    (position, index),
-                ).fetchone()
-                if row is None:
-                    raise OSError("Stored body unavailable")
-                chunk = bytes(row[0])
-                if not chunk:
-                    break
-                yield chunk
-                position += len(chunk)
+        try:
+            yield from self._body_resolver(run_id).stream_effective_body(index, 65536)
+        except TokenScopeError as exc:
+            raise OSError("Stored body unavailable") from exc
 
     def evidence(
         self, run_id: str, appid: str, index: int, section: str, offset: int, limit: int

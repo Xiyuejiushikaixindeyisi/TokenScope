@@ -65,7 +65,20 @@ export class V2Client {
             const response = await this.fetcher(apiPath('/openapi.json'), { signal: this.signal, cache: 'no-store', credentials: 'same-origin', redirect: 'error' });
             if (!response.ok) throw new ProtocolError('MA availability OpenAPI');
             const doc = await response.json() as { paths?: Record<string, { get?: unknown }>; components?: { schemas?: Record<string, unknown> } };
-            if (resolvedOperationSignature(doc.paths?.[maAvailabilityContract.path]?.get, doc.components?.schemas ?? {}) !== resolvedOperationSignature(maAvailabilityContract.operation, maAvailabilityContract.components)) throw new ProtocolError('MA availability contract mismatch');
+            const actual = resolvedOperationSignature(doc.paths?.[maAvailabilityContract.path]?.get, doc.components?.schemas ?? {});
+            const v41Expected = resolvedOperationSignature(maAvailabilityContract.operation, maAvailabilityContract.components);
+            const legacyComponents = {
+                ...maAvailabilityContract.components,
+                Submit: {
+                    ...maAvailabilityContract.components.Submit,
+                    properties: {
+                        ...maAvailabilityContract.components.Submit.properties,
+                        model_id: { ...maAvailabilityContract.components.Submit.properties.model_id, enum: ['GLM-5.2', 'Qwen3.6-27B', 'DeepSeek-V4-Flash-0731'] },
+                    },
+                },
+            };
+            const legacyExpected = resolvedOperationSignature(maAvailabilityContract.operation, legacyComponents);
+            if (actual !== v41Expected && actual !== legacyExpected) throw new ProtocolError('MA availability contract mismatch');
         })().catch(error => { this.maAvailabilityHandshake = undefined; throw error; });
     }
     private readonly lifetime = new AbortController();

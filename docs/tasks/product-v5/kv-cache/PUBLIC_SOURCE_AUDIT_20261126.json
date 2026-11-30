@@ -1,0 +1,276 @@
+{
+  "observed_date": "2026-11-26",
+  "timezone": "Asia/Shanghai",
+  "session_id": "01a20bb8-e535-7770-885d-3464ee46da75",
+  "scope": "Implementation feasibility and retention mechanism research; no product code, dependency installation, simulator execution, or Huawei activity",
+  "sources": [
+    {
+      "repo": "kvcache-ai/kvcache-blog",
+      "revision": "85ad63fd97899a183fda37288441bcc45f69c9c5",
+      "path": "packages/kvcache-simulator/pyproject.toml",
+      "url": "https://raw.githubusercontent.com/kvcache-ai/kvcache-blog/85ad63fd97899a183fda37288441bcc45f69c9c5/packages/kvcache-simulator/pyproject.toml",
+      "bytes": 1303,
+      "sha256": "c958a6ed6eed29a8081758e43d5e843ebb52ebe18224ded752fd5532d9593958",
+      "verification": "read only; not executed; raw source not installed or persisted"
+    },
+    {
+      "repo": "kvcache-ai/kvcache-blog",
+      "revision": "85ad63fd97899a183fda37288441bcc45f69c9c5",
+      "path": "packages/kvcache-simulator/LICENSE.md",
+      "url": "https://raw.githubusercontent.com/kvcache-ai/kvcache-blog/85ad63fd97899a183fda37288441bcc45f69c9c5/packages/kvcache-simulator/LICENSE.md",
+      "bytes": 10250,
+      "sha256": "17d9f703661a77b7a173989d87fd3b0cd34cce8f7cb13cd6f73e58e6e3f9c2bf",
+      "verification": "read only; not executed; raw source not installed or persisted"
+    },
+    {
+      "repo": "kvcache-ai/kvcache-blog",
+      "revision": "85ad63fd97899a183fda37288441bcc45f69c9c5",
+      "path": "packages/kvcache-simulator/src/kvcache_sim/policies.py",
+      "url": "https://raw.githubusercontent.com/kvcache-ai/kvcache-blog/85ad63fd97899a183fda37288441bcc45f69c9c5/packages/kvcache-simulator/src/kvcache_sim/policies.py",
+      "bytes": 10324,
+      "sha256": "3284ba0f5ddf4a0b0100930f8956af46f9005dd00d8256c5103ec77862502d7c",
+      "verification": "read only; not executed; raw source not installed or persisted",
+      "cold_start_gate_lines": [
+        {
+          "line": 80,
+          "text": "if request_index >= plan.warmup_requests and not full_before_measurement:"
+        },
+        {
+          "line": 81,
+          "text": "return _underfilled(\"fifo\", capacity, plan)"
+        },
+        {
+          "line": 117,
+          "text": "if not full_before_measurement or total_tokens <= 0:"
+        },
+        {
+          "line": 118,
+          "text": "return _underfilled(\"fifo\", capacity, plan)"
+        },
+        {
+          "line": 237,
+          "text": "if request_index >= plan.warmup_requests and not full_before_measurement:"
+        },
+        {
+          "line": 238,
+          "text": "return _underfilled(policy, capacity, plan)"
+        },
+        {
+          "line": 274,
+          "text": "if not full_before_measurement or total_tokens <= 0:"
+        },
+        {
+          "line": 275,
+          "text": "return _underfilled(policy, capacity, plan)"
+        }
+      ]
+    },
+    {
+      "repo": "kvcache-ai/kvcache-blog",
+      "revision": "85ad63fd97899a183fda37288441bcc45f69c9c5",
+      "path": "packages/kvcache-simulator/src/kvcache_sim/simulator.py",
+      "url": "https://raw.githubusercontent.com/kvcache-ai/kvcache-blog/85ad63fd97899a183fda37288441bcc45f69c9c5/packages/kvcache-simulator/src/kvcache_sim/simulator.py",
+      "bytes": 9106,
+      "sha256": "272421b9f9ed30c85eb2c1f143921fb614548045ff10a619037edeeb21d4b5f4",
+      "verification": "read only; not executed; raw source not installed or persisted"
+    },
+    {
+      "repo": "kvcache-ai/kvcache-blog",
+      "revision": "85ad63fd97899a183fda37288441bcc45f69c9c5",
+      "path": "packages/kvcache-simulator/src/kvcache_sim/trace.py",
+      "url": "https://raw.githubusercontent.com/kvcache-ai/kvcache-blog/85ad63fd97899a183fda37288441bcc45f69c9c5/packages/kvcache-simulator/src/kvcache_sim/trace.py",
+      "bytes": 7824,
+      "sha256": "ce58164a2ce0c8fd3747c73ec592bc59f20faed2a90854014ca00a26c6b7e275",
+      "verification": "read only; not executed; raw source not installed or persisted"
+    },
+    {
+      "repo": "alibaba/tair-kvcache",
+      "revision": "d68fa5a6c52be3b03b5133e6c2703667bb2992b4",
+      "path": "LICENSE",
+      "url": "https://raw.githubusercontent.com/alibaba/tair-kvcache/d68fa5a6c52be3b03b5133e6c2703667bb2992b4/LICENSE",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "verification": "read only; not executed; raw source not installed or persisted"
+    },
+    {
+      "repo": "alibaba/tair-kvcache",
+      "revision": "d68fa5a6c52be3b03b5133e6c2703667bb2992b4",
+      "path": "kv_cache_manager/optimizer/BUILD",
+      "url": "https://raw.githubusercontent.com/alibaba/tair-kvcache/d68fa5a6c52be3b03b5133e6c2703667bb2992b4/kv_cache_manager/optimizer/BUILD",
+      "bytes": 5936,
+      "sha256": "c0d854b4e128e03c339ceac0dfc9ab49f29794bb845f58aab554ffd75ae50e6b",
+      "verification": "read only; not executed; raw source not installed or persisted"
+    },
+    {
+      "repo": "alibaba/tair-kvcache",
+      "revision": "d68fa5a6c52be3b03b5133e6c2703667bb2992b4",
+      "path": "kv_cache_manager/optimizer/analysis/tracker/template_prefix_tracker.cc",
+      "url": "https://raw.githubusercontent.com/alibaba/tair-kvcache/d68fa5a6c52be3b03b5133e6c2703667bb2992b4/kv_cache_manager/optimizer/analysis/tracker/template_prefix_tracker.cc",
+      "bytes": 18077,
+      "sha256": "d54a48f5c24a388bc21952fabb9550aa1e8be597c8fdec9a30157952fb84b39d",
+      "verification": "read only; not executed; raw source not installed or persisted"
+    },
+    {
+      "repo": "alibaba/tair-kvcache",
+      "revision": "d68fa5a6c52be3b03b5133e6c2703667bb2992b4",
+      "path": "kv_cache_manager/optimizer/analysis/tracker/block_lifecycle_tracker.cc",
+      "url": "https://raw.githubusercontent.com/alibaba/tair-kvcache/d68fa5a6c52be3b03b5133e6c2703667bb2992b4/kv_cache_manager/optimizer/analysis/tracker/block_lifecycle_tracker.cc",
+      "bytes": 5920,
+      "sha256": "8a9a4f0540828fd3b7826ba3da61ed083b6528157e505488e95558b9662ac2b3",
+      "verification": "read only; not executed; raw source not installed or persisted"
+    },
+    {
+      "repo": "alibaba/tair-kvcache",
+      "revision": "d68fa5a6c52be3b03b5133e6c2703667bb2992b4",
+      "path": "kv_cache_manager/optimizer/analysis/script/analysis/lifecycle_analysis.py",
+      "url": "https://raw.githubusercontent.com/alibaba/tair-kvcache/d68fa5a6c52be3b03b5133e6c2703667bb2992b4/kv_cache_manager/optimizer/analysis/script/analysis/lifecycle_analysis.py",
+      "bytes": 6623,
+      "sha256": "720a122899b7c63ce6d663992fc2b72c733c1ded69360b1b1a0f7e9e0986059e",
+      "verification": "read only; not executed; raw source not installed or persisted"
+    },
+    {
+      "repo": "alibaba/tair-kvcache",
+      "revision": "d68fa5a6c52be3b03b5133e6c2703667bb2992b4",
+      "path": "kv_cache_manager/optimizer/liteHit/README.md",
+      "url": "https://raw.githubusercontent.com/alibaba/tair-kvcache/d68fa5a6c52be3b03b5133e6c2703667bb2992b4/kv_cache_manager/optimizer/liteHit/README.md",
+      "bytes": 27125,
+      "sha256": "2afe75a1b7053d059ed6916d71715c246769c7d1660e837a9710e18f054e98ce",
+      "verification": "read only; not executed; raw source not installed or persisted"
+    },
+    {
+      "repo": "alibaba/tair-kvcache",
+      "revision": "d68fa5a6c52be3b03b5133e6c2703667bb2992b4",
+      "path": "kv_cache_manager/optimizer/eviction_policy/ttl.cc",
+      "url": "https://raw.githubusercontent.com/alibaba/tair-kvcache/d68fa5a6c52be3b03b5133e6c2703667bb2992b4/kv_cache_manager/optimizer/eviction_policy/ttl.cc",
+      "bytes": 6122,
+      "sha256": "feff51eb106e090a7112559685d693e9beed085ccf4cc42628df481b691ec5ba",
+      "verification": "read only; not executed; raw source not installed or persisted"
+    },
+    {
+      "repo": "vllm-project/aibrix",
+      "revision": "ae040c23ccefe188f51acdff68c38c1c61fedaa8",
+      "path": "python/aibrix_kvcache/aibrix_kvcache/l1/eviction_policy/s3fifo.py",
+      "url": "https://raw.githubusercontent.com/vllm-project/aibrix/ae040c23ccefe188f51acdff68c38c1c61fedaa8/python/aibrix_kvcache/aibrix_kvcache/l1/eviction_policy/s3fifo.py",
+      "bytes": 11516,
+      "sha256": "ff14b7e2f7fd997f58644a7c81ff947197fc1ba795517d51285c34479fb60957",
+      "verification": "read only; not executed; raw source not installed or persisted"
+    },
+    {
+      "repo": "sgl-project/sglang",
+      "revision": "173f27ff8fd6e95f6d9ed65a52eea170bdec77a4",
+      "path": "python/sglang/srt/mem_cache/evict_policy.py",
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/173f27ff8fd6e95f6d9ed65a52eea170bdec77a4/python/sglang/srt/mem_cache/evict_policy.py",
+      "bytes": 5575,
+      "sha256": "2192aa57d9a95d0a40155de4849ea2d2b41ae93c929aa09f9440b8f9e0db10bc",
+      "verification": "read only; not executed; raw source not installed or persisted"
+    },
+    {
+      "repo": "NVIDIA/TensorRT-LLM",
+      "revision": "ed23bdee43561581ab0c2fb31574aba1bc4c3d05",
+      "path": "cpp/include/tensorrt_llm/executor/executor.h",
+      "url": "https://raw.githubusercontent.com/NVIDIA/TensorRT-LLM/ed23bdee43561581ab0c2fb31574aba1bc4c3d05/cpp/include/tensorrt_llm/executor/executor.h",
+      "bytes": 62577,
+      "sha256": "f72060d000d4befbb45675c6a07b557e308770aa9f0ac97adfb990b4474d54d9",
+      "verification": "read only; not executed; raw source not installed or persisted"
+    }
+  ],
+  "github_status": [
+    {
+      "html_url": "https://github.com/vllm-project/vllm/pull/68538",
+      "title": "[Core][Feature] Add TTL-based prefix cache eviction",
+      "state": "open",
+      "merged_at": null,
+      "updated_at": "2026-11-24T01:23:58Z"
+    },
+    {
+      "html_url": "https://github.com/vllm-project/vllm/pull/38514",
+      "title": "[Core] Priority-based KV-cache retention via kv.retain hints (#37003)",
+      "state": "open",
+      "merged_at": null,
+      "updated_at": "2026-11-23T06:08:12Z"
+    },
+    {
+      "html_url": "https://github.com/vllm-project/vllm/issues/64150",
+      "title": "[RFC]: Pluggable KV cache eviction policy for hybrid models",
+      "state": "open",
+      "merged_at": null,
+      "updated_at": "2026-11-23T14:38:24Z"
+    },
+    {
+      "html_url": "https://github.com/vllm-project/vllm/issues/40268",
+      "title": "[Feature]: KV Cache Eviction support ARC",
+      "state": "open",
+      "merged_at": null,
+      "updated_at": "2026-08-21T11:46:42Z"
+    }
+  ],
+  "local_read_identity": [
+    {
+      "path": "src/tokenscope/monitoring/ma/replay.py",
+      "bytes": 5539,
+      "sha256": "2bb384136aecb084ec48ba1c75d3b3255babae371ebb4630478c58a5396763bf",
+      "verification": "current workspace, read only"
+    },
+    {
+      "path": "src/tokenscope/monitoring/simulation.py",
+      "bytes": 6329,
+      "sha256": "10e6d20ee0b8e2886e57d241a80bae69a1f0aa607896f484827df47550a0be17",
+      "verification": "current workspace, read only"
+    },
+    {
+      "path": "pyproject.toml",
+      "bytes": 954,
+      "sha256": "ab805cc1799842ee3b2778100015fbcdb6355bbc7d052052a54792e32da4d7a7",
+      "verification": "current workspace, read only"
+    },
+    {
+      "path": "docs/tasks/product-v5/frontend-demo/index.html",
+      "bytes": 1869846,
+      "sha256": "1f8294e342842f3971a742657114f3f48a121aec78255692a31b1f7f40aedf09",
+      "verification": "current workspace, read only"
+    }
+  ],
+  "official_pages": [
+    {
+      "url": "https://kvcache.ai/tools/kv-cache-hit-rate-simulator/",
+      "verification": "web read; live page unless version pinned in URL; no local full-page mirror"
+    },
+    {
+      "url": "https://arxiv.org/html/2506.02634v1",
+      "verification": "web read; live page unless version pinned in URL; no local full-page mirror"
+    },
+    {
+      "url": "https://nvidia.github.io/TensorRT-LLM/latest/features/kvcache.html",
+      "verification": "web read; live page unless version pinned in URL; no local full-page mirror"
+    },
+    {
+      "url": "https://developer.nvidia.com/blog/introducing-new-kv-cache-reuse-optimizations-in-nvidia-tensorrt-llm/",
+      "verification": "web read; live page unless version pinned in URL; no local full-page mirror"
+    },
+    {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/context-cache",
+      "verification": "web read; live page unless version pinned in URL; no local full-page mirror"
+    },
+    {
+      "url": "https://docs.volcengine.com/docs/ark/context-api?lang=zh",
+      "verification": "web read; live page unless version pinned in URL; no local full-page mirror"
+    },
+    {
+      "url": "https://api-docs.deepseek.com/guides/kv_cache/",
+      "verification": "web read; live page unless version pinned in URL; no local full-page mirror"
+    },
+    {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+      "verification": "web read; live page unless version pinned in URL; no local full-page mirror"
+    },
+    {
+      "url": "https://www.alibabacloud.com/help/en/pai/inferx-config-center",
+      "verification": "web read; live page unless version pinned in URL; no local full-page mirror"
+    }
+  ],
+  "gaps": [
+    "No official Tencent KV payload retention mechanism verified in this pass",
+    "NVIDIA blog and current documentation differ on duration start/refresh wording; implementation-version-specific verification still needed",
+    "Huawei probe pending; no TTL default chosen"
+  ]
+}

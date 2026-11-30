@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-30",
+  "revision": "V5-R2",
+  "owner_session": "c30e5efd-91b6-4f58-a1eb-8d4c88ec056e",
+  "kind": "single-file synthetic HTML product design demo",
+  "window_hours": 2,
+  "output_bytes": 1930561,
+  "output_sha256": "7e6cd6ff26e92a16e92dea374ac29012f123cc781b9bc1c0ae621ff7bfa51459",
+  "sources": {
+    "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/product-optimization/prototypes/optimization-demo-r2/static-html/index.html": "5d187d4d48de2598869adc641e6295e05fc34e6747c4cfbdb91110cff07b9ded",
+    "achieve/2026-11-26/v5-demo-consolidation/docs/tasks/product-v5/kv-cache/demo-r2/demo.css": "5ecfd2bebfbe84c95655cb8b9d698db5459a499146d2d2a87ebf0c9c5fc449d6",
+    "docs/tasks/product-v5/frontend-demo/kv-workbench.html": "7eb094df8b5e85b018fc6a2529cecd41f3f55c768b80aac5564e3b7c05683f41",
+    "docs/tasks/product-v5/frontend-demo/kv-data.json": "bc120beb5569601d2707a40f22b690f7efb377d5f98749a0f3b6b1897a4fa66a",
+    "docs/tasks/product-v5/frontend-demo/kv-extra.css": "b9b6c88b0d7204e20b3787e6d63fe7027906631a17bde6501b1b6973d473d8af",
+    "docs/tasks/product-v5/frontend-demo/kv-interactions.js": "9d5b75f1c598e0feca996b9b5d9325f384cf541e087c3b866c231f46e83c5d37"
+  },
+  "capacity_unit": "GB=10^9 bytes",
+  "precision_bytes_per_element": {
+    "fp16": 2,
+    "fp8": 1,
+    "int8": 1,
+    "int4": 0.5
+  },
+  "formal_development_started": false
+}

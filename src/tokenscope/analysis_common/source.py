@@ -21,6 +21,7 @@ from tokenscope.encoding.shards import TokenSlice, read_slice
 from tokenscope.errors import TokenScopeError
 from tokenscope.monitoring.pipeline import file_digest, verify_seal
 from tokenscope.monitoring.service import MonitoringService
+from tokenscope.storage.content_store import IndexedBodyChunkResolver
 from tokenscope.user_monitoring.contracts import UserState
 from tokenscope.user_monitoring.service import UserRunService
 
@@ -56,10 +57,16 @@ class ResolvedSource:
                 values,
             )
 
+    def read_body_text(self, row: sqlite3.Row | dict[str, Any]) -> str:
+        return IndexedBodyChunkResolver.read_from_row(self.directory / "bodies", row)
+
+    def body_byte_length(self, row: sqlite3.Row | dict[str, Any]) -> int:
+        return IndexedBodyChunkResolver.body_length_from_row(row)
+
     def _view(self, row: sqlite3.Row | dict[str, Any]) -> RequestView:
         source = self.scope.source
         evidence = json.loads(row["evidence_json"])
-        raw = row["request_input"]
+        raw = self.read_body_text(row)
         if hashlib.sha256(raw.encode("utf-8")).hexdigest() != evidence["raw_json_sha256"]:
             raise TokenScopeError("SOURCE_DIGEST_MISMATCH", "Stored request has changed", 409)
         if row["encoder_identity"] != source.encoder_identity:

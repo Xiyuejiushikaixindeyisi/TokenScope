@@ -194,6 +194,8 @@ def collect_resource_telemetry(
     sqlite_bytes: int,
     token_shards_bytes: int,
     input_snapshot_mode: str = "copy",
+    body_storage_mode: str = "legacy_sqlite_inline",
+    body_chunks_bytes: int = 0,
     verification_mode: str = "none",
     verification_bytes: int = 0,
     verification_elapsed_ms: int = 0,
@@ -235,6 +237,8 @@ def collect_resource_telemetry(
             "run_directory_bytes": str(run_directory_bytes),
             "sqlite_bytes": str(sqlite_bytes),
             "token_shards_bytes": str(token_shards_bytes),
+            "body_chunks_bytes": str(body_chunks_bytes),
+            "body_storage_mode": body_storage_mode,
             "input_snapshot_mode": input_snapshot_mode,
         },
         "verification": {

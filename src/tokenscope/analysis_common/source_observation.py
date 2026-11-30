@@ -27,7 +27,7 @@ class ObservedSource(ResolvedSource):
                 if row is None:
                     return
                 self.telemetry.count("source.rows_read")
-                self.telemetry.count("source.raw_bytes_read", len(row["request_input"].encode()))
+                self.telemetry.count("source.raw_bytes_read", self.body_byte_length(row))
                 yield row
         finally:
             if isinstance(iterator, Generator):

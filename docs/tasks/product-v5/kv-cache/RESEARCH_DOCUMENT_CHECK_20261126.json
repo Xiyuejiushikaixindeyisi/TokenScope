@@ -1,0 +1,9 @@
+{
+  "date": "2026-11-26",
+  "local_links_checked_in_files": 6,
+  "missing_links": [],
+  "pinned_sources_hashed": 15,
+  "github_status_records": 4,
+  "approved_demo_sha256_unchanged": "1f8294e342842f3971a742657114f3f48a121aec78255692a31b1f7f40aedf09",
+  "verification_scope": "document links, source identity and approved artifact preservation; no simulator execution or product test"
+}

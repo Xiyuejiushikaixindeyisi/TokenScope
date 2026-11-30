@@ -1,0 +1,439 @@
+<div class="page-head">
+  <div>
+    <h1 id="page-title">KV cache 数据分析</h1>
+    <p id="page-description">按模型服务 × MA 实例（完整 2 小时数据），查看复用规律、分 APPID 画像与热点前缀链</p>
+  </div>
+  <div class="actions">
+    <button class="btn" id="capacity-method-button">容量口径</button>
+    <button class="btn" id="scope-button">分析范围</button>
+    <button class="btn" id="sources-button">业界参考</button>
+    <button class="btn" id="export-button">导出示例</button>
+    <button class="btn primary" id="results-button">打开结果</button>
+  </div>
+</div>
+
+<div class="kv-run">
+  <span>结果 <b>kv-demo-20261130-2h</b> · 已完成（完整 2 小时）</span>
+  <span>V5 R2 示意数据 · 未连接分析服务 · 鼠标悬停带虚线名词可查看白话解释</span>
+  <button class="btn sm" id="method-button">查看口径</button>
+</div>
+
+<details class="kv-guide" id="kv-onboarding-guide" open>
+  <summary>
+    <span>1 分钟读懂 KV 同事工作台：输入 → 仿真流程 → 输出决策</span>
+    <span class="kv-guide-hint">点击可折叠／展开</span>
+  </summary>
+  <div class="kv-guide-grid">
+    <div class="kv-guide-step">
+      <small>① 输入数据</small>
+      <strong>完整 2 小时 MA 日志 + 冻结模型配置</strong>
+      <p>直接复用已完成 MA 监控的完整 2 小时数据（合并 pre + now）或单份 2 小时 MA 文件，绑定模型 Tokenizer / Chat Template / Block 布局。无需 GPU 推理、无需预热文件。</p>
+    </div>
+    <div class="kv-guide-step">
+      <small>② 离散事件仿真</small>
+      <strong>空缓存冷启动 · 逐请求前缀树重放</strong>
+      <p>按处理时间依次重放完整 2 小时有效请求，识别前缀树上被反复命中的完整前缀链、复用等待间隔与活跃跨度，并在统一逻辑容量模型下对比驱逐与保护策略。</p>
+    </div>
+    <div class="kv-guide-step">
+      <small>③ 工程输出决策</small>
+      <strong>三页递进：体检 → 配空间 → 定保护策略</strong>
+      <p>① 数据页看各 APPID 热点链与冷流量占比；② 驱逐页找 GB 容量与四精度拐点；③ 驻留页对比抗扫描保护与分 APPID 差异化保护收益（V6 演进至 L1/L2/L3 规划）。</p>
+    </div>
+  </div>
+</details>
+
+<section class="filter-panel" aria-label="分析范围">
+  <div class="filter-main">
+    <div class="filter-field kv-model-field">
+      <label class="field-caption" for="model">模型服务 · model_standard_name</label>
+      <select id="model"><option>示例模型服务 · GQA / 64K</option></select>
+    </div>
+    <div class="filter-field kv-instance-field">
+      <label class="field-caption" for="instance">分析实例 · instance_uuid</label>
+      <select id="instance"><option>demo-ma-07 · 随机代表实例</option></select>
+    </div>
+    <div class="kv-window">2026/11/24 10:00:00 — 2026/11/24 12:00:00（完整 2 小时）</div>
+  </div>
+  <div class="filter-meta">
+    <span><button type="button" class="kv-term" data-term="scope_sample">同规格 24 个 UUID 概览 · 随机选定 1 个 · 无明显流量离群，不追加异常 UUID<span class="kv-term-q" aria-hidden="true">?</span></button></span>
+    <span><button type="button" class="kv-term" data-term="cold_2h">完整 2 小时（pre+now 合并）· 空缓存起点 · 无预热 · 全窗计量<span class="kv-term-q" aria-hidden="true">?</span></button></span>
+  </div>
+</section>
+
+<!-- PAGE 1: KV DATA ANALYSIS -->
+<section id="page-data" class="kv-page" aria-label="KV 数据分析">
+  <div class="group-title">
+    <div class="label"><h2>实例概览</h2><span>所选 UUID 的完整 2 小时窗口（悬停指标名称查看解释与公式）</span></div>
+    <span class="badge">输入前缀复用 · 2h</span>
+  </div>
+  <div class="kv-metrics">
+    <article class="metric hit">
+      <div class="metric-name"><button type="button" class="kv-term" data-term="ideal_hit">理想命中率 · 无限容量<span class="kv-term-q" aria-hidden="true">?</span></button></div>
+      <div class="metric-value num">74.0<span class="unit">%</span></div>
+      <div class="metric-foot">35.52M / 48.00M 输入 Token · 冷起点 2h 上限</div>
+    </article>
+    <article class="metric">
+      <div class="metric-name"><button type="button" class="kv-term" data-term="real_hit">现场观测命中率<span class="kv-term-q" aria-hidden="true">?</span></button></div>
+      <div class="metric-value num">58.5<span class="unit">%</span></div>
+      <div class="metric-foot">Σ cached_tokens / Σ prompt_tokens</div>
+    </article>
+    <article class="metric">
+      <div class="metric-name"><button type="button" class="kv-term" data-term="req_count">完整 2 小时请求数<span class="kv-term-q" aria-hidden="true">?</span></button></div>
+      <div class="metric-value num">7,200<span class="unit">条</span></div>
+      <div class="metric-foot">完整 2h 窗口（7,200 秒）· 1.00 req/s</div>
+    </article>
+    <article class="metric">
+      <div class="metric-name"><button type="button" class="kv-term" data-term="mean_input">请求平均输入长度<span class="kv-term-q" aria-hidden="true">?</span></button></div>
+      <div class="metric-value num">6,667<span class="unit">Token / 请求</span></div>
+      <div class="metric-foot">输入 48.00M Token · 输出 4.32M Token</div>
+    </article>
+    <article class="metric">
+      <div class="metric-name"><button type="button" class="kv-term" data-term="unique_blocks">独立前缀块数<span class="kv-term-q" aria-hidden="true">?</span></button></div>
+      <div class="metric-value num">182,000<span class="unit">个</span></div>
+      <div class="metric-foot">按前缀哈希链去重 · 不跨实例合并</div>
+    </article>
+    <article class="metric">
+      <div class="metric-name"><button type="button" class="kv-term" data-term="one_shot">一次性冷块占比<span class="kv-term-q" aria-hidden="true">?</span></button></div>
+      <div class="metric-value num">42.0<span class="unit">%</span></div>
+      <div class="metric-foot">76,440 / 182,000 个唯一块仅出现 1 次</div>
+    </article>
+  </div>
+  <p class="kv-method-line">提示：现网缓存可能继承 10:00 之前的状态，现场观测命中率与空起点 2 小时理想命中率并列展示，不直接相减归因。</p>
+
+  <section class="kv-section">
+    <div class="group-title">
+      <div class="label"><h2>KV 复用间隔与活跃时长</h2><span>先看“隔多久再次命中”和“活多久”，再决定容量预算与保护期</span></div>
+    </div>
+    <div class="kv-two-charts">
+      <article class="kv-chart-card">
+        <header>
+          <div>
+            <h3><button type="button" class="kv-term" data-term="reuse_cdf">再次命中等待时长分布（复用间隔 CDF）<span class="kv-term-q" aria-hidden="true">?</span></button></h3>
+            <p>同一前缀块相邻两次访问的时间差 · 555,000 个复用事件</p>
+          </div>
+          <button class="btn sm" data-table="reuse">查看数值</button>
+        </header>
+        <div class="kv-quantiles">
+          <div><small>30 秒以内</small><b>48.0%</b></div>
+          <div><small>120 秒以内</small><b>78.0%</b></div>
+          <div><small>600 秒以内</small><b>95.5%</b></div>
+        </div>
+        <div id="chart-reuse" class="kv-plot" aria-label="复用间隔累计分布"></div>
+        <footer>怎么看：纵轴表示“间隔 ≤ 横轴秒数”的复用占比。仅统计已复用事件；未再出现的 42.0% 冷块单列，不计入 0 秒。</footer>
+      </article>
+      <article class="kv-chart-card">
+        <header>
+          <div>
+            <h3><button type="button" class="kv-term" data-term="life_cdf">前缀活跃时长分布（观测活跃跨度 CDF）<span class="kv-term-q" aria-hidden="true">?</span></button></h3>
+            <p>2 小时窗内首次至末次访问的跨度 · 182,000 个唯一块</p>
+          </div>
+          <button class="btn sm" data-table="life">查看数值</button>
+        </header>
+        <div class="kv-quantiles">
+          <div><small>跨度为 0（一次性）</small><b>42.0%</b></div>
+          <div><small>15 分钟以内</small><b>79.0%</b></div>
+          <div><small>60 分钟以内</small><b>93.5%</b></div>
+        </div>
+        <div id="chart-life" class="kv-plot" aria-label="观测活跃跨度累计分布"></div>
+        <footer>怎么看：跨度为 0 是仅用一次的冷块，跨度接近 120 分钟为常驻模板。受 2 小时观测窗截断，不是物理驻留寿命。</footer>
+      </article>
+    </div>
+  </section>
+
+  <section class="kv-section">
+    <div class="group-title">
+      <div class="label">
+        <h2><button type="button" class="kv-term" data-term="appid_profile">按 APPID 流量画像与热点链<span class="kv-term-q" aria-hidden="true">?</span></button></h2>
+        <span>不同 APPID 的复用间隔与一次性占比差异巨大；点击任意 APPID 行可下钻筛选下方热点前缀链</span>
+      </div>
+      <button class="btn sm" id="goto-appid-retention">去驻留页配置差异化保护 →</button>
+    </div>
+    <div class="kv-panel">
+      <div class="table-wrap">
+        <table class="kv-appid-table">
+          <thead>
+            <tr>
+              <th scope="col">APPID / 业务说明</th>
+              <th scope="col">流量特征标签</th>
+              <th scope="col" class="right">请求数 / 占比</th>
+              <th scope="col" class="right">理想命中率</th>
+              <th scope="col" class="right">热点链数 / 占用</th>
+              <th scope="col" class="right">复用间隔 P50 / P90</th>
+              <th scope="col" class="right">活跃跨度 P90</th>
+              <th scope="col" class="right">一次性冷块</th>
+              <th scope="col">操作</th>
+            </tr>
+          </thead>
+          <tbody id="appid-profile-rows"></tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <span>点击“查看热点链”可联动过滤下方前缀链明细；热点占用按当前所选精度（<b id="appid-precision-label">FP16</b>）估算。</span>
+        <span>全部 5 个 APPID 有效请求之和 = 7,200 条（100% 守恒）</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="kv-section">
+    <div class="kv-panel">
+      <div class="panel-head">
+        <div>
+          <h2><button type="button" class="kv-term" data-term="hot_chains">热点前缀链明细（完整共享链 · 非单个 block）<span class="kv-term-q" aria-hidden="true">?</span></button></h2>
+          <p>按前缀树路径合并后的完整复用链；点击“查看详情”可看原文、原始请求 JSON 与 2 小时复用趋势</p>
+        </div>
+        <div class="kv-appid-filter-bar">
+          <span id="hot-filter-chip-wrap"></span>
+          <label class="kv-inline-label">
+            排序
+            <select id="hot-sort" aria-label="热点排序">
+              <option value="reuse">复用次数从高到低</option>
+              <option value="tokens">完整前缀长度从长到短</option>
+              <option value="creditedTokens">理想命中贡献从高到低</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="kv-hot-table">
+          <thead>
+            <tr>
+              <th scope="col">排名</th>
+              <th scope="col">热点前缀链（合并块数）</th>
+              <th scope="col">来源 APPID</th>
+              <th scope="col" class="right">完整前缀 Token</th>
+              <th scope="col" class="right">复用次数</th>
+              <th scope="col" class="right">复用间隔 P90</th>
+              <th scope="col">详情</th>
+            </tr>
+          </thead>
+          <tbody id="hot-rows"></tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <span id="hot-count-note">展示 9 条示例热点前缀链 · 贡献按互斥增量块计量，不重复加总</span>
+        <span>原始内容与 JSON 按需在详情弹窗打开</span>
+      </div>
+    </div>
+  </section>
+</section>
+
+<!-- PAGE 2: KV EVICTION STRATEGY -->
+<section id="page-eviction" class="kv-page" aria-label="KV 驱逐策略" hidden>
+  <div class="group-title">
+    <div class="label">
+      <h2><button type="button" class="kv-term" data-term="eviction_algos">驱逐策略 × 容量 × 命中率<span class="kv-term-q" aria-hidden="true">?</span></button></h2>
+      <span>同一 2 小时请求序列、相同前缀闭合规则与空缓存起点</span>
+    </div>
+  </div>
+  <div class="kv-toolbar">
+    <label><button type="button" class="kv-term" data-term="precision">KV Cache 精度<span class="kv-term-q" aria-hidden="true">?</span></button>
+      <select data-precision aria-label="KV Cache 精度">
+        <option value="fp16">FP16</option>
+        <option value="fp8">FP8</option>
+        <option value="int8">INT8</option>
+        <option value="int4">INT4</option>
+      </select>
+    </label>
+    <label><button type="button" class="kv-term" data-term="gb_budget">对比容量<span class="kv-term-q" aria-hidden="true">?</span></button>
+      <select data-capacity aria-label="驱逐对比容量">
+        <option value="8">8 GB</option>
+        <option value="16">16 GB</option>
+        <option value="32" selected>32 GB</option>
+        <option value="64">64 GB</option>
+        <option value="128">128 GB</option>
+        <option value="256">256 GB</option>
+      </select>
+    </label>
+    <span>纵轴：总体 Token 命中率（分母 48M 输入 Token）</span>
+    <span class="kv-toolbar-end">容量单位：GB · 1 GB = 10⁹ 字节</span>
+  </div>
+  <article class="kv-chart-card">
+    <header>
+      <div>
+        <h3>有限容量下的命中率曲线</h3>
+        <p>每条折线对应一种基础驱逐策略；灰色虚线为 2 小时无限容量参照（74.0%）；点击图上容量点可同步切换对照</p>
+      </div>
+      <button class="btn sm" data-table="eviction">查看曲线数值</button>
+    </header>
+    <div id="legend-eviction" class="kv-legend" aria-label="策略图例"></div>
+    <div id="chart-eviction" class="kv-plot kv-wide" aria-label="驱逐策略容量曲线"></div>
+    <footer><span data-budget-note></span></footer>
+  </article>
+  <section class="kv-section">
+    <div class="group-title">
+      <div class="label"><h2 id="policy-summary-title">所选容量对照 · 32 GB</h2><span>同容量比较 · 差值使用百分点 (pp)</span></div>
+    </div>
+    <div id="policy-summary" class="kv-metrics kv-three"></div>
+    <div id="policy-insight" class="kv-insight"></div>
+  </section>
+  <div class="kv-roadmap-note">
+    <b>架构演进说明（TokenScope V6 预留）：</b>当前页面对比单层逻辑净容量下的基础驱逐算法。V5 后端契约已预留多级容量预算（<code>L1 HBM / L2 DRAM / L3 SSD</code>）与层级间搬运字节统计，独立的多级容量与落位规划页将在 <b>TokenScope V6</b> 中提供。
+  </div>
+  <details class="kv-reference">
+    <summary>口径与业界参考</summary>
+    <p>命中率 ＝ 可复用连续前缀 Token 总量 ÷ 输入 Token 总量（48M）。LRU、FIFO、LFU 均为统一叶约束下的基础候选，示意曲线用于评审展示与交互，不代表实际算法跑分。</p>
+    <p><b>KVCache.AI Lab</b>：多策略容量曲线与无限容量参照；本站保留完整 2h 冷起点与十进制 GB 口径，不采用其加速倍数或预热规则。</p>
+  </details>
+</section>
+
+<!-- PAGE 3: KV RETENTION STRATEGY (3 MODES) -->
+<section id="page-retention" class="kv-page" aria-label="KV 驻留策略" hidden>
+  <div class="group-title">
+    <div class="label">
+      <h2>KV 驻留与保护策略</h2>
+      <span>回答“保护哪些 APPID/热点链、保护多久、滤掉哪些冷流量”——告别只看硬 TTL 的负向对照</span>
+    </div>
+  </div>
+
+  <div class="kv-mode-tabs" role="tablist" aria-label="驻留策略模式">
+    <button type="button" class="kv-mode-tab" role="tab" data-retention-mode="auto" aria-selected="true">
+      <span class="kv-mode-tag">模式 ① · 免手工配置</span>
+      <strong>自动抗扫描保护（S3-FIFO / 频次准入）</strong>
+      <span>用试用区或频次门槛挡住 42% 一次性冷流量，防止冲垮热前缀链</span>
+    </button>
+    <button type="button" class="kv-mode-tab" role="tab" data-retention-mode="appid" aria-selected="false">
+      <span class="kv-mode-tag">模式 ② · 核心推荐</span>
+      <strong>按 APPID / 热点链差异化保护（到期降级）</strong>
+      <span>参考 TensorRT-LLM：按 APPID 设优先级与保护期，到期降级不硬删，透明评估挤占代价</span>
+    </button>
+    <button type="button" class="kv-mode-tab" role="tab" data-retention-mode="ttl" aria-selected="false">
+      <span class="kv-mode-tag">模式 ③ · 辅助成本评估</span>
+      <strong>硬 TTL 回收成本对照（到期清理）</strong>
+      <span>评估租约过期或主动释放内存时的命中率代价，不作为提命中手段</span>
+    </button>
+  </div>
+
+  <div class="kv-toolbar">
+    <label><button type="button" class="kv-term" data-term="precision">KV Cache 精度<span class="kv-term-q" aria-hidden="true">?</span></button>
+      <select data-precision aria-label="驻留 KV Cache 精度">
+        <option value="fp16">FP16</option>
+        <option value="fp8">FP8</option>
+        <option value="int8">INT8</option>
+        <option value="int4">INT4</option>
+      </select>
+    </label>
+    <label><button type="button" class="kv-term" data-term="gb_budget">对比容量<span class="kv-term-q" aria-hidden="true">?</span></button>
+      <select data-capacity aria-label="驻留对比容量">
+        <option value="8">8 GB</option>
+        <option value="16">16 GB</option>
+        <option value="32" selected>32 GB</option>
+        <option value="64">64 GB</option>
+        <option value="128">128 GB</option>
+        <option value="256">256 GB</option>
+      </select>
+    </label>
+    <label id="retention-cap-wrap" hidden><button type="button" class="kv-term" data-term="appid_protect">保护配额上限<span class="kv-term-q" aria-hidden="true">?</span></button>
+      <select id="retention-cap" aria-label="保护配额上限">
+        <option value="0.3">30% 容量上限</option>
+        <option value="0.5" selected>50% 容量上限（推荐）</option>
+        <option value="0.7">70% 容量上限</option>
+      </select>
+    </label>
+    <label id="retention-val-wrap" hidden><button type="button" class="kv-term" data-term="validation_mode">验证口径<span class="kv-term-q" aria-hidden="true">?</span></button>
+      <select id="retention-validation" aria-label="验证口径">
+        <option value="online" selected>在线可落地（前 1h 发现 → 后 1h 验证）</option>
+        <option value="offline">离线潜力上界（全 2h 已知热点链）</option>
+      </select>
+    </label>
+    <label id="retention-ttl-wrap" hidden><button type="button" class="kv-term" data-term="hard_ttl">重点时长<span class="kv-term-q" aria-hidden="true">?</span></button>
+      <select id="ttl" aria-label="重点硬 TTL 时长">
+        <option value="30 秒">30 秒</option>
+        <option value="120 秒" selected>120 秒</option>
+        <option value="600 秒">600 秒</option>
+      </select>
+    </label>
+    <span class="kv-toolbar-end" id="retention-mode-badge"><button type="button" class="kv-term" data-term="auto_protect">抗扫描准入 · 完整 2h 公平对照<span class="kv-term-q" aria-hidden="true">?</span></button></span>
+  </div>
+
+  <div id="retention-ttl-banner" class="kv-callout-warn" hidden>
+    <b>辅助评估提示：</b>在固定容量纯 LRU 下，全局滑动硬 TTL 会提前删除尾部仍可命中的块，因此曲线<b>不会高于不设 TTL 的 LRU</b>。本模式仅用于评估“租约到期/主动释放内存”的命中代价；如需提升命中率，请切换模式 ① 或模式 ②。
+  </div>
+
+  <!-- Mode 2: Per-APPID Retention Rule Editor -->
+  <section id="retention-appid-editor" class="kv-panel" style="margin-bottom:16px" hidden>
+    <div class="panel-head">
+      <div>
+        <h3>分 APPID 差异化保护配置（到期降级回普通优先级，不硬删除）</h3>
+        <p>默认已按数据分析页各 APPID 的复用间隔 P90 与冷块占比给出初始建议；调整任意规则即可实时查看合成收益与挤占变化</p>
+      </div>
+      <button type="button" class="btn sm" id="reset-appid-rules">恢复推荐配置</button>
+    </div>
+    <div class="table-wrap">
+      <table class="kv-rule-table">
+        <thead>
+          <tr>
+            <th scope="col">APPID / 特征</th>
+            <th scope="col" class="right">复用间隔 P90</th>
+            <th scope="col" class="right">一次性冷块</th>
+            <th scope="col">保护策略</th>
+            <th scope="col">保护时长（到期降级）</th>
+            <th scope="col">配置建议说明</th>
+          </tr>
+        </thead>
+        <tbody id="appid-rule-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <article class="kv-chart-card">
+    <header>
+      <div>
+        <h3 id="retention-chart-title">自动抗扫描保护下的容量—命中率曲线</h3>
+        <p id="retention-chart-subtitle">同容量、同 2 小时窗口下对比无保护基线 LRU；点击图上容量点可同步切换对照</p>
+      </div>
+      <button class="btn sm" id="retention-table-btn">查看曲线数值</button>
+    </header>
+    <div id="legend-retention" class="kv-legend" aria-label="驻留曲线图例"></div>
+    <div id="chart-retention" class="kv-plot kv-wide" aria-label="驻留策略容量曲线"></div>
+    <footer><span data-budget-note></span><br><span id="retention-chart-foot">曲线为示意数据，用于评审交互与展示结构；正式开发接入后端异步仿真任务。</span></footer>
+  </article>
+
+  <section class="kv-section">
+    <div class="group-title">
+      <div class="label"><h2 id="retention-summary-title">所选容量对照 · 32 GB</h2><span id="retention-summary-sub">与同容量基线 LRU 对比 · 差值使用百分点 (pp)</span></div>
+    </div>
+    <div id="retention-summary" class="kv-metrics kv-three"></div>
+    <div id="retention-insight" class="kv-insight"></div>
+  </section>
+
+  <!-- Mode 2: Per-APPID Gain & Displacement Table -->
+  <section id="retention-breakdown-section" class="kv-section" hidden>
+    <div class="group-title">
+      <div class="label">
+        <h2>分 APPID 收益与挤占影响明细</h2>
+        <span>检查保护重点租户后是否误伤其他租户，避免“顾此失彼”</span>
+      </div>
+    </div>
+    <div class="kv-panel">
+      <div class="table-wrap">
+        <table class="kv-rule-table">
+          <thead>
+            <tr>
+              <th scope="col">APPID</th>
+              <th scope="col">当前配置</th>
+              <th scope="col" class="right">输入占比</th>
+              <th scope="col" class="right">基线 LRU 命中率</th>
+              <th scope="col" class="right">差异化策略命中率</th>
+              <th scope="col" class="right">净变化 (pp)</th>
+              <th scope="col" class="right">保护区峰值占用</th>
+              <th scope="col">影响评估</th>
+            </tr>
+          </thead>
+          <tbody id="retention-breakdown-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <details class="kv-reference">
+    <summary>口径与业界参考</summary>
+    <p><b>vLLM AIBrix S3-FIFO / SGLang HiCache</b>：利用 Small/Main/Ghost 分段队列或频次准入（<code>write_through_selective</code>）过滤一次性冷流量，避免污染热前缀。</p>
+    <p><b>NVIDIA TensorRT-LLM Retention Policy</b>：按前缀区间指定优先级与保护有效期，期满恢复普通优先级（降级），而非硬 TTL 删除。</p>
+    <p><b>DeepSeek DeepInfer</b>：按业务形态（Agent vs Chatbot）采用差异化缓存保留策略；<b>Alibaba Tair TTL</b> 作为模式 ③ 回收成本对照依据。</p>
+  </details>
+</section>
+
+<footer class="footer">
+  <span>时间展示：北京时间 UTC+8 · 完整 2 小时 MA 监控输入 · 三页共用所选实例</span>
+  <span>TokenScope V5 R2 · 最终整合 DEMO · 全部为人工示意数据</span>
+</footer>

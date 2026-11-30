@@ -196,125 +196,146 @@ def ingest_single_source(
     csv.field_size_limit(2**31 - 1)
     counts = {"pre": 0, "now": 0, "outside": 0, "unparseable": 0, "read": 0}
     role_index = {"pre": 0, "now": 0}
-    with connect(path) as db, source.open(encoding="utf-8-sig", newline="") as stream:
-        reader = csv.reader(stream, strict=True)
-        try:
-            header = next(reader, None)
-            if not header or len(set(header)) != len(header) or not set(COLUMNS) <= set(header):
-                raise TokenScopeError("MISSING_COLUMNS", "Missing or duplicate MA CSV columns", 422)
-            while True:
-                line_start = reader.line_num + 1
-                cells = next(reader, None)
-                if cells is None:
-                    break
-                counts["read"] += 1
-                errors: list[tuple[str, str]] = []
-                values = dict(zip(header, cells, strict=True)) if len(cells) == len(header) else {}
-                if not values:
-                    errors.append(("csv", "COLUMN_COUNT"))
-                times: dict[str, int | None] = {}
-                for field in ("request_time", "model_handle_start_time"):
-                    try:
-                        times[field] = parse_utc(values.get(field, ""))[0]
-                    except InvalidRow as exc:
-                        times[field] = None
-                        errors.append((field, exc.code))
-                req_ns = times["request_time"]
-                if req_ns is None:
-                    counts["unparseable"] += 1
-                    role = "now"
-                elif pre_ns <= req_ns < now_ns:
-                    counts["pre"] += 1
-                    role = "pre"
-                elif now_ns <= req_ns < end_ns:
-                    counts["now"] += 1
-                    role = "now"
-                else:
-                    counts["outside"] += 1
-                    if outside_window_policy == "record_and_exclude":
-                        continue
-                    raise TokenScopeError(
-                        "OUTSIDE_WINDOW", f"Window violation at row {counts['read']}", 422
-                    )
-                role_index[role] += 1
-                index = role_index[role]
+    from tokenscope.storage.content_store import BodyChunkWriter, body_storage_mode
 
-                uuid = values.get("instance_uuid", "")
-                valid_uuid = bool(uuid.strip()) and "\x00" not in uuid and len(uuid) <= 512
-                if not valid_uuid:
-                    errors.append(("instance_uuid", "INVALID_ID"))
-                spec_ok = True
-                if "model_standard_name" in values:
-                    spec = values["model_standard_name"]
-                    if spec and spec != model_standard_name:
+    mode = body_storage_mode()
+    chunk_writer = BodyChunkWriter(path.parent / "bodies") if mode == "indexed_body_chunks_v1" else None
+    try:
+        with connect(path) as db, source.open(encoding="utf-8-sig", newline="") as stream:
+            reader = csv.reader(stream, strict=True)
+            try:
+                header = next(reader, None)
+                if not header or len(set(header)) != len(header) or not set(COLUMNS) <= set(header):
+                    raise TokenScopeError("MISSING_COLUMNS", "Missing or duplicate MA CSV columns", 422)
+                while True:
+                    line_start = reader.line_num + 1
+                    cells = next(reader, None)
+                    if cells is None:
+                        break
+                    counts["read"] += 1
+                    errors: list[tuple[str, str]] = []
+                    values = dict(zip(header, cells, strict=True)) if len(cells) == len(header) else {}
+                    if not values:
+                        errors.append(("csv", "COLUMN_COUNT"))
+                    times: dict[str, int | None] = {}
+                    for field in ("request_time", "model_handle_start_time"):
+                        try:
+                            times[field] = parse_utc(values.get(field, ""))[0]
+                        except InvalidRow as exc:
+                            times[field] = None
+                            errors.append((field, exc.code))
+                    req_ns = times["request_time"]
+                    if req_ns is None:
+                        counts["unparseable"] += 1
+                        role = "now"
+                    elif pre_ns <= req_ns < now_ns:
+                        counts["pre"] += 1
+                        role = "pre"
+                    elif now_ns <= req_ns < end_ns:
+                        counts["now"] += 1
+                        role = "now"
+                    else:
+                        counts["outside"] += 1
+                        if outside_window_policy == "record_and_exclude":
+                            continue
                         raise TokenScopeError(
-                            "MIXED_SPEC", f"Mixed specification at {role}:{index}", 422
+                            "OUTSIDE_WINDOW", f"Window violation at row {counts['read']}", 422
                         )
-                    if not spec:
-                        spec_ok = False
-                        errors.append(("model_standard_name", "MISSING_SPEC"))
-                tokens: dict[str, int | None] = {}
-                for field in ("prompt_tokens", "cached_tokens", "completion_tokens"):
+                    role_index[role] += 1
+                    index = role_index[role]
+
+                    uuid = values.get("instance_uuid", "")
+                    valid_uuid = bool(uuid.strip()) and "\x00" not in uuid and len(uuid) <= 512
+                    if not valid_uuid:
+                        errors.append(("instance_uuid", "INVALID_ID"))
+                    spec_ok = True
+                    if "model_standard_name" in values:
+                        spec = values["model_standard_name"]
+                        if spec and spec != model_standard_name:
+                            raise TokenScopeError(
+                                "MIXED_SPEC", f"Mixed specification at {role}:{index}", 422
+                            )
+                        if not spec:
+                            spec_ok = False
+                            errors.append(("model_standard_name", "MISSING_SPEC"))
+                    tokens: dict[str, int | None] = {}
+                    for field in ("prompt_tokens", "cached_tokens", "completion_tokens"):
+                        try:
+                            tokens[field] = token_cell(values.get(field, ""))
+                        except ValueError as exc:
+                            tokens[field] = None
+                            errors.append((field, str(exc)))
+                    p, h = tokens["prompt_tokens"], tokens["cached_tokens"]
+                    if p is not None and h is not None and h > p:
+                        tokens["cached_tokens"] = None
+                        errors.append(("cached_tokens", "CACHE_EXCEEDS_INPUT"))
+                    ids_ok = True
+                    for field in ("hash_id", "appid"):
+                        if not values.get(field, "").strip() or "\x00" in values.get(field, ""):
+                            ids_ok = False
+                            errors.append((field, "INVALID_ID"))
+                    raw = values.get("request_input", "")
+                    raw_ok = True
                     try:
-                        tokens[field] = token_cell(values.get(field, ""))
-                    except ValueError as exc:
-                        tokens[field] = None
-                        errors.append((field, str(exc)))
-                p, h = tokens["prompt_tokens"], tokens["cached_tokens"]
-                if p is not None and h is not None and h > p:
-                    tokens["cached_tokens"] = None
-                    errors.append(("cached_tokens", "CACHE_EXCEEDS_INPUT"))
-                ids_ok = True
-                for field in ("hash_id", "appid"):
-                    if not values.get(field, "").strip() or "\x00" in values.get(field, ""):
-                        ids_ok = False
-                        errors.append((field, "INVALID_ID"))
-                raw = values.get("request_input", "")
-                raw_ok = True
-                try:
-                    norm, _, _ = validate_and_normalize_request(raw, settings)
-                    raw = norm.effective_body
-                except InvalidRow as exc:
-                    raw_ok = False
-                    errors.append((exc.field, exc.code))
-                assigned = valid_uuid and spec_ok and req_ns is not None
-                candidate = (
-                    assigned and ids_ok and raw_ok and times["model_handle_start_time"] is not None
-                )
-                db.execute(
-                    """INSERT INTO records(role,source_record_index,line_start,line_end,
-                    instance_uuid,hash_id,appid,request_ns,handle_ns,request_input,prompt_tokens,
-                    cached_tokens,completion_tokens,assigned,candidate)
-                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                    (
-                        role,
-                        index,
-                        line_start,
-                        reader.line_num,
-                        uuid,
-                        values.get("hash_id"),
-                        values.get("appid"),
-                        req_ns,
-                        times["model_handle_start_time"],
-                        raw,
-                        tokens["prompt_tokens"],
-                        tokens["cached_tokens"],
-                        tokens["completion_tokens"],
-                        int(assigned),
-                        int(candidate),
-                    ),
-                )
-                db.executemany(
-                    "INSERT INTO issues VALUES (?,?,?,?,?,?)",
-                    [
-                        (role, index, line_start, reader.line_num, field, code)
-                        for field, code in errors
-                    ],
-                )
-                if counts["read"] % 256 == 0:
-                    db.commit()
-        except (csv.Error, UnicodeError) as exc:
-            raise TokenScopeError(
-                "MALFORMED_CSV", "MA CSV encoding or quoting invalid", 422
-            ) from exc
+                        norm, _, _ = validate_and_normalize_request(raw, settings)
+                        raw = norm.effective_body
+                    except InvalidRow as exc:
+                        raw_ok = False
+                        errors.append((exc.field, exc.code))
+                    assigned = valid_uuid and spec_ok and req_ns is not None
+                    candidate = (
+                        assigned and ids_ok and raw_ok and times["model_handle_start_time"] is not None
+                    )
+                    if chunk_writer is not None and candidate:
+                        c_file, c_off, c_len = chunk_writer.append(raw)
+                        inline_raw = ""
+                        b_layout = "indexed_body_chunks_v1"
+                    else:
+                        c_file, c_off, c_len = None, None, len(raw.encode("utf-8"))
+                        inline_raw = raw
+                        b_layout = "legacy_sqlite_inline"
+                    db.execute(
+                        """INSERT INTO records(role,source_record_index,line_start,line_end,
+                        instance_uuid,hash_id,appid,request_ns,handle_ns,request_input,prompt_tokens,
+                        cached_tokens,completion_tokens,assigned,candidate,
+                        body_layout,body_chunk_file,body_offset_bytes,body_length_bytes)
+                        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                        (
+                            role,
+                            index,
+                            line_start,
+                            reader.line_num,
+                            uuid,
+                            values.get("hash_id"),
+                            values.get("appid"),
+                            req_ns,
+                            times["model_handle_start_time"],
+                            inline_raw,
+                            tokens["prompt_tokens"],
+                            tokens["cached_tokens"],
+                            tokens["completion_tokens"],
+                            int(assigned),
+                            int(candidate),
+                            b_layout,
+                            c_file,
+                            c_off,
+                            c_len,
+                        ),
+                    )
+                    db.executemany(
+                        "INSERT INTO issues VALUES (?,?,?,?,?,?)",
+                        [
+                            (role, index, line_start, reader.line_num, field, code)
+                            for field, code in errors
+                        ],
+                    )
+                    if counts["read"] % 256 == 0:
+                        db.commit()
+            except (csv.Error, UnicodeError) as exc:
+                raise TokenScopeError(
+                    "MALFORMED_CSV", "MA CSV encoding or quoting invalid", 422
+                ) from exc
+    finally:
+        if chunk_writer is not None:
+            chunk_writer.close()
     return counts

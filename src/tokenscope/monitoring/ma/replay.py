@@ -10,6 +10,7 @@ from tokenscope.encoding.batch import EncodingBatchService, EncodingFailure
 from tokenscope.encoding.shards import TokenShardWriter, TokenSlice, read_slice
 from tokenscope.monitoring.ma.ingest import connect
 from tokenscope.monitoring.simulation import PrefixLedger, make_strategy
+from tokenscope.storage.content_store import IndexedBodyChunkResolver
 
 
 def encode(
@@ -35,8 +36,9 @@ def encode(
                 cursor = db.execute(
                     "SELECT * FROM records WHERE candidate=1 AND id>? ORDER BY id", (last,)
                 )
+                bodies_dir = path.parent / "bodies"
                 for row in cursor:
-                    length = len(row["request_input"].encode())
+                    length = IndexedBodyChunkResolver.body_length_from_row(row)
                     if rows and (len(rows) >= batch_rows or size + length > batch_bytes):
                         break
                     rows.append(row)
@@ -44,7 +46,7 @@ def encode(
                 cursor.close()
                 if not rows:
                     break
-                raws = [row["request_input"] for row in rows]
+                raws = [IndexedBodyChunkResolver.read_from_row(bodies_dir, row) for row in rows]
                 if cache is not None:
                     results = cache.encode_batch_with_cache(
                         encoder,

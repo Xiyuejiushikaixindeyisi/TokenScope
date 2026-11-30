@@ -6,7 +6,6 @@ import os
 import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
-from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -29,6 +28,11 @@ from tokenscope.monitoring import publications
 from tokenscope.monitoring.rules import RuleUpdate
 from tokenscope.monitoring.view_models import canonical
 from tokenscope.paths import InputRoot
+from tokenscope.storage.content_store import (
+    BodyChunkWriter,
+    IndexedBodyChunkResolver,
+    body_storage_mode,
+)
 
 DB_VERSION = 3
 
@@ -431,8 +435,10 @@ class ControlStore:
 class RawRequestStore:
     """A new database for a single input; partial failures remain explicitly incomplete."""
 
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, *, body_mode: str | None = None) -> None:
         self.path = path
+        self.body_mode = body_mode or body_storage_mode()
+        self.bodies_dir = path.parent / "bodies"
         path.parent.mkdir(parents=True, exist_ok=True)
         # Exclusive creation prevents a retry from clearing existing evidence.
         with path.open("xb"):
@@ -446,7 +452,9 @@ class RawRequestStore:
                 completion_tokens INTEGER NOT NULL,
                 request_input TEXT NOT NULL, duplicate_hash_id INTEGER NOT NULL,
                 raw_sha256 TEXT, effective_sha256 TEXT, normalization_json TEXT,
-                json_nodes INTEGER, json_depth INTEGER)""")
+                json_nodes INTEGER, json_depth INTEGER,
+                body_layout TEXT NOT NULL DEFAULT 'legacy_sqlite_inline',
+                body_chunk_file TEXT, body_offset_bytes INTEGER, body_length_bytes INTEGER)""")
             db.execute("CREATE INDEX record_hash ON request_records(hash_id)")
             db.execute(
                 "CREATE INDEX replay_order ON request_records(appid,time_ns,source_record_index)"
@@ -479,83 +487,112 @@ class RawRequestStore:
         rejected_stages = {"csv": 0, "syntax": 0, "schema": 0}
         repaired_ingested = 0
         repaired_rejected_schema = 0
-        with self.connect() as db, snapshot.open("rb") as stream:
-            for batch in reader.batches(stream):
-                with db:
-                    for record in batch:
-                        read += 1
-                        if isinstance(record, RowIssue):
-                            invalid += 1
-                            stage = record.stage if record.stage in rejected_stages else "schema"
-                            rejected_stages[stage] += 1
-                            if record.repaired and stage == "schema":
-                                repaired_rejected_schema += 1
-                            db.execute(
-                                """INSERT INTO row_errors
-                                (source_record_index,physical_line_start,physical_line_end,
-                                 code,field,stage,repaired) VALUES (?,?,?,?,?,?,?)""",
-                                (
-                                    record.source_record_index,
-                                    record.physical_line_start,
-                                    record.physical_line_end,
-                                    record.code,
-                                    record.field,
-                                    stage,
-                                    int(record.repaired),
-                                ),
-                            )
-                        else:
-                            valid += 1
-                            if record.normalization_json is not None:
-                                repaired_ingested += 1
-                            duplicate = (
+        chunk_writer = (
+            BodyChunkWriter(self.bodies_dir)
+            if self.body_mode == "indexed_body_chunks_v1"
+            else None
+        )
+        try:
+            with self.connect() as db, snapshot.open("rb") as stream:
+                for batch in reader.batches(stream):
+                    with db:
+                        for record in batch:
+                            read += 1
+                            if isinstance(record, RowIssue):
+                                invalid += 1
+                                stage = (
+                                    record.stage if record.stage in rejected_stages else "schema"
+                                )
+                                rejected_stages[stage] += 1
+                                if record.repaired and stage == "schema":
+                                    repaired_rejected_schema += 1
                                 db.execute(
-                                    "SELECT 1 FROM request_records WHERE hash_id=? LIMIT 1",
-                                    (record.hash_id,),
-                                ).fetchone()
-                                is not None
-                            )
-                            duplicates += int(duplicate)
-                            db.execute(
-                                """INSERT INTO request_records
-                                (source_record_index,physical_line_start,physical_line_end,
-                                 hash_id,appid,time_ns,time_utc,completion_tokens,
-                                 request_input,duplicate_hash_id,raw_sha256,effective_sha256,
-                                 normalization_json,json_nodes,json_depth)
-                                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                                (
-                                    record.source_record_index,
-                                    record.physical_line_start,
-                                    record.physical_line_end,
-                                    record.hash_id,
-                                    record.appid,
-                                    record.time_ns,
-                                    record.time_utc,
-                                    record.completion_tokens,
-                                    record.request_input,
-                                    int(duplicate),
-                                    record.raw_sha256 or None,
-                                    record.effective_sha256 or None,
-                                    record.normalization_json,
-                                    record.json_nodes,
-                                    record.json_depth,
-                                ),
-                            )
-            quality = Quality(
-                records_read=read,
-                valid_requests=valid,
-                skipped_rows=invalid,
-                duplicate_hash_id_rows=duplicates,
-            )
-            ingest_provenance = {
-                "rejected_by_stage": rejected_stages,
-                "repaired_ingested": repaired_ingested,
-                "repaired_then_rejected_schema": repaired_rejected_schema,
-            }
-            db.execute(
-                "UPDATE input_status SET complete=1,quality_json=?,provenance_json=?",
-                (quality.model_dump_json(), json.dumps(ingest_provenance)),
-            )
+                                    """INSERT INTO row_errors
+                                    (source_record_index,physical_line_start,physical_line_end,
+                                     code,field,stage,repaired) VALUES (?,?,?,?,?,?,?)""",
+                                    (
+                                        record.source_record_index,
+                                        record.physical_line_start,
+                                        record.physical_line_end,
+                                        record.code,
+                                        record.field,
+                                        stage,
+                                        int(record.repaired),
+                                    ),
+                                )
+                            else:
+                                valid += 1
+                                if record.normalization_json is not None:
+                                    repaired_ingested += 1
+                                duplicate = (
+                                    db.execute(
+                                        "SELECT 1 FROM request_records WHERE hash_id=? LIMIT 1",
+                                        (record.hash_id,),
+                                    ).fetchone()
+                                    is not None
+                                )
+                                duplicates += int(duplicate)
+                                if chunk_writer is not None:
+                                    chunk_file, offset_bytes, length_bytes = chunk_writer.append(
+                                        record.request_input
+                                    )
+                                    inline_body = ""
+                                    layout = "indexed_body_chunks_v1"
+                                else:
+                                    chunk_file = None
+                                    offset_bytes = None
+                                    length_bytes = len(record.request_input.encode("utf-8"))
+                                    inline_body = record.request_input
+                                    layout = "legacy_sqlite_inline"
+                                db.execute(
+                                    """INSERT INTO request_records
+                                    (source_record_index,physical_line_start,physical_line_end,
+                                     hash_id,appid,time_ns,time_utc,completion_tokens,
+                                     request_input,duplicate_hash_id,raw_sha256,effective_sha256,
+                                     normalization_json,json_nodes,json_depth,
+                                     body_layout,body_chunk_file,body_offset_bytes,
+                                     body_length_bytes)
+                                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                                    (
+                                        record.source_record_index,
+                                        record.physical_line_start,
+                                        record.physical_line_end,
+                                        record.hash_id,
+                                        record.appid,
+                                        record.time_ns,
+                                        record.time_utc,
+                                        record.completion_tokens,
+                                        inline_body,
+                                        int(duplicate),
+                                        record.raw_sha256 or None,
+                                        record.effective_sha256 or None,
+                                        record.normalization_json,
+                                        record.json_nodes,
+                                        record.json_depth,
+                                        layout,
+                                        chunk_file,
+                                        offset_bytes,
+                                        length_bytes,
+                                    ),
+                                )
+                quality = Quality(
+                    records_read=read,
+                    valid_requests=valid,
+                    skipped_rows=invalid,
+                    duplicate_hash_id_rows=duplicates,
+                )
+                ingest_provenance = {
+                    "rejected_by_stage": rejected_stages,
+                    "repaired_ingested": repaired_ingested,
+                    "repaired_then_rejected_schema": repaired_rejected_schema,
+                }
+                db.execute(
+                    "UPDATE input_status SET complete=1,quality_json=?,provenance_json=?",
+                    (quality.model_dump_json(), json.dumps(ingest_provenance)),
+                )
+        finally:
+            if chunk_writer is not None:
+                chunk_writer.close()
         return quality
 
     def replay_records(self) -> Iterator[RequestRecord]:
@@ -567,6 +604,7 @@ class RawRequestStore:
             ):
                 values = dict(row)
                 values.pop("duplicate_hash_id", None)
+                body_text = IndexedBodyChunkResolver.read_from_row(self.bodies_dir, values)
                 yield RequestRecord(
                     source_record_index=values["source_record_index"],
                     physical_line_start=values["physical_line_start"],
@@ -576,7 +614,7 @@ class RawRequestStore:
                     time_ns=values["time_ns"],
                     time_utc=values["time_utc"],
                     completion_tokens=values["completion_tokens"],
-                    request_input=values["request_input"],
+                    request_input=body_text,
                     raw_sha256=values.get("raw_sha256") or "",
                     effective_sha256=values.get("effective_sha256") or "",
                     normalization_json=values.get("normalization_json"),

@@ -1,0 +1,14 @@
+{
+  "date": "2026-11-26",
+  "document": "DEVELOPMENT_PLAN_R1_20261126.md",
+  "sha256": "b6c771420112e011075acca4eef591cb47054e11037f34e681eb9e129b352455",
+  "bytes": 41734,
+  "sections": 13,
+  "local_links_checked": 166,
+  "missing_links": [],
+  "source_files_verified_unchanged": 27,
+  "approved_demo_unchanged": true,
+  "golden_cases": "manually reasoned design expectations, not executed simulator tests",
+  "product_tests_run": false,
+  "verification_scope": "design-document structure and links, read-only evidence hashes, approved HTML preservation"
+}

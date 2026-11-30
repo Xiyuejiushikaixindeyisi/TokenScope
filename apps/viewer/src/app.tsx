@@ -29,6 +29,9 @@ export function App() {
   const route = useSyncExternalStore(subscribe, currentPage);
   const page = route.split('?')[0] ?? 'users';
   if (page === 'analysis') return <AnalysisApp/>;
+  if (page === 'kv/data' || page === 'kv/eviction' || page === 'kv/retention') {
+    return <V2App page={`ma/kv-${page.slice(3)}`}/>;
+  }
   if (!window.location.hash || page.startsWith('users') || page.startsWith('ma')) return <V2App page={page}/>;
   return <LegacyApp/>;
 }

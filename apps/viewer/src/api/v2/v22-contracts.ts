@@ -228,6 +228,9 @@ export const v22Schemas = {
                 'file_observed_time_range_utc',
               ],
               properties: {
+                dataset_kind: { const: 'trace' },
+                source_kind: { const: 'user_v2' },
+                range_kind: nonEmpty,
                 user_run_id: nonEmpty,
                 base_run_id: nonEmpty,
                 model_id: nonEmpty,

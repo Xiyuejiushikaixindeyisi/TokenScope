@@ -120,24 +120,28 @@ def metadata_rows(
     clause, values = source._where()
     cols = {row[1] for row in db.execute("PRAGMA table_info(request_records)")}
     has_complexity = {"json_nodes", "json_depth"} <= cols
-    select_cols = (
-        "source_record_index,time_ns,prompt_tokens,json_nodes,json_depth"
-        if has_complexity
-        else "source_record_index,time_ns,prompt_tokens"
-    )
+    has_body_cols = {"body_layout", "body_length_bytes"} <= cols
+    select_parts = ["source_record_index", "time_ns", "prompt_tokens"]
+    if has_complexity:
+        select_parts.extend(["json_nodes", "json_depth"])
+    if has_body_cols:
+        select_parts.extend(["body_layout", "body_length_bytes"])
     query = (
-        f"SELECT {select_cols} "
+        f"SELECT {','.join(select_parts)} "
         "FROM request_records LEFT JOIN encoded_requests USING(source_record_index) "
         f"WHERE {clause} ORDER BY time_ns,source_record_index"
     )
     for row in db.execute(query, values):
         io.checkpoint()
         io.charge_metadata(32)
-        with db.blobopen("request_records", "request_input", row[0], readonly=True) as blob:
-            size = len(blob)
+        if has_body_cols and row["body_layout"] == "indexed_body_chunks_v1":
+            size = int(row["body_length_bytes"])
+        else:
+            with db.blobopen("request_records", "request_input", row[0], readonly=True) as blob:
+                size = len(blob)
         key = RequestKey(base_run_id=source.scope.source.base_run_id, source_record_index=row[0])
         if complexity_out is not None and has_complexity:
-            complexity_out[key] = (row[3], row[4])
+            complexity_out[key] = (row["json_nodes"], row["json_depth"])
         yield SampleMetadata(
             key=key,
             time_ns=row[1],
@@ -234,12 +238,14 @@ def selected_view(
     record["encoder_identity"] = blob_text(
         db, "encoded_requests", "encoder_identity", index, limits.max_metadata_bytes
     )
-    record["request_input"] = blob_text(
-        db,
-        "request_records",
-        "request_input",
+    from tokenscope.storage.content_store import open_body_resolver
+
+    record["request_input"] = open_body_resolver(
+        source.directory / "requests.sqlite3"
+    ).read_effective_body(
         index,
         min(limits.max_record_bytes, member.raw_bytes),
+        verify_digest=True,
     )
     if len(record["request_input"].encode("utf-8")) != member.raw_bytes:
         raise TokenScopeError("SOURCE_CHANGED", "Selected body length changed", 409)

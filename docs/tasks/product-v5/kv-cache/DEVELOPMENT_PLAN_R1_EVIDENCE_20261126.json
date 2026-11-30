@@ -1,0 +1,189 @@
+{
+  "date": "2026-11-26",
+  "timezone": "Asia/Shanghai",
+  "session_id": "01a20bb8-e535-7770-885d-3464ee46da75",
+  "document": "DEVELOPMENT_PLAN_R1_20261126.md",
+  "status": "design draft, not implementation approval",
+  "sources": [
+    {
+      "path": "src/tokenscope/monitoring/ma/pipeline.py",
+      "sha256": "19d66539a98237c3bd94ff39dc69c0f4e9511364ad68480e045de0df0d3f2198",
+      "bytes": 8644,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "src/tokenscope/monitoring/ma/ingest.py",
+      "sha256": "96b7900026a4d35ace2df7dbe09dd17d4bfddb4cd97194190f021e71df13fde0",
+      "bytes": 8313,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "src/tokenscope/monitoring/ma/replay.py",
+      "sha256": "2bb384136aecb084ec48ba1c75d3b3255babae371ebb4630478c58a5396763bf",
+      "bytes": 5539,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "src/tokenscope/monitoring/ma/contracts.py",
+      "sha256": "c31cc2d2bd0b916bcd0c42b9a69e9a05b6181074864df4792cd8327da7fb77e5",
+      "bytes": 12377,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "src/tokenscope/monitoring/ma/service.py",
+      "sha256": "c17d2039dceec621aa170bd83f59a29f370e31d1e5d6d7444407a3614af9d2f3",
+      "bytes": 7484,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "src/tokenscope/monitoring/ma/storage.py",
+      "sha256": "14eb838c36cec12640200e7a52f2bbb6b117a3a5345a82e6b22d9f22e558824b",
+      "bytes": 6458,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "src/tokenscope/monitoring/ma/statistics.py",
+      "sha256": "58dcba8f2321d54a1fa586471fc604d7e33f25b266862a2f8ed06feb3d3d51ed",
+      "bytes": 9071,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "src/tokenscope/monitoring/simulation.py",
+      "sha256": "10e6d20ee0b8e2886e57d241a80bae69a1f0aa607896f484827df47550a0be17",
+      "bytes": 6329,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "src/tokenscope/monitoring/dispatcher.py",
+      "sha256": "625128f62f0eed84d0be0053edeefa647cab1d5175b8051f6a5055947b58c16e",
+      "bytes": 2059,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "src/tokenscope/encoding/shards.py",
+      "sha256": "1ea6145650967adfc97f97c98de826674bffbfcff143e01c6a248e76071e76e4",
+      "bytes": 2934,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "src/tokenscope/encoding/batch.py",
+      "sha256": "900b3bf9adf1e770ea368f26fcf35c227d8ee2c54ce91d83d785b88141ccbda1",
+      "bytes": 7584,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "src/tokenscope/encoding/assets.py",
+      "sha256": "c3a60fc17970d796cac0322932cea97e556d1a7e2e9e88662fb2acbbd7d7a97b",
+      "bytes": 3617,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "src/tokenscope/domain.py",
+      "sha256": "03f52c8a190aa2b2f6ea3a30d7bd7101bcf905214bd6c2fc2fb5e7670dceca63",
+      "bytes": 9772,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "src/tokenscope/api/ma.py",
+      "sha256": "4ad6dcb5d63df652bb70fbe39fcd974f72424418e010dd621997272ddbd84f9b",
+      "bytes": 2487,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "src/tokenscope/api/app.py",
+      "sha256": "1825322b9593310115dfd26d10c842179f5e6cf7407935ec2145f1e4ad1d5504",
+      "bytes": 11431,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "apps/viewer/src/state/v2-task.ts",
+      "sha256": "ee9eff595a7740b7da07ac0aef8934f513df11b8d54780e893b00ea691313376",
+      "bytes": 3813,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "apps/viewer/src/api/v2/client.ts",
+      "sha256": "f0b313df923d1923278c71db206b753eb6a0cc7088a056420cf9544c7b54ca44",
+      "bytes": 6662,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "env/encoding-assets.lock.json",
+      "sha256": "5eb4d47d03d479d21d6d29f9e932d3e6f265d7d06f9801cf664714b079090f9d",
+      "bytes": 11749,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "docs/tasks/product-v5/frontend-demo/index.html",
+      "sha256": "1f8294e342842f3971a742657114f3f48a121aec78255692a31b1f7f40aedf09",
+      "bytes": 1869846,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "models/glm53/ba32f8c19c8738e2c57c71798c601d477a7bf844/config.json",
+      "sha256": "3ac72612095574542f7fff847ada8e59d9199dd8af44bdf625d7e02615572e69",
+      "bytes": 29464,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "models/glm53/ba32f8c19c8738e2c57c71798c601d477a7bf844/manifest.json",
+      "sha256": "849e37a6058db4ea71e1f9dbe04620883d1437a74bb970ebfa890eae84c8fdf1",
+      "bytes": 2392,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "models/glm53-flash/46a050bec13002ad29ee795c16e61cf4fa3c4a9c/config.json",
+      "sha256": "bb8f01c42cb92a52ca72e65afb4d5bd8d11aef083cd210e8de25dfb904f23e9f",
+      "bytes": 69416,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "models/glm53-flash/46a050bec13002ad29ee795c16e61cf4fa3c4a9c/manifest.json",
+      "sha256": "9fa63888869e4294a066cb9efe034c3b98ffc3668b8535488a0afc4994fd35bc",
+      "bytes": 2474,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "models/qwen38-27b/37561816e66b5b9153b1b64c10968c18c1e6f4a0/config.json",
+      "sha256": "191e0af232104ed8b65258cf3fb2b842e288008baca7633c11b82a1ac7203aab",
+      "bytes": 4312,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "models/qwen38-27b/37561816e66b5b9153b1b64c10968c18c1e6f4a0/manifest.json",
+      "sha256": "67cd222b683dd0d28108d5d875f65a2ceeccb136fc353e6cd6bc7d5078698d12",
+      "bytes": 2438,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "models/qwen38-flash-next/812d96e10a0dd82b69d749e68693698cf6c36daa/config.json",
+      "sha256": "889658f2508e8c61d409b02e70e0d78d8d4452ec65aaafbe129805d213d2e74b",
+      "bytes": 4745,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    },
+    {
+      "path": "models/qwen38-flash-next/812d96e10a0dd82b69d749e68693698cf6c36daa/manifest.json",
+      "sha256": "9abc4e92808d38846c0d057f0722315972763872684a17f1afbb66297a99bc98",
+      "bytes": 2531,
+      "verification": "read-only source/configuration inspection; not executed as product test"
+    }
+  ],
+  "temporary_reviews": [
+    {
+      "task": "kv_data_contract_audit",
+      "scope": "MA sources, encoding, task persistence; read-only",
+      "edits": false
+    },
+    {
+      "task": "kv_capacity_integration_audit",
+      "scope": "model configuration, GB mapping, API/frontend reuse; read-only",
+      "edits": false
+    }
+  ],
+  "notes": [
+    "The eight-model table records fresh-state code defaults, not a replacement for frozen source settings.",
+    "No general physical KV layout can be inferred from full_block capability.",
+    "Pinned external sources remain in PUBLIC_SOURCE_AUDIT_20261126.json; no new third-party dependency imported.",
+    "Approved HTML retained byte-for-byte."
+  ]
+}

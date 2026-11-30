@@ -373,7 +373,7 @@ class DiagnosticService:
         # Bound raw bytes before recursive parsing or plan expansion; no body corpus is retained.
         for row in source._rows():
             control.checkpoint()
-            length = len(row["request_input"].encode("utf-8"))
+            length = source.body_byte_length(row)
             if length > control.options.token_selection.budget.max_request_bytes:
                 raise ExecutionStopped("REQUEST_BYTES_EXHAUSTED")
             total += length
@@ -382,9 +382,10 @@ class DiagnosticService:
                 control.telemetry.count("source_preflight.bytes", length)
             if total > control.options.max_source_bytes:
                 raise ExecutionStopped("SOURCE_BYTES_EXHAUSTED")
+            body_text = source.read_body_text(row)
             depth = 0
             quoted = escaped = False
-            for char in row["request_input"]:
+            for char in body_text:
                 if quoted:
                     if escaped:
                         escaped = False

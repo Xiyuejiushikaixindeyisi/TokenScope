@@ -242,12 +242,17 @@ class MonitoringService:
             raise TokenScopeError("SNAPSHOT_NOT_READY", "No runtime snapshot", 409)
         with self.result_db(run_id) as db:
             row = db.execute(
-                """SELECT request_input,token_slice_json FROM request_records
+                """SELECT token_slice_json FROM request_records
                 JOIN encoded_requests USING(source_record_index) WHERE source_record_index=?""",
                 (source_record_index,),
             ).fetchone()
             if row is None:
                 raise TokenScopeError("REQUEST_NOT_FOUND", "Unknown encoded request", 404)
+        from tokenscope.storage.content_store import open_body_resolver
+
+        body_text = open_body_resolver(
+            self.state_root / "runs" / run_id / "requests.sqlite3"
+        ).read_effective_body(source_record_index, 64 * 1024 * 1024)
         assets = self.assets.load(settings.model_id)
         if assets.identity != result["runtime"]["asset_identity"]:
             raise TokenScopeError(
@@ -256,7 +261,7 @@ class MonitoringService:
         profile = EncodingProfile.model_validate(result["runtime"]["profile"])
         encoder = EncodingBatchService(ModelEncoder(assets, settings, profile))
         reference = TokenSlice.model_validate_json(row["token_slice_json"])
-        return encoder.explain(row["request_input"], reference.sha256)
+        return encoder.explain(body_text, reference.sha256)
 
     def validate_input(self, submission: RunSubmission) -> dict[str, Any]:
         """Diagnostic staging only; never creates a completed analysis run or token metrics."""

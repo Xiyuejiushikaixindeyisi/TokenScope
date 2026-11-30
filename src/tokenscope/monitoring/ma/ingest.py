@@ -6,6 +6,7 @@ import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 from tokenscope.domain import ModelSettings
 from tokenscope.errors import TokenScopeError
@@ -54,6 +55,8 @@ def initialize(path: Path) -> None:
           request_input TEXT, prompt_tokens INTEGER, cached_tokens INTEGER,
           completion_tokens INTEGER, assigned INTEGER NOT NULL, candidate INTEGER NOT NULL,
           local_prompt INTEGER, ideal_hit INTEGER, token_slice TEXT, evidence TEXT,
+          body_layout TEXT NOT NULL DEFAULT 'legacy_sqlite_inline',
+          body_chunk_file TEXT, body_offset_bytes INTEGER, body_length_bytes INTEGER,
           UNIQUE(role,source_record_index));
         CREATE TABLE issues (role TEXT, source_record_index INTEGER, line_start INTEGER,
                              line_end INTEGER, field TEXT, code TEXT);
@@ -78,9 +81,30 @@ def token_cell(text: str) -> int:
 
 
 def ingest(path: Path, source: Path, role: str, binding: Submit, settings: ModelSettings) -> None:
+    from tokenscope.storage.content_store import BodyChunkWriter, body_storage_mode
+
     start = parse_utc(binding.pre_start if role == "pre" else binding.now_start)[0]
     end = parse_utc(binding.now_start if role == "pre" else binding.now_end)[0]
     csv.field_size_limit(2**31 - 1)
+    mode = body_storage_mode()
+    chunk_writer = BodyChunkWriter(path.parent / "bodies") if mode == "indexed_body_chunks_v1" else None
+    try:
+        _ingest_with_writer(path, source, role, binding, settings, start, end, chunk_writer)
+    finally:
+        if chunk_writer is not None:
+            chunk_writer.close()
+
+
+def _ingest_with_writer(
+    path: Path,
+    source: Path,
+    role: str,
+    binding: Submit,
+    settings: ModelSettings,
+    start: int,
+    end: int,
+    chunk_writer: Any | None,
+) -> None:
     with connect(path) as db, source.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.reader(stream, strict=True)
         try:
@@ -152,11 +176,20 @@ def ingest(path: Path, source: Path, role: str, binding: Submit, settings: Model
                 candidate = (
                     assigned and ids_ok and raw_ok and times["model_handle_start_time"] is not None
                 )
+                if chunk_writer is not None and candidate:
+                    c_file, c_off, c_len = chunk_writer.append(raw)
+                    inline_raw = ""
+                    b_layout = "indexed_body_chunks_v1"
+                else:
+                    c_file, c_off, c_len = None, None, len(raw.encode("utf-8"))
+                    inline_raw = raw
+                    b_layout = "legacy_sqlite_inline"
                 db.execute(
                     """INSERT INTO records(role,source_record_index,line_start,line_end,
                     instance_uuid,hash_id,appid,request_ns,handle_ns,request_input,prompt_tokens,
-                    cached_tokens,completion_tokens,assigned,candidate)
-                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    cached_tokens,completion_tokens,assigned,candidate,
+                    body_layout,body_chunk_file,body_offset_bytes,body_length_bytes)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                     (
                         role,
                         index,
@@ -167,12 +200,16 @@ def ingest(path: Path, source: Path, role: str, binding: Submit, settings: Model
                         values.get("appid"),
                         request_ns,
                         times["model_handle_start_time"],
-                        raw,
+                        inline_raw,
                         tokens["prompt_tokens"],
                         tokens["cached_tokens"],
                         tokens["completion_tokens"],
                         int(assigned),
                         int(candidate),
+                        b_layout,
+                        c_file,
+                        c_off,
+                        c_len,
                     ),
                 )
                 db.executemany(

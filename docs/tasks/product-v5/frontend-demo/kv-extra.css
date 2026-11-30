@@ -1,0 +1,77 @@
+.v5-example{display:block;margin-top:12px;background:transparent;border:1px solid #4c6078;color:#adbed2;font-size:11px;padding:6px 9px;border-radius:5px;cursor:pointer}
+.top-right .badge.demo{white-space:nowrap;background:#edf3ff;color:#56749d;border:1px solid #dde7f7;font-size:10px}
+.kv-demo .filter-panel{margin-bottom:20px}
+.kv-demo .filter-field select{width:100%}
+.kv-budget-table td,.kv-budget-table th{padding:10px;font-size:12px}
+.kv-budget-current{margin:14px 0;padding:13px 16px;background:#eef3fc;border-radius:6px;color:#345c88;font-size:13px}
+
+/* Onboarding Guide */
+.kv-guide{border:1px solid #d7e4f8;background:#f5f9ff;border-radius:9px;margin-bottom:18px;overflow:hidden}
+.kv-guide>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;font-size:12px;font-weight:600;color:#274a7d;background:#edf4ff}
+.kv-guide>summary::-webkit-details-marker{display:none}
+.kv-guide-hint{font-size:11px;font-weight:400;color:#5d7496}
+.kv-guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:14px 18px 16px;border-top:1px solid #dde8fa}
+.kv-guide-step{background:#fff;border:1px solid #e2eaf6;border-radius:7px;padding:12px 14px}
+.kv-guide-step small{display:inline-block;font-size:10px;font-weight:600;color:#3468e8;background:#edf2ff;border-radius:4px;padding:2px 6px;margin-bottom:6px}
+.kv-guide-step strong{display:block;font-size:13px;color:#19283a;margin-bottom:6px}
+.kv-guide-step p{font-size:11px;color:#5b6d84;line-height:1.7}
+
+/* Interactive Term Tooltip */
+.kv-term{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;padding:0;margin:0;color:inherit;font:inherit;text-align:left;cursor:help;border-bottom:1px dashed #9cb4d6;line-height:1.4}
+.kv-term:hover,.kv-term:focus-visible{color:#2355c9;border-bottom-color:#3468e8}
+.kv-term-q{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;background:#e7effb;color:#3d65a8;font-size:9px;font-weight:700;flex-shrink:0;line-height:1}
+.kv-term-popover{position:fixed;z-index:80;max-width:340px;width:max-content;background:#16263c;color:#eaf1fb;border:1px solid #2b4363;border-radius:8px;padding:12px 14px;box-shadow:0 12px 32px #0c1b3042;font-size:11px;line-height:1.7;pointer-events:none}
+.kv-term-popover h4{margin:0 0 6px;font-size:12px;font-weight:650;color:#fff}
+.kv-term-popover dl{margin:0;display:grid;gap:5px}
+.kv-term-popover dt{font-size:10px;font-weight:600;color:#8cb4f5}
+.kv-term-popover dd{margin:0;color:#d6e3f5}
+
+/* APPID Profile & Drilldown */
+.kv-pill{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:550;white-space:nowrap}
+.kv-pill.teal{background:#e7f6f2;color:#137364}
+.kv-pill.blue{background:#ebf2ff;color:#2758c9}
+.kv-pill.purple{background:#f2ecfc;color:#6e49b3}
+.kv-pill.amber{background:#fff3dc;color:#935d10}
+.kv-pill.gray{background:#eef1f5;color:#5a697c}
+.kv-appid-table{min-width:960px;font-size:12px}
+.kv-appid-table th{font-size:11px}
+.kv-appid-table td{padding:13px 16px}
+.kv-appid-table tr.is-active{background:#eef4ff}
+.kv-appid-table tr:hover{background:#f7faff}
+.kv-appid-filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.kv-filter-chip{display:inline-flex;align-items:center;gap:6px;background:#edf2ff;color:#2a58c7;border:1px solid #c9dafc;border-radius:5px;padding:4px 9px;font-size:11px;font-weight:550}
+.kv-filter-chip button{border:0;background:transparent;color:inherit;font-size:12px;padding:0 2px;cursor:pointer}
+
+/* Retention 3-Mode Tabs & Editor */
+.kv-mode-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kv-mode-tab{text-align:left;background:#fff;border:1px solid var(--line);border-radius:8px;padding:13px 16px;transition:border-color .15s,background .15s}
+.kv-mode-tab:hover{border-color:#9bb6e3;background:#f9fbff}
+.kv-mode-tab[aria-selected=true]{border-color:#3468e8;background:#f0f5ff;box-shadow:inset 0 0 0 1px #3468e8}
+.kv-mode-tab .kv-mode-tag{display:inline-block;font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;background:#eef2f8;color:#596f8c;margin-bottom:6px}
+.kv-mode-tab[aria-selected=true] .kv-mode-tag{background:#dce7ff;color:#2454c4}
+.kv-mode-tab strong{display:block;font-size:13px;color:#19283a;margin-bottom:4px}
+.kv-mode-tab span{display:block;font-size:11px;color:#69778a;line-height:1.55}
+.kv-rule-table{min-width:900px;font-size:12px}
+.kv-rule-table th{font-size:11px}
+.kv-rule-table td{padding:11px 14px}
+.kv-rule-table select{min-height:30px;padding:4px 8px;font-size:11px;width:auto}
+.kv-delta-pos{color:#0e7a69;font-weight:600}
+.kv-delta-neg{color:#b44c3c;font-weight:600}
+.kv-delta-zero{color:#69778a}
+.kv-callout-warn{background:#fff9ed;border:1px solid #f0ddba;border-radius:7px;padding:11px 15px;font-size:11px;color:#825a16;line-height:1.7;margin-bottom:14px}
+.kv-roadmap-note{margin-top:16px;padding:12px 16px;border:1px dashed #c8d6ea;border-radius:7px;background:#fafcff;font-size:11px;color:#576c87;line-height:1.75}
+
+@media(max-width:1180px){
+  .shell.unified-shell .sidebar{width:178px!important}
+}
+@media(max-width:1050px){
+  .kv-guide-grid,.kv-mode-tabs{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  .top-right .small{display:none}
+  .unified-mobile{flex-wrap:wrap!important}
+  .unified-mobile .nav-item{padding:8px 10px!important;font-size:12px!important}
+  .kv-demo .actions{flex-wrap:wrap}
+  .kv-demo .group-title .label{flex-wrap:wrap}
+  .kv-term-popover{max-width:calc(100vw - 24px)}
+}
