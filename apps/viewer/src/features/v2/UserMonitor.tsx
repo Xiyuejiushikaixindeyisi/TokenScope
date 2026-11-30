@@ -42,8 +42,10 @@ export function UserMonitor({ api, page }: {
     const [filter, setFilter] = useState<BinSelection | null>(null), [appid, setAppid] = useState('');
     const [launchTarget, setLaunchTarget] = useState<LowHitLaunchTarget | null>(null);
     const [qualityProv, setQualityProv] = useState<QualityProvenanceV2 | null>(null);
+    const [qualityProvApp, setQualityProvApp] = useState<QualityProvenanceV2 | null>(null);
     const [qualityProvError, setQualityProvError] = useState('');
     const [qualityProvBusy, setQualityProvBusy] = useState(false);
+    const qualityProvRequest = useRef<AbortController | null>(null);
     const tracker = useRef<TaskTracker<Receipt, UserDisplay> | null>(null), unsubscribe = useRef<() => void>(() => { }), sequence = useRef(0);
     const store = useRef(new V2Records(api.instance, 'user'));
     const displayedRef = useRef<UserDisplay | null>(null);
@@ -212,7 +214,7 @@ export function UserMonitor({ api, page }: {
                 void tracker.current.refresh();
         } };
         document.addEventListener('visibilitychange', visible);
-        return () => { controller.abort(); directoryRequest.current?.abort(); stop(); document.removeEventListener('visibilitychange', visible); };
+        return () => { controller.abort(); directoryRequest.current?.abort(); qualityProvRequest.current?.abort(); stop(); document.removeEventListener('visibilitychange', visible); };
         // Component is keyed by service identity; callbacks always belong to that service.
     }, []);
     useEffect(() => { if (display) {
@@ -225,25 +227,45 @@ export function UserMonitor({ api, page }: {
             if (q.get('run') === r.user_run_id) { q.set('revision', r.index_revision); q.set('appid', app); history.replaceState(null, '', `${location.hash.split('?')[0]}?${q}`); }
         }
         setFilter(null);
+        qualityProvRequest.current?.abort();
+        qualityProvRequest.current = null;
         setQualityProv(null);
+        setQualityProvApp(null);
         setQualityProvError('');
+        setQualityProvBusy(false);
     } }, [display?.receipt.user_run_id, display?.snapshot?.identity.appid]);
     async function loadQualityProvenance() {
         if (!display || qualityProv || qualityProvBusy) return;
+        qualityProvRequest.current?.abort();
+        const controller = new AbortController();
+        qualityProvRequest.current = controller;
         setQualityProvBusy(true);
         setQualityProvError('');
+        const path = `/runs/${segment(display.receipt.user_run_id)}/quality-provenance`;
+        const currentAppid = display.snapshot?.identity.appid;
         try {
-            const prov = await api.request(
-                'user',
-                'QualityProvenanceV2',
-                `/runs/${segment(display.receipt.user_run_id)}/quality-provenance`,
-                { query: { appid: display.snapshot?.identity.appid } },
-            );
-            setQualityProv(prov);
+            const fileReq = api.request('user', 'QualityProvenanceV2', path, {
+                query: { scope: 'file' },
+                signal: controller.signal,
+            });
+            const appReq = currentAppid
+                ? api.request('user', 'QualityProvenanceV2', path, {
+                    query: { scope: 'appid', appid: currentAppid },
+                    signal: controller.signal,
+                })
+                : Promise.resolve(null);
+            const [fileProv, appProv] = await Promise.all([fileReq, appReq]);
+            if (controller.signal.aborted || qualityProvRequest.current !== controller) return;
+            setQualityProv(fileProv);
+            setQualityProvApp(appProv);
         } catch (e) {
-            setQualityProvError(errorText(e));
+            if (!controller.signal.aborted && qualityProvRequest.current === controller) {
+                setQualityProvError(errorText(e));
+            }
         } finally {
-            setQualityProvBusy(false);
+            if (qualityProvRequest.current === controller) {
+                setQualityProvBusy(false);
+            }
         }
     }
     function openFromGlobalRow(row: GlobalRankRow) {
@@ -319,7 +341,7 @@ export function UserMonitor({ api, page }: {
     {busy && <p role="status">正在读取…</p>}
     {(display || receipt?.state === 'indexing') && <details className="v2-pad"><summary>按APPID打开基础结果</summary><form onSubmit={e => { e.preventDefault(); void selectApp(fields(e.currentTarget).appid!); }}><label>APPID<input name="appid" required maxLength={4096}/></label><button disabled={busy}>读取基础结果</button></form><p className="muted">索引准备中可按已知APPID读取完成的基础结果；排行和估算等待索引就绪。</p></details>}
     {display?.receipt.state === 'empty' && <section className="panel v2-pad"><h2>本次没有有效用户组</h2><p>不将无效或缺失记录解释为生产零流量。可从本机记录返回历史分析。</p></section>}
-    {snapshot && <><Overview snapshot={snapshot}/>{showLowHitBanner && display?.receipt.index_revision && <section className="panel v2-pad" aria-label="低命中分析推荐"><p className="notice"><strong>推荐低命中分析</strong>：当前对象满足平均输入 &gt;10,000 Token 且理想命中率 &lt;50%。不会自动提交，由用户确认后发起同源分析或复用已有任务。</p><button className="primary" onClick={() => setLaunchTarget({ user_run_id: display.receipt.user_run_id, base_run_id: snapshot.identity.run_id, appid: snapshot.identity.appid, common_name: display.receipt.common_name, model_id: snapshot.identity.model_id, index_revision: display.receipt.index_revision!, request_count: snapshot.metrics.request_count, prompt_tokens: snapshot.metrics.totals.prompt_tokens, cached_tokens: snapshot.metrics.totals.ideal_cached_input_tokens })}>确认提交低命中分析</button></section>}<TTFT key={`${display.receipt.user_run_id}/${snapshot.identity.appid}`} api={api} receipt={display.receipt} appid={snapshot.identity.appid} p90={selectedEntry?.prompt_p90 ?? display.ranking?.rows.find(r => r.appid === snapshot.identity.appid)?.prompt_p90} count={selectedEntry?.request_count ?? display.ranking?.rows.find(r => r.appid === snapshot.identity.appid)?.request_count}/><Distributions snapshot={snapshot} onSelect={setFilter}/><section className="panel v2-pad"><details onToggle={e => { if (e.currentTarget.open) void loadQualityProvenance(); }}><summary>数据质量与版本</summary><p>整文件无效行 {snapshot.quality.file_quality.skipped_rows}；本组有效 {snapshot.quality.group_quality.valid_requests}。整文件坏行不分摊给APPID。</p>{qualityProvBusy && <p role="status">正在读取分阶段质量与规范化来源…</p>}{qualityProvError && <p className="muted">分阶段质量来源暂不可用：{qualityProvError}</p>}{qualityProv && <div><p>质量来源版本：{qualityProv.provenance_version === 'legacy_v1_compat' ? '历史运行兼容口径（未记录定向补零与细粒度阶段拆分）' : qualityProv.provenance_version} · 范围：{qualityProv.scope}</p><p>分阶段拒收 — CSV：{qualityProv.rejected_by_stage.csv ?? '—'} · 语法：{qualityProv.rejected_by_stage.syntax ?? '—'} · Schema：{qualityProv.rejected_by_stage.schema ?? '—'} · 编码：{qualityProv.rejected_by_stage.encoding}</p>{qualityProv.normalization.rule_version && <p>定向补零（{qualityProv.normalization.rule_version}，仅 {qualityProv.normalization.repaired_fields.join('/')}）：共纠正 {qualityProv.normalization.syntax_repaired_leading_zero ?? '0'} 条（成功编码 {qualityProv.normalization.repaired_and_encoded ?? '0'} · 纠正后 Schema 拒收 {qualityProv.normalization.repaired_then_rejected_schema ?? '0'} · 纠正后编码拒收 {qualityProv.normalization.repaired_then_rejected_encoding ?? '0'}）</p>}</div>}<p>基础运行 {snapshot.identity.run_id} · 用户运行 {display.receipt.user_run_id}</p>{selectedEntry && <><p>Trace完整APPID有效集；文件观察时间不是租户裁剪窗口。</p><p>模型规格 {selectedEntry.source.model_id} · 索引版本 {selectedEntry.source.index_revision}</p><p>输入SHA256 {selectedEntry.source.input_sha256}</p><p>Manifest SHA256 {selectedEntry.source.manifest_sha256} · 设置SHA256 {selectedEntry.source.settings_sha256}</p><p>编码器 {selectedEntry.source.encoder_identity} · 制品 {selectedEntry.source.asset_identity}</p><p>文件观察范围（UTC）{selectedEntry.source.file_observed_time_range_utc.map(x => x ?? '—').join(' — ')}</p><a href={monitorSourceUrl(selectedEntry)}>固定监控来源链接</a></>}<pre>{JSON.stringify(snapshot.provenance.runtime, null, 2)}</pre></details></section><Signals snapshot={snapshot}/>{page !== 'users/ranking' && <Requests key={`${snapshot.identity.run_id}/${snapshot.identity.appid}/${JSON.stringify(filter)}`} snapshot={snapshot} filter={filter} onDetail={() => { }}/>}</>}
+    {snapshot && <><Overview snapshot={snapshot}/>{showLowHitBanner && display?.receipt.index_revision && <section className="panel v2-pad" aria-label="低命中分析推荐"><p className="notice"><strong>推荐低命中分析</strong>：当前对象满足平均输入 &gt;10,000 Token 且理想命中率 &lt;50%。不会自动提交，由用户确认后发起同源分析或复用已有任务。</p><button className="primary" onClick={() => setLaunchTarget({ user_run_id: display.receipt.user_run_id, base_run_id: snapshot.identity.run_id, appid: snapshot.identity.appid, common_name: display.receipt.common_name, model_id: snapshot.identity.model_id, index_revision: display.receipt.index_revision!, request_count: snapshot.metrics.request_count, prompt_tokens: snapshot.metrics.totals.prompt_tokens, cached_tokens: snapshot.metrics.totals.ideal_cached_input_tokens })}>确认提交低命中分析</button></section>}<TTFT key={`${display.receipt.user_run_id}/${snapshot.identity.appid}`} api={api} receipt={display.receipt} appid={snapshot.identity.appid} p90={selectedEntry?.prompt_p90 ?? display.ranking?.rows.find(r => r.appid === snapshot.identity.appid)?.prompt_p90} count={selectedEntry?.request_count ?? display.ranking?.rows.find(r => r.appid === snapshot.identity.appid)?.request_count}/><Distributions snapshot={snapshot} onSelect={setFilter}/><section className="panel v2-pad"><details key={`${display.receipt.user_run_id}/${snapshot.identity.appid}`} onToggle={e => { if (e.currentTarget.open) void loadQualityProvenance(); }}><summary>数据质量与版本</summary><p>整文件无效行 {snapshot.quality.file_quality.skipped_rows}；本组有效 {snapshot.quality.group_quality.valid_requests}。整文件坏行不分摊给APPID。</p>{qualityProvBusy && <p role="status">正在读取分阶段质量与规范化来源…</p>}{qualityProvError && <p className="muted">分阶段质量来源暂不可用：{qualityProvError}</p>}{qualityProv && <div><p>质量来源版本：{qualityProv.provenance_version === 'legacy_v1_compat' ? '历史运行兼容口径（未记录定向补零与细粒度阶段拆分）' : qualityProv.provenance_version} · 范围：整文件（{qualityProv.scope}）</p><p>整文件总读取：{qualityProv.records_read ?? '—'} · 成功编码：{qualityProv.encoded_valid} · 跳过行：{qualityProv.skipped_rows ?? '—'}</p><p>整文件分阶段拒收 — CSV：{qualityProv.rejected_by_stage.csv ?? '—'} · 语法：{qualityProv.rejected_by_stage.syntax ?? '—'} · Schema：{qualityProv.rejected_by_stage.schema ?? '—'} · 编码：{qualityProv.rejected_by_stage.encoding}</p>{qualityProv.normalization.rule_version && <p>整文件定向补零（{qualityProv.normalization.rule_version}，仅 {qualityProv.normalization.repaired_fields.join('/')}）：共纠正 {qualityProv.normalization.syntax_repaired_leading_zero ?? '0'} 条（成功编码 {qualityProv.normalization.repaired_and_encoded ?? '0'} · 纠正后 Schema 拒收 {qualityProv.normalization.repaired_then_rejected_schema ?? '0'} · 纠正后编码拒收 {qualityProv.normalization.repaired_then_rejected_encoding ?? '0'}）</p>}{qualityProvApp && <><p>当前 APPID（{qualityProvApp.appid ?? snapshot.identity.appid}）口径：成功编码 {qualityProvApp.encoded_valid} · 编码阶段拒收 {qualityProvApp.rejected_by_stage.encoding} · 重复 hash_id 行 {qualityProvApp.duplicate_hash_id_rows}（整文件 CSV/语法/Schema 坏行留在整文件口径，不分摊给单个 APPID）</p>{qualityProvApp.normalization.rule_version && <p>当前 APPID 定向补零（{qualityProvApp.normalization.rule_version}）：共纠正 {qualityProvApp.normalization.syntax_repaired_leading_zero ?? '0'} 条（成功编码 {qualityProvApp.normalization.repaired_and_encoded ?? '0'} · 纠正后编码拒收 {qualityProvApp.normalization.repaired_then_rejected_encoding ?? '0'}）</p>}</>}</div>}<p>基础运行 {snapshot.identity.run_id} · 用户运行 {display.receipt.user_run_id}</p>{selectedEntry && <><p>Trace完整APPID有效集；文件观察时间不是租户裁剪窗口。</p><p>模型规格 {selectedEntry.source.model_id} · 索引版本 {selectedEntry.source.index_revision}</p><p>输入SHA256 {selectedEntry.source.input_sha256}</p><p>Manifest SHA256 {selectedEntry.source.manifest_sha256} · 设置SHA256 {selectedEntry.source.settings_sha256}</p><p>编码器 {selectedEntry.source.encoder_identity} · 制品 {selectedEntry.source.asset_identity}</p><p>文件观察范围（UTC）{selectedEntry.source.file_observed_time_range_utc.map(x => x ?? '—').join(' — ')}</p><a href={monitorSourceUrl(selectedEntry)}>固定监控来源链接</a></>}<pre>{JSON.stringify(snapshot.provenance.runtime, null, 2)}</pre></details></section><Signals snapshot={snapshot}/>{page !== 'users/ranking' && <Requests key={`${snapshot.identity.run_id}/${snapshot.identity.appid}/${JSON.stringify(filter)}`} snapshot={snapshot} filter={filter} onDetail={() => { }}/>}</>}
     {!display && !busy && <section className="panel v2-pad"><h2>暂无历史分析</h2><p>打开已知用户运行，或新建/绑定基础结果。不会自动提交分析。</p></section>}
     {modal && <Modal title="分析结果" close={() => setModal(false)}><div className="toolbar">{[['open', '打开运行'], ['new', '新建分析'], ['bind', '绑定基础结果']].map(([id, label]) => <button key={id} onClick={() => setMode(id!)} aria-pressed={mode === id}>{label}</button>)}</div>
       {mode === 'open' ? <><form onSubmit={e => { e.preventDefault(); void open(fields(e.currentTarget).run!); }}><label>用户运行ID<input name="run" required maxLength={4096}/></label><button disabled={busy}>打开</button></form><h3>服务端运行目录</h3><button disabled={directoryBusy} onClick={() => void refreshDirectory()}>刷新目录</button>{directoryBusy && <p role="status">正在读取完整目录…</p>}{directory.map(e => <button className="v2-record" key={entryKey(e)} onClick={() => void chooseEntry(e)}>{e.appid ?? '空运行'} · {e.source.common_name} · {e.source.user_run_id} · {e.is_default ? '默认' : '历史'} · {e.source.index_revision}</button>)}{!directoryBusy && !directory.length && !directoryError && <p>服务端暂无已发布运行</p>}<h3>本机最近打开</h3><p className="muted">仅此浏览器记录，不是全服务运行目录。</p>{recent.map(id => <button className="v2-record" key={id} onClick={() => void open(id)}>{id}</button>)}</> : <form className="v2-form" onSubmit={e => { e.preventDefault(); void submit(mode === 'bind' ? '/bindings' : '/runs', fields(e.currentTarget)); }}><label>{mode === 'bind' ? '基础运行ID' : '输入目录内文件引用'}<input name={mode === 'bind' ? 'base_run_id' : 'file_ref'} required maxLength={4096}/></label>{mode === 'new' ? <ModelFields instance={api.instance} initialModel={snapshot?.identity.model_id}/> : <label>模型服务 common_name<input name="common_name" required maxLength={4096}/></label>}<p className="muted">文件需预先放入受控输入目录；此处不上传本机文件。绑定不重新编码。</p><button className="primary" disabled={busy}>确认提交</button></form>}

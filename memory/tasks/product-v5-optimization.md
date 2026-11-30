@@ -11,7 +11,20 @@
 - 当前产出：B0–B4 后端实现与 17 项专项单测、F0 前端实现与 369 项 Vitest/构建产物、`A0_LOCAL_ACCEPTANCE_20261130.md`、三份固定个人操作 prompt、D0 技术审查报告、开发方案 R2、D1 协议冻结规范（`v5-opt-d1-frozen-1.0.0`）与 `contracts-d1/`。
 - 副本维护`docs/tasks/product-v5/product-optimization/`内产品方案与本记忆，并在获准批次内完成本机源码/前端实现与验收；不维护KV cache主线、不接管V4.1、未改统一 HTML、未修改共享全局文件（`SESSIONS.md`/`CURRENT.md`/`product-v5/ENTRY.md`），未打包镜像或推远端。
 
-## 当前：2026-11-30 B0 → B1 → B2a → B3 → B4 → F0 → A0 本机开发与冷启动联合验收完成
+## 当前：2026-11-30 打包审查 Stage B.3 `#/users` 质量溯源 422 缺陷修复并推送 `origin/main`
+
+- **问题根因**（源自打包线 `95d583b5-1cc1-440d-9947-3224eaf99eab` 在 `c290ee9` 容器浏览器实测）：`apps/viewer/src/features/v2/UserMonitor.tsx` 中 `loadQualityProvenance()` 仅传 `{ appid }` 未传 `scope`，触发后端冻结 2.2.0 校验 `scope="file" and appid is not None` 返回 HTTP 422。
+- **修复口径**（严格遵循 D1 契约，后端零改动）：
+  - 展开「数据质量与版本」时，以 `AbortController` 并发只读请求两份明确 `scope` 参数：
+    1. `GET /monitoring/user-v2/runs/{user_run_id}/quality-provenance?scope=file`（严格不传 `appid`），完整展示整文件 `records_read`/`encoded_valid`/`skipped_rows`、四阶段互斥拒收（`CSV`/`语法`/`Schema`/`编码`）及整文件 `leading-zero-v1` 补零统计；
+    2. `GET /monitoring/user-v2/runs/{user_run_id}/quality-provenance?scope=appid&appid={appid}`，清晰区分并展示当前 APPID 有效编码数、编码阶段拒收数、重复 `hash_id` 行及本组 `leading-zero-v1` 补零统计（明确说明整文件 CSV/语法/Schema 坏行留在整文件口径、不分摊给单个 APPID）；
+    3. 兼容 `legacy_v1_compat` 历史运行，空字段以 `—` 展示、不编造 0。
+- **新增回归与验证**：
+  - 新增 `apps/viewer/tests/component/user-quality-provenance.test.tsx`（含与后端一致的 422 规则断言，覆盖 `quality-provenance-2` 与 `legacy_v1_compat`）；
+  - `apps/viewer`：`tsc --noEmit` 0 错、`eslint` 0 错、`vitest run` 40 文件 / 377 用例全过、`vite build` 构建成功；真实 FastAPI `create_app` `TestClient` 实测 `scope=file` 200、`scope=appid&appid=...` 200、缺 `scope` 带 `appid` 422。
+- **边界遵守**：仅精确提交上述 3 个文件至 `main` 并 `git push origin main`；严格未暂存他线未提交的共享文档/记忆与 `docs/tasks/delivery/`、`artifacts/`，未占用 `18002` 端口；修复推送后已回信打包线 `95d583b5-1cc1-440d-9947-3224eaf99eab`。
+
+## 历史：2026-11-30 B0 → B1 → B2a → B3 → B4 → F0 → A0 本机开发与冷启动联合验收完成
 
 - 按用户一次性授权逐批完成并验证：
   - **B0**：`normalizer.py`（`leading-zero-v1` 词法状态机，仅根 `temperature`/`top_p`）、`resources.py`（cgroup v1/v2 统一资源检测 + `ResourceTelemetry`）、`QualityProvenanceV2` 互斥阶段统计、`statistics.py` `facts` 去冗余列、`evidence_json` v2 瘦身（保留紧凑 `special_ranges`，`/evidence?section=source_fields` 纯 JSON 按需派生不触发 `ModelEncoder`）。
