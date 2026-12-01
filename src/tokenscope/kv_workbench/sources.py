@@ -393,24 +393,37 @@ def _load_from_ma_run_full_2h(
 
     with sqlite_connect(db_path, readonly=True) as db:
         cols = {r[1] for r in db.execute("PRAGMA table_info(records)")}
+        has_body_cols = {
+            "body_layout",
+            "body_chunk_file",
+            "body_offset_bytes",
+            "body_length_bytes",
+        } <= cols
         body_cols = (
             ", body_layout, body_chunk_file, body_offset_bytes, body_length_bytes"
-            if {"body_layout", "body_chunk_file", "body_offset_bytes", "body_length_bytes"} <= cols
+            if has_body_cols
             else ""
         )
-        # Strict KV-S0 replay order: (handle_ns ASC, role_order ASC, source_record_index ASC)
-        cursor = db.execute(
-            f"""SELECT role, source_record_index, instance_uuid, hash_id, appid,
-                      request_ns, handle_ns, request_input, prompt_tokens, cached_tokens,
-                      completion_tokens, assigned, candidate, local_prompt, token_slice{body_cols}
-               FROM records
-               WHERE instance_uuid=? AND role IN ('pre', 'now')
-               ORDER BY handle_ns IS NULL ASC, handle_ns ASC,
-                        CASE role WHEN 'pre' THEN 0 ELSE 1 END ASC,
-                        source_record_index ASC""",
+        # V5.1: NEVER pull `request_input` into an SQLite ORDER BY (avoids /tmp tmpfs overflow).
+        # Fetch lightweight metadata columns only, sort in Python on the exact KV-S0 replay key,
+        # and read bodies lazily only for encoded candidate rows.
+        light_rows = db.execute(
+            f"""SELECT rowid AS _rowid, role, source_record_index, instance_uuid, hash_id, appid,
+                       request_ns, handle_ns, prompt_tokens, cached_tokens,
+                       completion_tokens, assigned, candidate, local_prompt, token_slice{body_cols}
+                FROM records
+                WHERE instance_uuid=? AND role IN ('pre', 'now')""",
             (instance_uuid,),
+        ).fetchall()
+        light_rows.sort(
+            key=lambda r: (
+                1 if r["handle_ns"] is None else 0,
+                int(r["handle_ns"]) if r["handle_ns"] is not None else 0,
+                0 if r["role"] == "pre" else 1,
+                int(r["source_record_index"]),
+            )
         )
-        for row in cursor:
+        for row in light_rows:
             records_read += 1
             if not row["assigned"]:
                 reasons["UNASSIGNED"] = reasons.get("UNASSIGNED", 0) + 1
@@ -459,6 +472,14 @@ def _load_from_ma_run_full_2h(
             else:
                 seen_hashes.add(hash_id)
 
+            if has_body_cols and row["body_layout"] == "indexed_body_chunks_v1":
+                raw_input = IndexedBodyChunkResolver.read_from_row(run_dir / "bodies", row)
+            else:
+                inline_row = db.execute(
+                    "SELECT request_input FROM records WHERE rowid=?", (row["_rowid"],)
+                ).fetchone()
+                raw_input = str(inline_row[0] or "") if inline_row is not None else ""
+
             role_val: Literal["pre", "now", "single"] = "pre" if row["role"] == "pre" else "now"
             encoded_rows.append(
                 EncodedKvRecord(
@@ -474,9 +495,7 @@ def _load_from_ma_run_full_2h(
                     cached_tokens=int(h_tok) if r_ok else None,
                     completion_tokens=int(c_tok) if c_tok is not None else None,
                     token_ids=ids,
-                    raw_request_input=IndexedBodyChunkResolver.read_from_row(
-                        run_dir / "bodies", row
-                    ),
+                    raw_request_input=raw_input,
                 )
             )
 

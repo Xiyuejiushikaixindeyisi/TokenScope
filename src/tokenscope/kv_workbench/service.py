@@ -41,7 +41,12 @@ from tokenscope.kv_workbench.facts import (
     query_hotspots_page,
     read_hotspot_detail,
 )
-from tokenscope.kv_workbench.layouts import get_layout_by_id, get_layout_for_model, list_layouts
+from tokenscope.kv_workbench.layouts import (
+    compute_working_set_bytes,
+    get_layout_by_id,
+    get_layout_for_model,
+    list_layouts,
+)
 from tokenscope.kv_workbench.replay import (
     ReplayOutcome,
     derive_online_appid_rules,
@@ -474,6 +479,7 @@ class KvWorkbenchProcessor:
             except Exception:
                 appid_rules = []
 
+            default_caps_gb = ["32", "64", "128", "256", "512", "1024", "2048"]
             defaults: list[ComparisonSubmit] = [
                 ComparisonSubmit(
                     submission_key=f"auto-default-{analysis_id}-{scope_tag}-eviction",
@@ -483,7 +489,7 @@ class KvWorkbenchProcessor:
                     comparison_kind="eviction",
                     layout_id=layout.layout_id,
                     precisions=["fp16"],
-                    capacities_gb=["0.5", "1", "2", "4", "8"],
+                    capacities_gb=default_caps_gb,
                     policies=["lru_leaf_v1", "fifo_leaf_v1", "lfu_leaf_v1"],
                 ),
                 ComparisonSubmit(
@@ -494,7 +500,7 @@ class KvWorkbenchProcessor:
                     comparison_kind="retention_auto",
                     layout_id=layout.layout_id,
                     precisions=["fp16"],
-                    capacities_gb=["0.5", "1", "2", "4", "8"],
+                    capacities_gb=default_caps_gb,
                     policies=["lru_leaf_v1", "s3fifo_prefix_v1", "freq_admit_lru_v1"],
                 ),
             ]
@@ -508,7 +514,7 @@ class KvWorkbenchProcessor:
                         comparison_kind="retention_appid_priority",
                         layout_id=layout.layout_id,
                         precisions=["fp16"],
-                        capacities_gb=["0.5", "1", "2", "4", "8"],
+                        capacities_gb=default_caps_gb,
                         validation_mode="full_2h_offline",
                         protection_cap_ratio=0.4,
                         appid_rules=appid_rules,
@@ -550,6 +556,7 @@ class KvWorkbenchProcessor:
             disc_reqs, eval_reqs = slice_requests_for_validation(
                 all_reqs, submit.validation_mode, win_start_ns, win_end_ns
             )
+            warmup_reqs = disc_reqs if submit.validation_mode == "split_h1_to_h2_online" else None
             appid_rules = list(submit.appid_rules)
             if (
                 submit.comparison_kind == "retention_appid_priority"
@@ -557,6 +564,22 @@ class KvWorkbenchProcessor:
                 and submit.validation_mode == "split_h1_to_h2_online"
             ):
                 appid_rules = derive_online_appid_rules(disc_reqs)
+
+            # Exact unique/reused block counts over active replay stream (warmup + eval)
+            block_hits: dict[int, int] = {}
+            for r in (warmup_reqs or []) + eval_reqs:
+                for b in r.block_ids:
+                    block_hits[b] = block_hits.get(b, 0) + 1
+            total_unique_blocks = len(block_hits)
+            reused_blocks = sum(1 for c in block_hits.values() if c >= 2)
+
+            inf_ref = replay_infinite_reference(
+                eval_reqs,
+                block_size=block_size,
+                mtp=mtp,
+                prefix_cache_enabled=prefix_enabled,
+                warmup_requests=warmup_reqs,
+            )
 
             partial.mkdir(parents=True, exist_ok=True)
             cp_path = partial / "points_checkpoint.json"
@@ -587,6 +610,9 @@ class KvWorkbenchProcessor:
                     protection_cap_ratio=submit.protection_cap_ratio,
                     baseline_cache=baseline_cache,
                     memo=memo,
+                    warmup_requests=warmup_reqs,
+                    total_unique_blocks=total_unique_blocks,
+                    infinite_ref=inf_ref,
                 )
                 done_points.append(pt.model_dump(mode="json"))
                 idx += 1
@@ -595,14 +621,15 @@ class KvWorkbenchProcessor:
                     self.store.update_comparison_progress(comp_id, idx)
                     return self.store.comparison_receipt(comp_id)
 
-            inf_ref = replay_infinite_reference(
-                eval_reqs,
-                block_size=block_size,
-                mtp=mtp,
-                prefix_cache_enabled=prefix_enabled,
-            )
             inf_rate = (
                 (inf_ref.hit_tokens / inf_ref.input_tokens) if inf_ref.input_tokens > 0 else None
+            )
+            primary_precision = submit.precisions[0]
+            ws_hot_b, ws_hot_gb = compute_working_set_bytes(
+                layout, primary_precision, reused_blocks, block_size
+            )
+            ws_full_b, ws_full_gb = compute_working_set_bytes(
+                layout, primary_precision, total_unique_blocks, block_size
             )
             results = ComparisonResults(
                 service_instance_id=self.store.service_id,
@@ -616,6 +643,12 @@ class KvWorkbenchProcessor:
                 infinite_reference_hit_tokens=str(inf_ref.hit_tokens),
                 infinite_reference_input_tokens=str(inf_ref.input_tokens),
                 infinite_reference_hit_rate=inf_rate,
+                unique_block_count=str(total_unique_blocks),
+                reused_block_count=str(reused_blocks),
+                working_set_bytes_hot=str(ws_hot_b),
+                working_set_bytes_full=str(ws_full_b),
+                working_set_gb_hot=ws_hot_gb,
+                working_set_gb_full=ws_full_gb,
                 points=[ComparisonPoint.model_validate(p) for p in done_points],
             )
             write_json(partial / "results.json", results.model_dump(mode="json"))
@@ -755,7 +788,37 @@ class KvWorkbenchService:
         scope_dir = self._verified_scope_dir(analysis_id, instance_uuid)
         with connect(scope_dir / "facts.sqlite3", readonly=True) as db:
             raw = db.execute("SELECT value FROM meta WHERE key='data_view_json'").fetchone()[0]
-        return AnalysisDataView.model_validate_json(raw)
+        dv = AnalysisDataView.model_validate_json(raw)
+        updates: dict[str, Any] = {}
+        try:
+            live_layout = get_layout_for_model(dv.model_id)
+        except TokenScopeError:
+            live_layout = None
+        if (
+            live_layout is not None
+            and dv.layout_status == "unavailable"
+            and live_layout.status != "unavailable"
+        ):
+            updates["layout_id"] = live_layout.layout_id
+            updates["layout_status"] = live_layout.status
+        reused = max(0, int(dv.unique_block_count) - int(dv.one_shot_block_count))
+        if dv.reused_block_count is None:
+            updates["reused_block_count"] = str(reused)
+        if (
+            live_layout is not None
+            and live_layout.status != "unavailable"
+            and (dv.working_set_bytes_hot is None or dv.working_set_bytes_full is None)
+        ):
+            bsize = int(dv.effective_block_size)
+            hb, hgb = compute_working_set_bytes(live_layout, "fp16", reused, bsize)
+            fb, fgb = compute_working_set_bytes(
+                live_layout, "fp16", int(dv.unique_block_count), bsize
+            )
+            updates["working_set_bytes_hot"] = str(hb)
+            updates["working_set_bytes_full"] = str(fb)
+            updates["working_set_gb_hot"] = hgb
+            updates["working_set_gb_full"] = fgb
+        return dv.model_copy(update=updates) if updates else dv
 
     def get_appid_profiles(self, analysis_id: str, instance_uuid: str) -> AppidProfilePage:
         scope_dir = self._verified_scope_dir(analysis_id, instance_uuid)

@@ -754,7 +754,7 @@ def test_dispatcher_fairness_and_contract_error_guards(tmp_path: Path) -> None:
     plan_done = client.get(f"/monitoring/kv-workbench/scope-plans/{plan_id}").json()
     assert plan_done["state"] == "completed"
 
-    # Page 1 analysis succeeds even when layout is unavailable (GLM-5.2)
+    # Page 1 analysis succeeds and GLM-5.2 is unlocked in V5.1 (verified_payload)
     r_an = client.post(
         "/monitoring/kv-workbench/analyses",
         json={
@@ -771,9 +771,21 @@ def test_dispatcher_fairness_and_contract_error_guards(tmp_path: Path) -> None:
     r_dv = client.get(f"/monitoring/kv-workbench/analyses/{an_id}/instances/u-rep/data")
     assert r_dv.status_code == 200
     dv_payload = r_dv.json()
-    assert dv_payload["layout_status"] == "unavailable"
+    assert dv_payload["layout_status"] == "verified_payload"
+    assert dv_payload["layout_id"] == "glm-5.2-mla-core-v1"
+    assert dv_payload["working_set_gb_hot"] is not None
+    assert dv_payload["working_set_gb_full"] is not None
 
-    # GB-mode comparison on GLM-5.2 must fail with 422 LAYOUT_UNAVAILABLE
+    # Explicit unavailable extra_layout must still fail with 422 LAYOUT_UNAVAILABLE
+    from tokenscope.kv_workbench.contracts import KvLayoutSpec
+
+    kv.extra_layouts["synthetic-unavailable"] = KvLayoutSpec(
+        model_id="Synthetic",
+        layout_id="synthetic-unavailable",
+        status="unavailable",
+        reason_code="MODEL_CONFIG_MISSING",
+        default_block_size=128,
+    )
     r_gb = client.post(
         "/monitoring/kv-workbench/comparisons",
         json={
@@ -782,9 +794,9 @@ def test_dispatcher_fairness_and_contract_error_guards(tmp_path: Path) -> None:
             "facts_digest": an_done["facts_digest"],
             "instance_uuid": "u-rep",
             "comparison_kind": "eviction",
-            "layout_id": dv_payload["layout_id"],
+            "layout_id": "synthetic-unavailable",
             "precisions": ["fp16"],
-            "capacities_gb": ["8"],
+            "capacities_gb": ["32"],
             "policies": ["lru_leaf_v1"],
         },
     )
@@ -802,22 +814,24 @@ def test_dispatcher_fairness_and_contract_error_guards(tmp_path: Path) -> None:
             "comparison_kind": "eviction",
             "layout_id": dv_payload["layout_id"],
             "precisions": ["fp16"],
-            "capacities_gb": ["8"],
+            "capacities_gb": ["32"],
             "policies": ["lru_leaf_v1"],
             "tier_budgets": [
-                {"tier": "L1_HBM", "capacity_gb": "8", "precision": "fp16"},
-                {"tier": "L2_DRAM", "capacity_gb": "32", "precision": "fp16"},
+                {"tier": "L1_HBM", "capacity_gb": "32", "precision": "fp16"},
+                {"tier": "L2_DRAM", "capacity_gb": "256", "precision": "fp16"},
             ],
         },
     )
     assert r_v6.status_code == 422
     assert r_v6.json()["error"]["code"] == "V6_TIERED_NOT_ENABLED"
 
-    # GET /layouts returns all 8 frozen models
+    # GET /layouts returns all 8 unlocked models
     r_lay = client.get("/monitoring/kv-workbench/layouts")
     assert r_lay.status_code == 200
     layouts_data = r_lay.json()
-    assert len(layouts_data["layouts"]) == 8
+    assert len(layouts_data["layouts"]) == 9  # 8 default + 1 synthetic extra_layout injected above
     by_model = {item["model_id"]: item for item in layouts_data["layouts"]}
     assert by_model["GLM-5.3"]["status"] == "verified_payload"
-    assert by_model["GLM-5.2"]["status"] == "unavailable"
+    assert by_model["GLM-5.2"]["status"] == "verified_payload"
+    assert by_model["DeepSeek-V4.1-Flash"]["status"] == "conditional_estimate"
+    assert by_model["Qwen3.6-27B"]["status"] == "conditional_estimate"

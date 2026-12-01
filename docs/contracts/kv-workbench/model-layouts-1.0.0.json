@@ -1,6 +1,6 @@
 {
   "schema_version": "kv-layout-matrix-1.0.0",
-  "frozen_date": "2026-11-30",
+  "frozen_date": "2026-12-01",
   "owner_session": "c30e5efd-91b6-4f58-a1eb-8d4c88ec056e",
   "capacity_unit": "decimal_gb_1e9_bytes",
   "charge_scope": "single_logical_instance_reusable_payload",
@@ -13,7 +13,7 @@
   "notes": [
     "All formulas represent single-instance reusable KV payload only; excludes model weights, activations, active decode KV, quantization scales/metadata, and runtime fragmentation.",
     "Hybrid linear-attention recurrent/conv states (FP32/BF16) are explicitly separated as non-quantizable per-checkpoint components and NEVER naively scaled when switching KV precision to FP8/INT4.",
-    "Models without local config.json are frozen as unavailable (MODEL_CONFIG_MISSING); they still fully support KV Data Analysis (Page 1) and must never borrow synthetic DEMO GQA formulas."
+    "V5.1 unlocked all 8/8 open-source models from pinned HuggingFace revisions and official inference/model.py verification; DeepSeek-V4.1-Flash and DeepSeek-V4-Flash-0731 separate growth compressed KV + indexer from optional per-block SWA window checkpoints."
   ],
   "models": [
     {
@@ -180,47 +180,181 @@
     },
     {
       "model_id": "GLM-5.2",
-      "layout_id": "glm-5.2-unavailable",
-      "status": "unavailable",
-      "reason_code": "MODEL_CONFIG_MISSING",
+      "layout_id": "glm-5.2-mla-core-v1",
+      "status": "verified_payload",
+      "with_optional_components_status": "conditional_estimate",
       "default_block_size": 128,
       "model_revision": "cf457fa734ab149ffef225f80893eb38c6ff5cdc",
-      "config_path": null,
-      "config_sha256": null,
+      "config_path": "models/glm52/cf457fa734ab149ffef225f80893eb38c6ff5cdc/config.json",
+      "config_sha256": "185f93ee6d12548e16a847e279dc0c3c90b1524c970b0866b42fb545747d859a",
+      "architecture": "GlmMoeDsaForCausalLM",
+      "layout_kind": "mla_dsa",
+      "components": [
+        {
+          "name": "mla_kv_latent_and_rope",
+          "scope": "per_token",
+          "layers": 78,
+          "elements_per_token_per_layer": 576,
+          "formula": "78 * (kv_lora_rank=512 + qk_rope_head_dim=64) * bytes_per_element",
+          "quantizable": true,
+          "bytes_per_token_fp16": 89856,
+          "bytes_per_block_b128_fp16": 11501568,
+          "bytes_per_block_b128_fp8_int8": 5750784,
+          "bytes_per_block_b128_int4": 2875392
+        },
+        {
+          "name": "dsa_indexer_full_layers",
+          "scope": "per_token_optional_conditional",
+          "layers": 21,
+          "elements_per_token_per_layer": 128,
+          "formula": "21_full_indexer_layers * index_head_dim=128 * bytes_per_element",
+          "quantizable": true,
+          "bytes_per_token_fp16": 5376,
+          "note": "57 remaining layers marked indexer_types=shared; excluded from core MLA."
+        }
+      ],
+      "include_draft_components": false,
       "first_batch_target": false
     },
     {
       "model_id": "Qwen3.6-27B",
-      "layout_id": "qwen3.6-27b-unavailable",
-      "status": "unavailable",
-      "reason_code": "MODEL_CONFIG_MISSING",
+      "layout_id": "qwen3.6-27b-hybrid-v1",
+      "status": "conditional_estimate",
       "default_block_size": 1536,
       "model_revision": "6a9e13bd6fc8f0983b9b99948120bc37f49c13e9",
-      "config_path": null,
-      "config_sha256": null,
-      "first_batch_target": false
+      "config_path": "models/qwen36-27b/6a9e13bd6fc8f0983b9b99948120bc37f49c13e9/config.json",
+      "config_sha256": "69db4eb7196bc8190813231b3018ca05d8c2e3abc7b1af19d55c157af44a9d9c",
+      "architecture": "Qwen3_5ForConditionalGeneration",
+      "layout_kind": "hybrid_gqa_and_linear_ssm",
+      "components": [
+        {
+          "name": "full_attention_gqa_kv",
+          "scope": "per_token",
+          "layers": 16,
+          "elements_per_token_per_layer": 2048,
+          "formula": "16 * 2 * num_key_value_heads=4 * head_dim=256 * bytes_per_element",
+          "quantizable": true,
+          "bytes_per_token_fp16": 65536,
+          "bytes_per_block_b1536_fp16": 100663296,
+          "bytes_per_block_b1536_fp8_int8": 50331648,
+          "bytes_per_block_b1536_int4": 25165824
+        },
+        {
+          "name": "linear_attention_ssm_state",
+          "scope": "per_checkpoint_block",
+          "layers": 48,
+          "fixed_dtype": "float32",
+          "formula": "48 * 48 * 128 * 128 * 4",
+          "quantizable": false,
+          "bytes_per_checkpoint_fixed": 150994944
+        },
+        {
+          "name": "linear_attention_conv_state",
+          "scope": "per_checkpoint_block",
+          "layers": 48,
+          "fixed_dtype": "bfloat16",
+          "formula": "48 * 3 * (2*16*128 + 48*128) * 2",
+          "quantizable": false,
+          "bytes_per_checkpoint_fixed": 2949120
+        }
+      ],
+      "include_draft_components": false,
+      "first_batch_target": false,
+      "caveat": "Architecture matches Qwen3.8-27B with B=1536; linear FP32 state never scales with KV precision."
     },
     {
       "model_id": "DeepSeek-V4-Flash-0731",
-      "layout_id": "deepseek-v4-flash-0731-unavailable",
-      "status": "unavailable",
-      "reason_code": "MODEL_CONFIG_MISSING",
+      "layout_id": "deepseek-v4-flash-0731-compressed-v1",
+      "status": "conditional_estimate",
       "default_block_size": 4096,
       "model_revision": "7872f01b1d1fe23eabc4c98b48bffcef5a386062",
-      "config_path": null,
-      "config_sha256": null,
-      "first_batch_target": false
+      "config_path": "models/deepseek-v4-flash-0731/7872f01b1d1fe23eabc4c98b48bffcef5a386062/config.json",
+      "config_sha256": "6c8f3d2d3b48707541b88f32f22ef3f0f8a6b57d8523281e2b8d3cdb0ae9a023",
+      "architecture": "DeepseekV4ForCausalLM",
+      "layout_kind": "compressed_sparse_and_swa",
+      "components": [
+        {
+          "name": "compress_kv_cache_r4",
+          "scope": "per_token",
+          "layers": 21,
+          "elements_per_token_per_layer": 128,
+          "formula": "21 * (head_dim=512 / r=4) * bytes_per_element",
+          "quantizable": true
+        },
+        {
+          "name": "compress_kv_cache_r128",
+          "scope": "per_token",
+          "layers": 20,
+          "elements_per_token_per_layer": 4,
+          "formula": "20 * (head_dim=512 / r=128) * bytes_per_element",
+          "quantizable": true
+        },
+        {
+          "name": "indexer_kv_cache",
+          "scope": "per_token",
+          "layers": 21,
+          "elements_per_token_per_layer": 32,
+          "formula": "21 * (index_head_dim=128 / r=4) * bytes_per_element",
+          "quantizable": true
+        },
+        {
+          "name": "sliding_window_kv_checkpoint",
+          "scope": "per_checkpoint_block_optional_conditional",
+          "layers": 43,
+          "fixed_dtype": "float8",
+          "formula": "43 * sliding_window=128 * head_dim=512 * 1 (FP8)",
+          "quantizable": false,
+          "bytes_per_checkpoint_fixed": 2818048
+        }
+      ],
+      "include_draft_components": false,
+      "first_batch_target": false,
+      "caveat": "Verified from official inference/model.py (43 layers, no cross-layer sharing): 3,440 elems/tok growth payload; optional 2.82 MB FP8 SWA checkpoint excluded by default."
     },
     {
       "model_id": "DeepSeek-V4.1-Flash",
-      "layout_id": "deepseek-v4.1-flash-unavailable",
-      "status": "unavailable",
-      "reason_code": "MODEL_CONFIG_MISSING",
+      "layout_id": "deepseek-v4.1-flash-shared-compressed-v1",
+      "status": "conditional_estimate",
       "default_block_size": 128,
       "model_revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
-      "config_path": null,
-      "config_sha256": null,
-      "first_batch_target": false
+      "config_path": "models/deepseek-v41-flash/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json",
+      "config_sha256": "8be45ce0476004a3f529fd896115a4a2e800a129ad2d3ec05b16050f52e21879",
+      "architecture": "DeepseekV41ForCausalLM",
+      "layout_kind": "cross_layer_shared_compressed_and_swa",
+      "components": [
+        {
+          "name": "compress_kv_cache_shared_sources",
+          "scope": "per_token",
+          "layers": 4,
+          "elements_per_token_per_layer": 320,
+          "formula": "(3 * 512/2 + 1 * 512/1) = 1,280 elems/tok across kv_source_layer_ids=[2,8,14,20]",
+          "quantizable": true,
+          "bytes_per_token_fp16": 2560,
+          "bytes_per_block_b128_fp16": 327680
+        },
+        {
+          "name": "index_k_cache_shared_sources",
+          "scope": "per_token",
+          "layers": 4,
+          "elements_per_token_per_layer": 80,
+          "formula": "(3 * 128/2 + 1 * 128/1) = 320 elems/tok across kv_source_layer_ids=[2,8,14,20]",
+          "quantizable": true,
+          "bytes_per_token_fp16": 640,
+          "bytes_per_block_b128_fp16": 81920
+        },
+        {
+          "name": "sliding_window_kv_checkpoint",
+          "scope": "per_checkpoint_block_optional_conditional",
+          "layers": 40,
+          "fixed_dtype": "float8",
+          "formula": "40 * sliding_window=128 * head_dim=512 * 1 (FP8)",
+          "quantizable": false,
+          "bytes_per_checkpoint_fixed": 2621440
+        }
+      ],
+      "include_draft_components": false,
+      "first_batch_target": true,
+      "caveat": "Verified from official inference/model.py (kv_source_layer_ids=[2,8,14,20], ratios [2,2,2,1]): 不含每块 SWA 为 0.41 MB/blk (FP16) / 0.20 MB/blk (FP8)；若引擎每块持久化 FP8 SWA 则为 2.83–3.03 MB/blk。"
     }
   ]
 }

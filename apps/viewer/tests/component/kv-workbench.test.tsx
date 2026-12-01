@@ -252,6 +252,14 @@ describe('KvWorkbench V5 R2', () => {
       expect(screen.getByText(/11,501,568 B/)).toBeVisible();
     });
     expect(screen.getAllByText(/Block 128/).length).toBeGreaterThanOrEqual(2);
+    // V5.1 presets cover 32 GB to 2 TB plus custom GB input
+    expect(screen.getByRole('button', { name: '32 GB' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '1 TB' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '2 TB' })).toBeVisible();
+    const customInput = screen.getByLabelText('驱逐自定义容量 GB');
+    fireEvent.change(customInput, { target: { value: '96' } });
+    fireEvent.click(screen.getByRole('button', { name: '添加' }));
+    expect(screen.getByRole('button', { name: '96 GB' })).toBeVisible();
   });
 
   it('renders Page 3 three-mode retention strategy tabs and V6 roadmap note', async () => {

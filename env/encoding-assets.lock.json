@@ -224,5 +224,68 @@
     "report": "docs/tasks/v4/simulator-v41/V41_BATCH_EXECUTION.md",
     "asset_audit": "artifacts/validation/simulator-v41/V41-B04/assets-audit.json",
     "historical_validation": "validation field retained as historical B002 evidence"
+  },
+  "kv_layout_configs": {
+    "schema_version": 1,
+    "updated_at": "2026-12-01",
+    "note": "Pinned config.json files for all 8 models kept separate from models[].files to preserve V5 encoding asset_identity and zero-reencoding EncodingCacheStore reuse.",
+    "files": [
+      {
+        "model_id": "Qwen3.6-27B",
+        "revision": "6a9e13bd6fc8f0983b9b99948120bc37f49c13e9",
+        "path": "models/qwen36-27b/6a9e13bd6fc8f0983b9b99948120bc37f49c13e9/config.json",
+        "sha256": "69db4eb7196bc8190813231b3018ca05d8c2e3abc7b1af19d55c157af44a9d9c",
+        "source_url": "https://huggingface.co/Qwen/Qwen3.6-27B/resolve/6a9e13bd6fc8f0983b9b99948120bc37f49c13e9/config.json"
+      },
+      {
+        "model_id": "GLM-5.2",
+        "revision": "cf457fa734ab149ffef225f80893eb38c6ff5cdc",
+        "path": "models/glm52/cf457fa734ab149ffef225f80893eb38c6ff5cdc/config.json",
+        "sha256": "185f93ee6d12548e16a847e279dc0c3c90b1524c970b0866b42fb545747d859a",
+        "source_url": "https://huggingface.co/zai-org/GLM-5.2/resolve/cf457fa734ab149ffef225f80893eb38c6ff5cdc/config.json"
+      },
+      {
+        "model_id": "DeepSeek-V4-Flash-0731",
+        "revision": "7872f01b1d1fe23eabc4c98b48bffcef5a386062",
+        "path": "models/deepseek-v4-flash-0731/7872f01b1d1fe23eabc4c98b48bffcef5a386062/config.json",
+        "sha256": "6c8f3d2d3b48707541b88f32f22ef3f0f8a6b57d8523281e2b8d3cdb0ae9a023",
+        "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731/resolve/7872f01b1d1fe23eabc4c98b48bffcef5a386062/config.json"
+      },
+      {
+        "model_id": "DeepSeek-V4.1-Flash",
+        "revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+        "path": "models/deepseek-v41-flash/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json",
+        "sha256": "8be45ce0476004a3f529fd896115a4a2e800a129ad2d3ec05b16050f52e21879",
+        "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json"
+      },
+      {
+        "model_id": "GLM-5.3",
+        "revision": "ba32f8c19c8738e2c57c71798c601d477a7bf844",
+        "path": "models/glm53/ba32f8c19c8738e2c57c71798c601d477a7bf844/config.json",
+        "sha256": "3ac72612095574542f7fff847ada8e59d9199dd8af44bdf625d7e02615572e69",
+        "source_url": "https://huggingface.co/zai-org/GLM-5.3/resolve/ba32f8c19c8738e2c57c71798c601d477a7bf844/config.json"
+      },
+      {
+        "model_id": "GLM-5.3-Flash",
+        "revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+        "path": "models/glm53-flash/46a050bec13002ad29ee795c16e61cf4fa3c4a9c/config.json",
+        "sha256": "bb8f01c42cb92a52ca72e65afb4d5bd8d11aef083cd210e8de25dfb904f23e9f",
+        "source_url": "https://huggingface.co/zai-org/GLM-5.3-Flash/resolve/46a050bec13002ad29ee795c16e61cf4fa3c4a9c/config.json"
+      },
+      {
+        "model_id": "Qwen3.8-27B",
+        "revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+        "path": "models/qwen38-27b/37561816e66b5b9153b1b64c10968c18c1e6f4a0/config.json",
+        "sha256": "191e0af232104ed8b65258cf3fb2b842e288008baca7633c11b82a1ac7203aab",
+        "source_url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/config.json"
+      },
+      {
+        "model_id": "Qwen3.8-Flash-Next",
+        "revision": "812d96e10a0dd82b69d749e68693698cf6c36daa",
+        "path": "models/qwen38-flash-next/812d96e10a0dd82b69d749e68693698cf6c36daa/config.json",
+        "sha256": "889658f2508e8c61d409b02e70e0d78d8d4452ec65aaafbe129805d213d2e74b",
+        "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/resolve/812d96e10a0dd82b69d749e68693698cf6c36daa/config.json"
+      }
+    ]
   }
 }

@@ -109,14 +109,25 @@ export function CdfChart({ cdf, color = '#2b62e8' }: { cdf: CdfDistribution; col
 
 const SERIES_COLORS = ['#2b62e8', '#0e7a69', '#d97706', '#7c3aed', '#dc2626', '#0891b2'];
 
+export function formatCapacityGb(gb: number | string): string {
+  const num = Number(gb);
+  if (!Number.isFinite(num)) return `${gb} GB`;
+  if (num >= 1024 && num % 1024 === 0) return `${num / 1024} TB`;
+  return `${num} GB`;
+}
+
 export function CapacityCurveChart({
   points,
   idealHitRate,
   seriesLabel,
+  workingSetHotGb,
+  workingSetFullGb,
 }: {
   points: ComparisonPoint[];
   idealHitRate: number | null;
   seriesLabel: (p: ComparisonPoint) => string;
+  workingSetHotGb?: string | null | undefined;
+  workingSetFullGb?: string | null | undefined;
 }) {
   const W = 680;
   const H = 260;
@@ -167,7 +178,7 @@ export function CapacityCurveChart({
         )}
         {caps.map(gb => (
           <text key={gb} x={xPos(gb)} y={H - 10} textAnchor="middle" fontSize="10" fill="#64748b">
-            {gb} GB
+            {formatCapacityGb(gb)}
           </text>
         ))}
         {seriesEntries.map(([label, pts], sIdx) => {
@@ -179,17 +190,24 @@ export function CapacityCurveChart({
           return (
             <g key={label}>
               <path d={d} fill="none" stroke={color} strokeWidth="2.4" />
-              {sorted.map(p => (
-                <circle
-                  key={`${label}-${p.capacity_gb}`}
-                  cx={xPos(Number(p.capacity_gb))}
-                  cy={yPos(p.hit_rate ?? 0)}
-                  r="4"
-                  fill={color}
-                >
-                  <title>{`${label} · ${p.capacity_gb} GB · 命中率 ${formatPct(p.hit_rate)} (${p.charged_block_capacity} blocks)`}</title>
-                </circle>
-              ))}
+              {sorted.map(p => {
+                const evictNote =
+                  p.evicted_blocks !== undefined && p.evicted_blocks !== null
+                    ? ` · 驱逐 ${p.evicted_blocks} 块`
+                    : '';
+                const satNote = p.saturated_at_capacity ? ' · 已饱和' : '';
+                return (
+                  <circle
+                    key={`${label}-${p.capacity_gb}`}
+                    cx={xPos(Number(p.capacity_gb))}
+                    cy={yPos(p.hit_rate ?? 0)}
+                    r="4"
+                    fill={color}
+                  >
+                    <title>{`${label} · ${formatCapacityGb(p.capacity_gb)} · 命中率 ${formatPct(p.hit_rate)} (${p.charged_block_capacity} blocks${evictNote}${satNote})`}</title>
+                  </circle>
+                );
+              })}
             </g>
           );
         })}
@@ -201,6 +219,19 @@ export function CapacityCurveChart({
             {label}
           </span>
         ))}
+        {workingSetHotGb && (
+          <span className="kv-legend-item">
+            热工作集 C_hot：{formatCapacityGb(workingSetHotGb)}
+          </span>
+        )}
+        {workingSetFullGb && (
+          <span className="kv-legend-item">
+            全工作集 C_full：{formatCapacityGb(workingSetFullGb)}
+          </span>
+        )}
+        <span className="kv-legend-item">
+          分级参考：≤64 GB 单卡 HBM · 128–512 GB 跨卡/Host DRAM · ≥1 TB DRAM+SSD 池
+        </span>
       </div>
     </div>
   );

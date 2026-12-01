@@ -15,7 +15,12 @@ export type ValidationMode = 'full_2h_offline' | 'split_h1_to_h2_online';
 
 export interface LayoutComponent {
   name: string;
-  scope: 'per_token' | 'per_token_optional_conditional' | 'per_token_conditional' | 'per_checkpoint_block';
+  scope:
+    | 'per_token'
+    | 'per_token_optional_conditional'
+    | 'per_token_conditional'
+    | 'per_checkpoint_block'
+    | 'per_checkpoint_block_optional_conditional';
   layers: number;
   quantizable: boolean;
   elements_per_token_per_layer: number | null;
@@ -165,6 +170,11 @@ export interface AnalysisDataView {
   unique_block_count: string;
   one_shot_block_count: string;
   one_shot_block_ratio: number | null;
+  reused_block_count?: string | null;
+  working_set_bytes_hot?: string | null;
+  working_set_bytes_full?: string | null;
+  working_set_gb_hot?: string | null;
+  working_set_gb_full?: string | null;
   reuse_interval_cdf: CdfDistribution;
   active_span_cdf: CdfDistribution;
 }
@@ -303,6 +313,10 @@ export interface ComparisonPoint {
   hit_rate: number | null;
   request_count: string;
   unadmitted_blocks: string;
+  evicted_blocks?: string | null;
+  evictions_per_request?: number | null;
+  peak_resident_blocks?: string | null;
+  saturated_at_capacity?: boolean;
   status: 'computed' | 'unavailable' | 'failed';
   reason: string | null;
   retention_parameters: Record<string, unknown> | null;
@@ -322,6 +336,12 @@ export interface ComparisonResults {
   infinite_reference_hit_tokens: string;
   infinite_reference_input_tokens: string;
   infinite_reference_hit_rate: number | null;
+  unique_block_count?: string | null;
+  reused_block_count?: string | null;
+  working_set_bytes_hot?: string | null;
+  working_set_bytes_full?: string | null;
+  working_set_gb_hot?: string | null;
+  working_set_gb_full?: string | null;
   points: ComparisonPoint[];
 }
 

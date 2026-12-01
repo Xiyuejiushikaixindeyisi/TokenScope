@@ -24,7 +24,7 @@ from tokenscope.kv_workbench.contracts import (
     QualitySummary,
     TrafficArchetype,
 )
-from tokenscope.kv_workbench.layouts import get_layout_for_model
+from tokenscope.kv_workbench.layouts import compute_working_set_bytes, get_layout_for_model
 from tokenscope.kv_workbench.sources import EncodedKvRecord
 
 MAX_EXCERPT_BYTES = 256 * 1024
@@ -546,6 +546,17 @@ def build_and_persist_scope_facts(
         )
 
     layout = get_layout_for_model(settings.model_id)
+    reused_count = max(0, unique_count - one_shot_blocks)
+    ws_hot_bytes: str | None = None
+    ws_full_bytes: str | None = None
+    ws_hot_gb: str | None = None
+    ws_full_gb: str | None = None
+    if layout.status != "unavailable":
+        hb, hgb = compute_working_set_bytes(layout, "fp16", reused_count, block_size)
+        fb, fgb = compute_working_set_bytes(layout, "fp16", unique_count, block_size)
+        ws_hot_bytes, ws_hot_gb = str(hb), hgb
+        ws_full_bytes, ws_full_gb = str(fb), fgb
+
     data_view = AnalysisDataView(
         service_instance_id=service_instance_id,
         analysis_id=analysis_id,
@@ -579,6 +590,11 @@ def build_and_persist_scope_facts(
         unique_block_count=str(unique_count),
         one_shot_block_count=str(one_shot_blocks),
         one_shot_block_ratio=(one_shot_blocks / unique_count) if unique_count > 0 else None,
+        reused_block_count=str(reused_count),
+        working_set_bytes_hot=ws_hot_bytes,
+        working_set_bytes_full=ws_full_bytes,
+        working_set_gb_hot=ws_hot_gb,
+        working_set_gb_full=ws_full_gb,
         reuse_interval_cdf=reuse_cdf,
         active_span_cdf=life_cdf,
         quality=quality,

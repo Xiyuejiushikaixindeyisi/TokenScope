@@ -37,13 +37,43 @@ def _deterministic_draw(seed: str, uuids: list[str]) -> str:
     )
 
 
+def _select_medoid(pool: list[UuidTrafficSummary], selection_seed: str) -> str:
+    """Pick the instance closest to the multi-dimensional median (standardized L1 medoid)."""
+    if len(pool) == 1:
+        return pool[0].instance_uuid
+
+    metric_stats: dict[str, tuple[float, float]] = {}
+    for metric_name, abs_floor in ABS_FLOORS.items():
+        vals = [
+            float(getattr(s, metric_name)) for s in pool if getattr(s, metric_name) is not None
+        ]
+        if not vals:
+            continue
+        med = _median(vals)
+        mad = _median([abs(v - med) for v in vals])
+        scale = mad if mad > 0.0 else max(abs(med), abs_floor, 1e-9)
+        metric_stats[metric_name] = (med, scale)
+
+    def _medoid_key(summary: UuidTrafficSummary) -> tuple[float, str, str]:
+        dists: list[float] = []
+        for metric_name, (med, scale) in metric_stats.items():
+            raw = getattr(summary, metric_name)
+            if raw is not None:
+                dists.append(abs(float(raw) - med) / scale)
+        score = (sum(dists) / len(dists)) if dists else float("inf")
+        tie = hashlib.sha256(f"{selection_seed}\x00{summary.instance_uuid}".encode()).hexdigest()
+        return (round(score, 12), tie, summary.instance_uuid)
+
+    return min(pool, key=_medoid_key).instance_uuid
+
+
 def select_instances(
     summaries: list[UuidTrafficSummary],
     selection_seed: str,
     *,
     max_outliers: int = 2,
 ) -> SelectionOutcome:
-    """Apply conservative-mad-v1: pick 1 deterministic representative + at most 2 clear outliers."""
+    """Apply conservative-mad-v1: pick 1 Medoid representative + at most 2 clear outliers."""
     if not summaries:
         return SelectionOutcome(
             outlier_status="insufficient_evidence",
@@ -54,9 +84,9 @@ def select_instances(
         )
 
     ordered = sorted(summaries, key=lambda s: s.instance_uuid)
-    representative = _deterministic_draw(selection_seed, [s.instance_uuid for s in ordered])
 
     if len(ordered) < 5:
+        representative = _select_medoid(ordered, selection_seed)
         updated = [
             s.model_copy(update={"is_representative": s.instance_uuid == representative})
             for s in ordered
@@ -98,7 +128,7 @@ def select_instances(
                     triggered = True
                     score = robust_z
             elif med > 0.0:
-                ratio = max(x, med) / min(x, med)
+                ratio = max(x, med) / max(min(x, med), 1e-9)
                 if ratio >= 3.0 and diff >= 2.0 * abs_floor:
                     triggered = True
                     score = ratio
@@ -112,6 +142,7 @@ def select_instances(
                 score_by_uuid[uuid] = max(score_by_uuid[uuid], score)
 
     if not any_metric_evaluated:
+        representative = _select_medoid(ordered, selection_seed)
         updated = [
             s.model_copy(update={"is_representative": s.instance_uuid == representative})
             for s in ordered
@@ -123,6 +154,9 @@ def select_instances(
             selected_uuids=[representative],
             summaries=updated,
         )
+
+    non_outlier_pool = [s for s in ordered if not reasons_by_uuid[s.instance_uuid]]
+    representative = _select_medoid(non_outlier_pool or ordered, selection_seed)
 
     flagged = [u for u in reasons_by_uuid if reasons_by_uuid[u] and u != representative]
     flagged.sort(key=lambda u: (-score_by_uuid[u], u))

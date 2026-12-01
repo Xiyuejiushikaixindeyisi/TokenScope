@@ -17,7 +17,7 @@ import {
 import type { V2Client } from '../../api/v2/client';
 import type { CatalogEntry as MaCatalogEntry } from '../../api/v2/generated/ma/Catalog';
 import { errorText, Modal } from '../v2/common';
-import { CapacityCurveChart, CdfChart, formatDurationNs, formatPct } from './KvCharts';
+import { CapacityCurveChart, CdfChart, formatCapacityGb, formatDurationNs, formatPct } from './KvCharts';
 import { KvTerm } from './terms';
 import './kv.css';
 
@@ -84,7 +84,21 @@ const POLICY_LABEL: Record<string, string> = {
   hard_ttl_lru_v1: 'Hard TTL + LRU (辅助)',
 };
 
-const DEFAULT_CAPACITIES_GB = ['0.5', '1', '2', '4', '8', '16', '32'];
+const DEFAULT_CAPACITIES_GB = ['32', '64', '128', '256', '512', '1024', '2048'];
+
+function normalizeCapacityList(caps: string[]): string[] {
+  const uniq = [...new Set(caps)];
+  uniq.sort((a, b) => Number(a) - Number(b));
+  return uniq;
+}
+
+function parseCustomCapacityGb(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!/^(0|[1-9][0-9]*)(\.[0-9]+)?$/.test(trimmed)) return null;
+  const val = Number(trimmed);
+  if (!Number.isFinite(val) || val <= 0 || val > 65536) return null;
+  return trimmed;
+}
 
 function delay(ms: number) {
   return new Promise(resolve => setTimeout(resolve, ms));
@@ -128,14 +142,16 @@ export function KvWorkbench({ api, page }: { api: V2Client; page: string }) {
 
   // Page 2 Eviction controls & results
   const [precision, setPrecision] = useState<Precision>('fp16');
-  const [evictionCaps, setEvictionCaps] = useState<string[]>(['0.5', '1', '2', '4', '8']);
+  const [evictionCaps, setEvictionCaps] = useState<string[]>(['32', '64', '128', '256', '512', '1024', '2048']);
+  const [evictionCustomGb, setEvictionCustomGb] = useState<string>('');
   const [evictionPolicies, setEvictionPolicies] = useState<PolicyId[]>(['lru_leaf_v1', 'fifo_leaf_v1', 'lfu_leaf_v1']);
   const [evictionResults, setEvictionResults] = useState<ComparisonResults | null>(null);
   const [evictionBusy, setEvictionBusy] = useState(false);
 
   // Page 3 Retention controls & results
   const [retTab, setRetTab] = useState<'auto' | 'appid' | 'ttl'>('auto');
-  const [retCaps, setRetCaps] = useState<string[]>(['0.5', '1', '2', '4', '8']);
+  const [retCaps, setRetCaps] = useState<string[]>(['32', '64', '128', '256', '512', '1024', '2048']);
+  const [retCustomGb, setRetCustomGb] = useState<string>('');
   const [retCapRatio, setRetCapRatio] = useState<number>(0.4);
   const [retValMode, setRetValMode] = useState<ValidationMode>('full_2h_offline');
   const [appidRules, setAppidRules] = useState<AppidRetentionRule[]>([]);
@@ -549,6 +565,9 @@ export function KvWorkbench({ api, page }: { api: V2Client; page: string }) {
                   {layoutPayloadStats.fixedStateBytes > 0
                     ? ` · 含非量化 FP32 线性状态 ${fmtInt(layoutPayloadStats.fixedStateBytes)} B/检查点块`
                     : ''}
+                  {dataView.working_set_gb_hot && dataView.working_set_gb_full
+                    ? ` · 2h 工作集参考(FP16)：热 C_hot ≈ ${formatCapacityGb(dataView.working_set_gb_hot)} / 全 C_full ≈ ${formatCapacityGb(dataView.working_set_gb_full)}`
+                    : ''}
                   {activeLayout.caveat ? ` · ${activeLayout.caveat}` : ''}
                 </>
               )}
@@ -612,7 +631,7 @@ export function KvWorkbench({ api, page }: { api: V2Client; page: string }) {
             <div className="kv-controls-row">
               <span className="field-caption">容量点（GB）：</span>
               <div className="kv-chip-group" role="group" aria-label="选择容量GB点">
-                {DEFAULT_CAPACITIES_GB.map(gb => {
+                {normalizeCapacityList([...DEFAULT_CAPACITIES_GB, ...evictionCaps]).map(gb => {
                   const active = evictionCaps.includes(gb);
                   return (
                     <button
@@ -622,15 +641,38 @@ export function KvWorkbench({ api, page }: { api: V2Client; page: string }) {
                       aria-pressed={active}
                       onClick={() =>
                         setEvictionCaps(prev =>
-                          active ? (prev.length > 1 ? prev.filter(x => x !== gb) : prev) : [...prev, gb],
+                          active ? (prev.length > 1 ? prev.filter(x => x !== gb) : prev) : normalizeCapacityList([...prev, gb]),
                         )
                       }
                     >
-                      {gb} GB
+                      {formatCapacityGb(gb)}
                     </button>
                   );
                 })}
               </div>
+              <span className="kv-chip-group">
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  aria-label="驱逐自定义容量 GB"
+                  placeholder="自定义 GB (如 16/96)"
+                  value={evictionCustomGb}
+                  onChange={e => setEvictionCustomGb(e.target.value)}
+                  style={{ width: 138, padding: '5px 8px', fontSize: 12 }}
+                />
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    const parsed = parseCustomCapacityGb(evictionCustomGb);
+                    if (!parsed) return;
+                    setEvictionCaps(prev => (prev.length >= 16 ? prev : normalizeCapacityList([...prev, parsed])));
+                    setEvictionCustomGb('');
+                  }}
+                >
+                  添加
+                </button>
+              </span>
               <button
                 type="button"
                 className="primary"
@@ -671,6 +713,8 @@ export function KvWorkbench({ api, page }: { api: V2Client; page: string }) {
                   points={evictionResults.points}
                   idealHitRate={evictionResults.infinite_reference_hit_rate}
                   seriesLabel={p => POLICY_LABEL[p.policy_id] ?? p.policy_id}
+                  workingSetHotGb={evictionResults.working_set_gb_hot ?? dataView.working_set_gb_hot}
+                  workingSetFullGb={evictionResults.working_set_gb_full ?? dataView.working_set_gb_full}
                 />
               </div>
               <div className="kv-card">
@@ -680,10 +724,11 @@ export function KvWorkbench({ api, page }: { api: V2Client; page: string }) {
                     <thead>
                       <tr>
                         <th>策略</th>
-                        <th>容量 (GB)</th>
+                        <th>容量</th>
                         <th>有效块上限</th>
                         <th>命中率</th>
                         <th>距无限上限</th>
+                        <th>驱逐块数（次/请求）</th>
                         <th>命中 Token</th>
                       </tr>
                     </thead>
@@ -696,10 +741,22 @@ export function KvWorkbench({ api, page }: { api: V2Client; page: string }) {
                         return (
                           <tr key={i}>
                             <td>{POLICY_LABEL[pt.policy_id] ?? pt.policy_id}</td>
-                            <td>{pt.capacity_gb} GB</td>
+                            <td>
+                              {formatCapacityGb(pt.capacity_gb)}{' '}
+                              {pt.saturated_at_capacity && <span className="kv-pill teal">已饱和</span>}
+                            </td>
                             <td>{fmtInt(pt.charged_block_capacity)}</td>
                             <td><strong>{formatPct(pt.hit_rate)}</strong></td>
                             <td>{gapPp !== null ? `${gapPp.toFixed(2)} pp` : '—'}</td>
+                            <td>
+                              {pt.evicted_blocks !== undefined && pt.evicted_blocks !== null
+                                ? `${fmtInt(pt.evicted_blocks)}${
+                                    pt.evictions_per_request !== undefined && pt.evictions_per_request !== null
+                                      ? ` (${pt.evictions_per_request.toFixed(2)}/req)`
+                                      : ''
+                                  }`
+                                : '—'}
+                            </td>
                             <td>{fmtInt(pt.hit_tokens)}</td>
                           </tr>
                         );
@@ -777,7 +834,7 @@ export function KvWorkbench({ api, page }: { api: V2Client; page: string }) {
               </div>
               <span className="field-caption">容量点（GB）：</span>
               <div className="kv-chip-group">
-                {DEFAULT_CAPACITIES_GB.slice(0, 6).map(gb => {
+                {normalizeCapacityList([...DEFAULT_CAPACITIES_GB, ...retCaps]).map(gb => {
                   const active = retCaps.includes(gb);
                   return (
                     <button
@@ -787,15 +844,38 @@ export function KvWorkbench({ api, page }: { api: V2Client; page: string }) {
                       aria-pressed={active}
                       onClick={() =>
                         setRetCaps(prev =>
-                          active ? (prev.length > 1 ? prev.filter(x => x !== gb) : prev) : [...prev, gb],
+                          active ? (prev.length > 1 ? prev.filter(x => x !== gb) : prev) : normalizeCapacityList([...prev, gb]),
                         )
                       }
                     >
-                      {gb} GB
+                      {formatCapacityGb(gb)}
                     </button>
                   );
                 })}
               </div>
+              <span className="kv-chip-group">
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  aria-label="驻留自定义容量 GB"
+                  placeholder="自定义 GB (如 16/96)"
+                  value={retCustomGb}
+                  onChange={e => setRetCustomGb(e.target.value)}
+                  style={{ width: 138, padding: '5px 8px', fontSize: 12 }}
+                />
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    const parsed = parseCustomCapacityGb(retCustomGb);
+                    if (!parsed) return;
+                    setRetCaps(prev => (prev.length >= 16 ? prev : normalizeCapacityList([...prev, parsed])));
+                    setRetCustomGb('');
+                  }}
+                >
+                  添加
+                </button>
+              </span>
             </div>
 
             {retTab === 'auto' && (
@@ -1021,6 +1101,8 @@ export function KvWorkbench({ api, page }: { api: V2Client; page: string }) {
                     }
                     return POLICY_LABEL[p.policy_id] ?? p.policy_id;
                   }}
+                  workingSetHotGb={retResults.working_set_gb_hot ?? dataView.working_set_gb_hot}
+                  workingSetFullGb={retResults.working_set_gb_full ?? dataView.working_set_gb_full}
                 />
               </div>
 
@@ -1129,6 +1211,9 @@ export function KvWorkbench({ api, page }: { api: V2Client; page: string }) {
               <div className="kv-metric-val">{formatPct(dataView.one_shot_block_ratio)}</div>
               <div className="kv-metric-foot">
                 唯一块 {fmtInt(dataView.unique_block_count)} · 单次块 {fmtInt(dataView.one_shot_block_count)}
+                {dataView.working_set_gb_hot && dataView.working_set_gb_full
+                  ? ` · FP16 热/全 ≈ ${formatCapacityGb(dataView.working_set_gb_hot)} / ${formatCapacityGb(dataView.working_set_gb_full)}`
+                  : ''}
               </div>
             </article>
             <article className="kv-metric-card">

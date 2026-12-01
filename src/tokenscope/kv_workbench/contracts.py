@@ -232,6 +232,11 @@ class AnalysisDataView(KvDTO):
     unique_block_count: UInt
     one_shot_block_count: UInt
     one_shot_block_ratio: FiniteRate | None
+    reused_block_count: UInt | None = None
+    working_set_bytes_hot: UInt | None = None
+    working_set_bytes_full: UInt | None = None
+    working_set_gb_hot: DecimalText | None = None
+    working_set_gb_full: DecimalText | None = None
     reuse_interval_cdf: CdfDistribution
     active_span_cdf: CdfDistribution
     quality: QualitySummary
@@ -416,6 +421,10 @@ class ComparisonPoint(KvDTO):
     hit_rate: FiniteRate | None
     request_count: UInt
     unadmitted_blocks: UInt = "0"
+    evicted_blocks: UInt | None = None
+    evictions_per_request: Annotated[float, Field(ge=0.0, allow_inf_nan=False)] | None = None
+    peak_resident_blocks: UInt | None = None
+    saturated_at_capacity: bool = False
     status: Literal["computed", "unavailable", "failed"] = "computed"
     reason: NonEmptyText | None = None
     retention_parameters: dict[str, Any] | None = None
@@ -436,6 +445,12 @@ class ComparisonResults(KvDTO):
     infinite_reference_hit_tokens: UInt
     infinite_reference_input_tokens: UInt
     infinite_reference_hit_rate: FiniteRate | None
+    unique_block_count: UInt | None = None
+    reused_block_count: UInt | None = None
+    working_set_bytes_hot: UInt | None = None
+    working_set_bytes_full: UInt | None = None
+    working_set_gb_hot: DecimalText | None = None
+    working_set_gb_full: DecimalText | None = None
     points: list[ComparisonPoint]
 
 
@@ -446,6 +461,7 @@ class LayoutComponent(KvDTO):
         "per_token_optional_conditional",
         "per_token_conditional",
         "per_checkpoint_block",
+        "per_checkpoint_block_optional_conditional",
     ]
     layers: int
     quantizable: bool
