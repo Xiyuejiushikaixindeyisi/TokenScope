@@ -1,14 +1,16 @@
 """Streaming MA ingestion with independent field eligibility and durable provenance."""
 
 import csv
+import logging
 import re
 import sqlite3
+from collections import Counter
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-from tokenscope.domain import ModelSettings
+from tokenscope.domain import ModelSettings, check_model_mismatch_probe
 from tokenscope.errors import TokenScopeError
 from tokenscope.ingestion.csv_reader import (
     InvalidRow,
@@ -16,6 +18,8 @@ from tokenscope.ingestion.csv_reader import (
     validate_and_normalize_request,
 )
 from tokenscope.monitoring.ma.contracts import Submit
+
+logger = logging.getLogger(__name__)
 
 COLUMNS = (
     "instance_uuid",
@@ -112,6 +116,10 @@ def _ingest_with_writer(
             if not header or len(set(header)) != len(header) or not set(COLUMNS) <= set(header):
                 raise TokenScopeError("MISSING_COLUMNS", "Missing or duplicate MA CSV columns", 422)
             index = 0
+            probe_limit = 1000
+            probe_mismatches = 0
+            probe_observed: Counter[str] = Counter()
+            probe_checked = False
             while True:
                 line_start = reader.line_num + 1
                 cells = next(reader, None)
@@ -172,16 +180,40 @@ def _ingest_with_writer(
                 except InvalidRow as exc:
                     raw_ok = False
                     errors.append((exc.field, exc.code))
+                    if index <= probe_limit and exc.code == "MODEL_MISMATCH":
+                        probe_mismatches += 1
+                        if exc.observed_value:
+                            probe_observed[exc.observed_value] += 1
+                if not probe_checked and index == probe_limit:
+                    probe_checked = True
+                    warn = check_model_mismatch_probe(
+                        probe_limit, probe_mismatches, dict(probe_observed), settings
+                    )
+                    if warn is not None:
+                        logger.warning("%s", warn["message"])
                 assigned = valid_uuid and spec_ok and request_ns is not None
                 candidate = (
                     assigned and ids_ok and raw_ok and times["model_handle_start_time"] is not None
                 )
-                if chunk_writer is not None and candidate:
+                if not candidate:
+                    # Rejected rows never inline GB-scale request_input into SQLite.
+                    c_file, c_off, c_len = (
+                        None,
+                        None,
+                        len(raw.encode("utf-8", errors="surrogatepass")),
+                    )
+                    inline_raw: str | None = None
+                    b_layout = "rejected_omitted_v1"
+                elif chunk_writer is not None:
                     c_file, c_off, c_len = chunk_writer.append(raw)
                     inline_raw = ""
                     b_layout = "indexed_body_chunks_v1"
                 else:
-                    c_file, c_off, c_len = None, None, len(raw.encode("utf-8"))
+                    c_file, c_off, c_len = (
+                        None,
+                        None,
+                        len(raw.encode("utf-8", errors="surrogatepass")),
+                    )
                     inline_raw = raw
                     b_layout = "legacy_sqlite_inline"
                 db.execute(
@@ -221,6 +253,12 @@ def _ingest_with_writer(
                 )
                 if index % 256 == 0:
                     db.commit()
+            if not probe_checked and index > 0:
+                warn = check_model_mismatch_probe(
+                    index, probe_mismatches, dict(probe_observed), settings
+                )
+                if warn is not None:
+                    logger.warning("%s", warn["message"])
         except (csv.Error, UnicodeError) as exc:
             raise TokenScopeError(
                 "MALFORMED_CSV", "MA CSV encoding or quoting invalid", 422

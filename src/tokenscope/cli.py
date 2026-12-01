@@ -12,6 +12,7 @@ from tokenscope.analysis_common.service_v3 import PreparationService
 from tokenscope.api.app import create_app
 from tokenscope.domain import RunSubmission, SettingsUpdate
 from tokenscope.errors import TokenScopeError
+from tokenscope.ingest_prepare import PrepareConfig, parse_column_map, prepare_csv
 from tokenscope.monitoring.dispatcher import Dispatcher
 from tokenscope.monitoring.ma.contracts import Submit
 from tokenscope.monitoring.ma.service import MaService
@@ -24,11 +25,27 @@ from tokenscope.user_monitoring.service import UserRunService
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="tokenscope")
-    parser.add_argument("--input-root", type=Path, required=True)
-    parser.add_argument("--state-root", type=Path, required=True)
+    parser.add_argument("--input-root", type=Path)
+    parser.add_argument("--state-root", type=Path)
     parser.add_argument("--asset-root", type=Path)
     parser.add_argument("--cpu-budget", type=int, default=8)
     subcommands = parser.add_subparsers(dest="command", required=True)
+    prep = subcommands.add_parser(
+        "ingest-prepare",
+        help="Offline streaming CSV normalization and Data Reality Card generation",
+    )
+    prep.add_argument("--input", dest="input_file", type=Path, required=True)
+    prep.add_argument("--output-dir", type=Path, required=True)
+    prep.add_argument("--mode", choices=("user", "ma_single", "ma_pair"), required=True)
+    prep.add_argument("--model", dest="model_id")
+    prep.add_argument("--column-map", help="JSON mapping standard_col -> source_col or file path")
+    prep.add_argument("--timezone", default="UTC", help="Explicit timezone for naive timestamps")
+    prep.add_argument("--split-window-seconds", type=int)
+    prep.add_argument(
+        "--empty-completion-policy",
+        choices=("zero", "drop", "keep"),
+        default="keep",
+    )
     for name in ("version", "models", "ready", "schema", "work-once"):
         subcommands.add_parser(name)
     settings = subcommands.add_parser("settings")
@@ -80,6 +97,27 @@ def main(argv: list[str] | None = None) -> int:
     serve.add_argument("--viewer-root", type=Path, help="Built viewer dist for same-origin UI")
     args = parser.parse_args(argv)
     try:
+        if args.command == "ingest-prepare":
+            card = prepare_csv(
+                PrepareConfig(
+                    input_path=args.input_file,
+                    output_dir=args.output_dir,
+                    mode=args.mode,
+                    model_id=args.model_id,
+                    column_map=parse_column_map(args.column_map),
+                    timezone_name=args.timezone,
+                    split_window_seconds=args.split_window_seconds,
+                    empty_completion_policy=args.empty_completion_policy,
+                )
+            )
+            print(json.dumps(card, ensure_ascii=False, sort_keys=True))
+            return 0
+        if args.input_root is None or args.state_root is None:
+            raise TokenScopeError(
+                "INVALID_REQUEST",
+                "--input-root and --state-root are required for this command",
+                422,
+            )
         service = MonitoringService(
             args.input_root, args.state_root, args.asset_root, args.cpu_budget
         )

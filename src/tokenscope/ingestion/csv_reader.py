@@ -14,8 +14,8 @@ from tokenscope.domain import ModelSettings
 from tokenscope.errors import TokenScopeError
 from tokenscope.ingestion.normalizer import (
     NormalizationResult,
-    measure_json_complexity,
-    normalize_leading_zero_json,
+    measure_parsed_json_complexity,
+    normalize_and_parse_leading_zero_json,
 )
 
 REQUIRED_COLUMNS = (
@@ -34,12 +34,19 @@ EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 
 class InvalidRow(ValueError):
     def __init__(
-        self, code: str, field: str, *, stage: str = "schema", repaired: bool = False
+        self,
+        code: str,
+        field: str,
+        *,
+        stage: str = "schema",
+        repaired: bool = False,
+        observed_value: str | None = None,
     ) -> None:
         self.code = code
         self.field = field
         self.stage = stage
         self.repaired = repaired
+        self.observed_value = observed_value
         super().__init__(code)
 
 
@@ -52,6 +59,7 @@ class RowIssue:
     field: str
     stage: str = "schema"
     repaired: bool = False
+    observed_value: str | None = None
 
 
 @dataclass(frozen=True)
@@ -120,17 +128,22 @@ def unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
-def validate_request(raw: str, settings: ModelSettings) -> None:
+def _validate_parsed_request(request: Any, raw: str, settings: ModelSettings) -> None:
     try:
-        request = json.loads(raw, parse_constant=reject_constant, object_pairs_hook=unique_object)
         # SQLite UTF-8 and Rust encoders reject lone surrogate code points.
         raw.encode("utf-8")
-    except (ValueError, UnicodeError, RecursionError) as exc:
+    except UnicodeError as exc:
         raise InvalidRow("INVALID_JSON", "request_input", stage="syntax") from exc
     if not isinstance(request, dict):
         raise InvalidRow("INVALID_REQUEST", "request_input", stage="schema")
     if "model" in request and request["model"] not in (settings.model_id, *settings.model_aliases):
-        raise InvalidRow("MODEL_MISMATCH", "request_input.model", stage="schema")
+        observed = str(request["model"])[:128] if request["model"] is not None else "<null>"
+        raise InvalidRow(
+            "MODEL_MISMATCH",
+            "request_input.model",
+            stage="schema",
+            observed_value=observed,
+        )
     messages = request.get("messages")
     if not isinstance(messages, list) or not messages:
         raise InvalidRow("INVALID_MESSAGES", "request_input.messages", stage="schema")
@@ -216,18 +229,32 @@ def validate_request(raw: str, settings: ModelSettings) -> None:
             raise InvalidRow("INVALID_JSON", "request_input", stage="syntax")
 
 
+def validate_request(raw: str, settings: ModelSettings) -> None:
+    try:
+        request = json.loads(raw, parse_constant=reject_constant, object_pairs_hook=unique_object)
+    except (ValueError, RecursionError) as exc:
+        raise InvalidRow("INVALID_JSON", "request_input", stage="syntax") from exc
+    _validate_parsed_request(request, raw, settings)
+
+
 def validate_and_normalize_request(
     raw: str, settings: ModelSettings
 ) -> tuple[NormalizationResult, int, int]:
-    """Apply targeted leading-zero repair (if needed), then full strict validation."""
-    norm = normalize_leading_zero_json(raw)
+    """Apply targeted leading-zero repair (if needed), then full strict validation in one parse."""
+    norm, parsed = normalize_and_parse_leading_zero_json(raw)
+    if parsed is None:
+        raise InvalidRow("INVALID_JSON", "request_input", stage="syntax", repaired=norm.repaired)
     try:
-        validate_request(norm.effective_body, settings)
+        _validate_parsed_request(parsed, norm.effective_body, settings)
     except InvalidRow as exc:
         raise InvalidRow(
-            exc.code, exc.field, stage=exc.stage, repaired=norm.repaired
+            exc.code,
+            exc.field,
+            stage=exc.stage,
+            repaired=norm.repaired,
+            observed_value=exc.observed_value,
         ) from exc
-    nodes, depth = measure_json_complexity(norm.effective_body)
+    nodes, depth = measure_parsed_json_complexity(parsed)
     return norm, nodes, depth
 
 
@@ -323,6 +350,7 @@ class CsvBatchReader:
                         exc.field,
                         stage=exc.stage,
                         repaired=exc.repaired,
+                        observed_value=exc.observed_value,
                     )
         except (csv.Error, UnicodeError) as exc:
             raise TokenScopeError("UNREADABLE_CSV", "CSV encoding or quoting is invalid") from exc

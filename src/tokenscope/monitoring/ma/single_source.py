@@ -2,6 +2,7 @@
 
 import csv
 import io
+import logging
 from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
@@ -9,7 +10,7 @@ from typing import Any, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from tokenscope.domain import ModelId, ModelSettings
+from tokenscope.domain import ModelId, ModelSettings, check_model_mismatch_probe
 from tokenscope.errors import TokenScopeError
 from tokenscope.ingestion.csv_reader import (
     InvalidRow,
@@ -17,6 +18,8 @@ from tokenscope.ingestion.csv_reader import (
     validate_and_normalize_request,
 )
 from tokenscope.monitoring.ma.ingest import COLUMNS, connect, token_cell
+
+logger = logging.getLogger(__name__)
 
 HOUR_NS = 3600_000_000_000
 Text = str
@@ -196,6 +199,11 @@ def ingest_single_source(
     csv.field_size_limit(2**31 - 1)
     counts = {"pre": 0, "now": 0, "outside": 0, "unparseable": 0, "read": 0}
     role_index = {"pre": 0, "now": 0}
+    probe_limit = 1000
+    probe_rows = 0
+    probe_mismatches = 0
+    probe_observed: Counter[str] = Counter()
+    probe_checked = False
     from tokenscope.storage.content_store import BodyChunkWriter, body_storage_mode
 
     mode = body_storage_mode()
@@ -276,22 +284,47 @@ def ingest_single_source(
                             errors.append((field, "INVALID_ID"))
                     raw = values.get("request_input", "")
                     raw_ok = True
+                    probe_rows += 1
                     try:
                         norm, _, _ = validate_and_normalize_request(raw, settings)
                         raw = norm.effective_body
                     except InvalidRow as exc:
                         raw_ok = False
                         errors.append((exc.field, exc.code))
+                        if probe_rows <= probe_limit and exc.code == "MODEL_MISMATCH":
+                            probe_mismatches += 1
+                            if exc.observed_value:
+                                probe_observed[exc.observed_value] += 1
+                    if not probe_checked and probe_rows == probe_limit:
+                        probe_checked = True
+                        warn = check_model_mismatch_probe(
+                            probe_limit, probe_mismatches, dict(probe_observed), settings
+                        )
+                        if warn is not None:
+                            logger.warning("%s", warn["message"])
                     assigned = valid_uuid and spec_ok and req_ns is not None
                     candidate = (
                         assigned and ids_ok and raw_ok and times["model_handle_start_time"] is not None
                     )
-                    if chunk_writer is not None and candidate:
+                    if not candidate:
+                        # Rejected rows never inline GB-scale request_input into SQLite.
+                        c_file, c_off, c_len = (
+                            None,
+                            None,
+                            len(raw.encode("utf-8", errors="surrogatepass")),
+                        )
+                        inline_raw: str | None = None
+                        b_layout = "rejected_omitted_v1"
+                    elif chunk_writer is not None:
                         c_file, c_off, c_len = chunk_writer.append(raw)
                         inline_raw = ""
                         b_layout = "indexed_body_chunks_v1"
                     else:
-                        c_file, c_off, c_len = None, None, len(raw.encode("utf-8"))
+                        c_file, c_off, c_len = (
+                            None,
+                            None,
+                            len(raw.encode("utf-8", errors="surrogatepass")),
+                        )
                         inline_raw = raw
                         b_layout = "legacy_sqlite_inline"
                     db.execute(
@@ -331,6 +364,12 @@ def ingest_single_source(
                     )
                     if counts["read"] % 256 == 0:
                         db.commit()
+                if not probe_checked and probe_rows > 0:
+                    warn = check_model_mismatch_probe(
+                        probe_rows, probe_mismatches, dict(probe_observed), settings
+                    )
+                    if warn is not None:
+                        logger.warning("%s", warn["message"])
             except (csv.Error, UnicodeError) as exc:
                 raise TokenScopeError(
                     "MALFORMED_CSV", "MA CSV encoding or quoting invalid", 422

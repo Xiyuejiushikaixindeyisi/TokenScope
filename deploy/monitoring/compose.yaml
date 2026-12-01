@@ -12,6 +12,8 @@ services:
     pids_limit: 256
     tmpfs:
       - /tmp:size=536870912,mode=1777
+    environment:
+      SQLITE_TMPDIR: /state/.sqlite_tmp
     volumes:
       - type: bind
         source: ${TOKENSCOPE_INPUT_DIR:?Set an existing dedicated input directory}

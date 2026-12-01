@@ -2,8 +2,10 @@
 
 import fcntl
 import json
+import logging
 import os
 import sqlite3
+from collections import Counter
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
@@ -21,6 +23,7 @@ from tokenscope.domain import (
     RunSubmission,
     SettingsUpdate,
     capability,
+    check_model_mismatch_probe,
 )
 from tokenscope.errors import TokenScopeError
 from tokenscope.ingestion.csv_reader import CsvBatchReader, RequestRecord, RowIssue
@@ -33,6 +36,8 @@ from tokenscope.storage.content_store import (
     IndexedBodyChunkResolver,
     body_storage_mode,
 )
+
+logger = logging.getLogger(__name__)
 
 DB_VERSION = 3
 
@@ -104,6 +109,42 @@ class ControlStore:
                     "INSERT OR IGNORE INTO model_settings VALUES (?, ?, ?)",
                     (settings.model_id, settings.revision, settings.model_dump_json()),
                 )
+            # V5 -> V5.1 state compatibility: if an existing V5 state still holds the untouched
+            # revision=1 default for Qwen3.8-27B without Qwen-V3.8-27B-Core-200K, append revision=2
+            # while keeping immutable revision=1 intact for historical runs.
+            q38_row = db.execute(
+                "SELECT revision, settings_json FROM model_settings WHERE model_id=? "
+                "ORDER BY revision DESC LIMIT 1",
+                ("Qwen3.8-27B",),
+            ).fetchone()
+            if q38_row is not None and q38_row[0] == 1:
+                cur_q38 = ModelSettings.model_validate_json(q38_row[1])
+                if (
+                    cur_q38.model_aliases == ("qwen3.8-27b", "Qwen-V3.8-27B")
+                    and "Qwen-V3.8-27B-Core-200K" not in cur_q38.model_aliases
+                ):
+                    claimed_elsewhere = any(
+                        "Qwen-V3.8-27B-Core-200K"
+                        in {
+                            ModelSettings.model_validate_json(r[0]).model_id,
+                            *ModelSettings.model_validate_json(r[0]).model_aliases,
+                        }
+                        for r in db.execute(
+                            "SELECT settings_json FROM model_settings WHERE model_id!=?",
+                            ("Qwen3.8-27B",),
+                        )
+                    )
+                    if not claimed_elsewhere:
+                        upgraded = cur_q38.model_copy(
+                            update={
+                                "revision": 2,
+                                "model_aliases": DEFAULT_SETTINGS["Qwen3.8-27B"].model_aliases,
+                            }
+                        )
+                        db.execute(
+                            "INSERT OR IGNORE INTO model_settings VALUES (?, ?, ?)",
+                            (upgraded.model_id, upgraded.revision, upgraded.model_dump_json()),
+                        )
             publications.initialize(db)
             db.execute(f"PRAGMA user_version = {DB_VERSION}")
 
@@ -487,6 +528,12 @@ class RawRequestStore:
         rejected_stages = {"csv": 0, "syntax": 0, "schema": 0}
         repaired_ingested = 0
         repaired_rejected_schema = 0
+        probe_limit = 1000
+        probe_mismatches = 0
+        probe_observed: Counter[str] = Counter()
+        early_warnings: list[dict[str, Any]] = []
+        probe_checked = False
+        self.early_warnings: list[dict[str, Any]] = []
         chunk_writer = (
             BodyChunkWriter(self.bodies_dir)
             if self.body_mode == "indexed_body_chunks_v1"
@@ -500,6 +547,10 @@ class RawRequestStore:
                             read += 1
                             if isinstance(record, RowIssue):
                                 invalid += 1
+                                if read <= probe_limit and record.code == "MODEL_MISMATCH":
+                                    probe_mismatches += 1
+                                    if record.observed_value:
+                                        probe_observed[record.observed_value] += 1
                                 stage = (
                                     record.stage if record.stage in rejected_stages else "schema"
                                 )
@@ -575,6 +626,25 @@ class RawRequestStore:
                                         length_bytes,
                                     ),
                                 )
+                            if not probe_checked and read == probe_limit:
+                                probe_checked = True
+                                warning = check_model_mismatch_probe(
+                                    probe_limit,
+                                    probe_mismatches,
+                                    dict(probe_observed),
+                                    reader.settings,
+                                )
+                                if warning is not None:
+                                    early_warnings.append(warning)
+                                    logger.warning("%s", warning["message"])
+                if not probe_checked and read > 0:
+                    warning = check_model_mismatch_probe(
+                        read, probe_mismatches, dict(probe_observed), reader.settings
+                    )
+                    if warning is not None:
+                        early_warnings.append(warning)
+                        logger.warning("%s", warning["message"])
+                self.early_warnings = early_warnings
                 quality = Quality(
                     records_read=read,
                     valid_requests=valid,
@@ -585,6 +655,7 @@ class RawRequestStore:
                     "rejected_by_stage": rejected_stages,
                     "repaired_ingested": repaired_ingested,
                     "repaired_then_rejected_schema": repaired_rejected_schema,
+                    "early_warnings": early_warnings,
                 }
                 db.execute(
                     "UPDATE input_status SET complete=1,quality_json=?,provenance_json=?",

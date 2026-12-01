@@ -1,12 +1,32 @@
-"""Targeted lexical leading-zero JSON normalizer and complexity measurement (B0)."""
+"""Targeted lexical leading-zero JSON normalizer and complexity measurement (B0 / V5.1-A).
+
+Uses CPython's compiled C `_json` `raw_decode` + `scanstring` to parse root-level
+object members in a single pass: nested values (`messages`, `tools`, etc.) are decoded
+directly in C with zero Python per-character scanning, while root `temperature`/`top_p`
+missing-leading-zero decimals (`.digits`) are repaired in-place without a wasted
+first full-document failing `json.loads()`.
+"""
 
 import hashlib
 import json
+import math
+import re
 from dataclasses import dataclass
+from json.decoder import WHITESPACE, scanstring
 from typing import Any
 
 NORMALIZER_RULE_VERSION = "leading-zero-v1"
 REPAIRED_FIELDS = frozenset({"temperature", "top_p"})
+
+_LEADING_ZERO_DECIMAL_RE = re.compile(r"\.[0-9]+(?:[eE][+-]?[0-9]+)?")
+_WHITESPACE_CHARS = " \t\r\n"
+_COMPLEXITY_TOKEN_RE = re.compile(
+    r'"[^"\\]*(?:\\.[^"\\]*)*"'
+    r"|[{}[\]]"
+    r'|[^\s{}[\]:,"]+'
+    r'|"',
+    re.DOTALL,
+)
 
 
 def _reject_constant(value: str) -> None:
@@ -20,6 +40,12 @@ def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
             raise ValueError("Duplicate JSON key")
         result[key] = value
     return result
+
+
+_STRICT_DECODER = json.JSONDecoder(
+    parse_constant=_reject_constant,
+    object_pairs_hook=_unique_object,
+)
 
 
 @dataclass(frozen=True)
@@ -56,271 +82,222 @@ class NormalizationResult:
 
 
 def _strict_loads(raw: str) -> Any:
-    return json.loads(raw, parse_constant=_reject_constant, object_pairs_hook=_unique_object)
-
-
-def _scan_leading_zero_insertions(raw: str) -> list[tuple[int, str]]:
-    """Return sorted (char_index, field_name) insertions for root temperature/top_p `.digits`."""
-    insertions: list[tuple[int, str]] = []
-    n = len(raw)
-    i = 0
-    # Stack frames: ("{", state, current_key) or ("[", state, None)
-    # Object states: "key_or_end", "colon", "value", "comma_or_end"
-    # Array states: "value_or_end", "comma_or_end"
-    stack: list[list[Any]] = []
-    ws = " \t\r\n"
-
-    while i < n:
-        ch = raw[i]
-        if ch in ws:
-            i += 1
-            continue
-
-        if ch == '"':
-            # Scan JSON string literal strictly without mutating it.
-            start = i
-            i += 1
-            escaped = False
-            while i < n:
-                c = raw[i]
-                if escaped:
-                    escaped = False
-                elif c == "\\":
-                    escaped = True
-                elif c == '"':
-                    i += 1
-                    break
-                i += 1
-            else:
-                return []
-            if stack:
-                top = stack[-1]
-                if top[0] == "{":
-                    if top[1] == "key_or_end":
-                        try:
-                            key_text = json.loads(raw[start:i])
-                        except ValueError:
-                            return []
-                        top[1] = "colon"
-                        top[2] = key_text if isinstance(key_text, str) else None
-                    elif top[1] == "value":
-                        top[1] = "comma_or_end"
-                        top[2] = None
-                elif top[0] == "[" and top[1] == "value_or_end":
-                    top[1] = "comma_or_end"
-            continue
-
-        if ch == "{":
-            if stack:
-                top = stack[-1]
-                if top[0] == "{" and top[1] == "value":
-                    top[1] = "comma_or_end"
-                    top[2] = None
-                elif top[0] == "[" and top[1] == "value_or_end":
-                    top[1] = "comma_or_end"
-            stack.append(["{", "key_or_end", None])
-            i += 1
-            continue
-
-        if ch == "[":
-            if stack:
-                top = stack[-1]
-                if top[0] == "{" and top[1] == "value":
-                    top[1] = "comma_or_end"
-                    top[2] = None
-                elif top[0] == "[" and top[1] == "value_or_end":
-                    top[1] = "comma_or_end"
-            stack.append(["[", "value_or_end", None])
-            i += 1
-            continue
-
-        if ch == "}":
-            if not stack or stack[-1][0] != "{":
-                return []
-            stack.pop()
-            i += 1
-            continue
-
-        if ch == "]":
-            if not stack or stack[-1][0] != "[":
-                return []
-            stack.pop()
-            i += 1
-            continue
-
-        if ch == ":":
-            if not stack or stack[-1][0] != "{" or stack[-1][1] != "colon":
-                return []
-            stack[-1][1] = "value"
-            i += 1
-            continue
-
-        if ch == ",":
-            if not stack:
-                return []
-            top = stack[-1]
-            if top[0] == "{":
-                top[1] = "key_or_end"
-                top[2] = None
-            else:
-                top[1] = "value_or_end"
-            i += 1
-            continue
-
-        # Scalar value token (number, true, false, null, or malformed leading-zero decimal).
-        token_start = i
-        while i < n and raw[i] not in ws and raw[i] not in ",}]":
-            i += 1
-        token = raw[token_start:i]
-
-        if (
-            len(stack) == 1
-            and stack[0][0] == "{"
-            and stack[0][1] == "value"
-            and stack[0][2] in REPAIRED_FIELDS
-            and _is_leading_zero_positive_decimal(token)
-        ):
-            # Ensure next non-whitespace char is a valid JSON delimiter (',' or '}').
-            j = i
-            while j < n and raw[j] in ws:
-                j += 1
-            if j < n and raw[j] in ",}":
-                insertions.append((token_start, stack[0][2]))
-
-        if stack:
-            top = stack[-1]
-            if top[0] == "{" and top[1] == "value":
-                top[1] = "comma_or_end"
-                top[2] = None
-            elif top[0] == "[" and top[1] == "value_or_end":
-                top[1] = "comma_or_end"
-
-    return insertions
+    return _STRICT_DECODER.decode(raw)
 
 
 def _is_leading_zero_positive_decimal(token: str) -> bool:
     """Match strictly `.digits` with optional exponent `e/E[+-]?digits`; reject negatives."""
-    if len(token) < 2 or token[0] != ".":
-        return False
-    idx = 1
-    n = len(token)
-    digits = 0
-    while idx < n and "0" <= token[idx] <= "9":
-        digits += 1
-        idx += 1
-    if digits == 0:
-        return False
-    if idx == n:
-        return True
-    if token[idx] not in "eE":
-        return False
-    idx += 1
-    if idx < n and token[idx] in "+-":
-        idx += 1
-    exp_digits = 0
-    while idx < n and "0" <= token[idx] <= "9":
-        exp_digits += 1
-        idx += 1
-    return exp_digits > 0 and idx == n
+    return _LEADING_ZERO_DECIMAL_RE.fullmatch(token) is not None
 
 
-def normalize_leading_zero_json(raw: str) -> NormalizationResult:
-    """Repair only root-level `temperature`/`top_p` missing-leading-zero decimals.
+def _parse_root_object_with_leading_zero(
+    raw: str,
+) -> tuple[dict[str, Any], list[tuple[int, str]]]:
+    """Parse a root JSON object in one C-accelerated pass, capturing root `.digits` repairs.
 
-    Valid JSON passes through unchanged with zero lexical scanning overhead.
+    Raises ValueError / RecursionError on any syntax error, duplicate key, nonfinite number,
+    unclosed string, trailing garbage, or nested leading-zero decimal.
     """
-    raw_bytes = raw.encode("utf-8", errors="surrogatepass")
-    raw_sha = hashlib.sha256(raw_bytes).hexdigest()
-    try:
-        _strict_loads(raw)
-        return NormalizationResult(
-            effective_body=raw,
-            raw_sha256=raw_sha,
-            effective_sha256=raw_sha,
-            repaired=False,
-            rule_version=None,
-            patches=(),
-        )
-    except (ValueError, RecursionError):
-        pass
+    n = len(raw)
+    ws_match = WHITESPACE.match
+    pos = ws_match(raw, 0).end()  # type: ignore[union-attr]
+    if pos >= n or raw[pos] != "{":
+        raise ValueError("Not a JSON object")
+    pos = ws_match(raw, pos + 1).end()  # type: ignore[union-attr]
 
-    insertions = _scan_leading_zero_insertions(raw)
+    result: dict[str, Any] = {}
+    insertions: list[tuple[int, str]] = []
+
+    if pos < n and raw[pos] == "}":
+        end_pos = ws_match(raw, pos + 1).end()  # type: ignore[union-attr]
+        if end_pos != n:
+            raise ValueError("Extra data")
+        return result, insertions
+
+    raw_decode = _STRICT_DECODER.raw_decode
+    lz_match = _LEADING_ZERO_DECIMAL_RE.match
+
+    while True:
+        if pos >= n or raw[pos] != '"':
+            raise ValueError("Expecting property name enclosed in double quotes")
+        key, pos = scanstring(raw, pos + 1, True)
+        if key in result:
+            raise ValueError("Duplicate JSON key")
+        pos = ws_match(raw, pos).end()  # type: ignore[union-attr]
+        if pos >= n or raw[pos] != ":":
+            raise ValueError("Expecting ':' delimiter")
+        pos = ws_match(raw, pos + 1).end()  # type: ignore[union-attr]
+        if pos >= n:
+            raise ValueError("Expecting value")
+
+        if raw[pos] == "." and key in REPAIRED_FIELDS:
+            m = lz_match(raw, pos)
+            if m is None:
+                raise ValueError("Invalid leading-zero decimal")
+            end = m.end()
+            next_pos = ws_match(raw, end).end()  # type: ignore[union-attr]
+            if next_pos >= n or raw[next_pos] not in ",}":
+                raise ValueError("Expecting ',' or '}' delimiter")
+            val = float("0" + raw[pos:end])
+            if not math.isfinite(val):
+                raise ValueError("Nonfinite JSON value")
+            insertions.append((pos, key))
+            result[key] = val
+            pos = next_pos
+        else:
+            val, pos = raw_decode(raw, pos)
+            result[key] = val
+            pos = ws_match(raw, pos).end()  # type: ignore[union-attr]
+
+        if pos >= n:
+            raise ValueError("Unterminated JSON object")
+        ch = raw[pos]
+        if ch == ",":
+            pos = ws_match(raw, pos + 1).end()  # type: ignore[union-attr]
+            continue
+        if ch == "}":
+            end_pos = ws_match(raw, pos + 1).end()  # type: ignore[union-attr]
+            if end_pos != n:
+                raise ValueError("Extra data")
+            return result, insertions
+        raise ValueError("Expecting ',' or '}' delimiter")
+
+
+def _scan_leading_zero_insertions(raw: str) -> list[tuple[int, str]]:
+    """Return sorted (char_index, field_name) insertions for root temperature/top_p `.digits`."""
+    try:
+        _, insertions = _parse_root_object_with_leading_zero(raw)
+        return insertions
+    except (ValueError, RecursionError):
+        return []
+
+
+def normalize_and_parse_leading_zero_json(raw: str) -> tuple[NormalizationResult, Any | None]:
+    """Repair root `temperature`/`top_p` missing-leading-zero decimals and return parsed object.
+
+    Single-pass C-accelerated path:
+    - Parses root object via C `raw_decode` + `scanstring` in ONE pass (no wasted failing
+      `json.loads()` on 99.95% leading-zero payloads, and no second parse after patching).
+    - Computes raw_sha256 and effective_sha256 in a single UTF-8 encoding pass over segments.
+    """
+    parsed: Any | None = None
+    insertions: list[tuple[int, str]] = []
+    try:
+        parsed, insertions = _parse_root_object_with_leading_zero(raw)
+    except (ValueError, RecursionError):
+        # Could be valid non-object JSON (e.g. array/primitive) or genuinely invalid JSON.
+        try:
+            parsed = _strict_loads(raw)
+        except (ValueError, RecursionError):
+            parsed = None
+        insertions = []
+
     if not insertions:
-        return NormalizationResult(
-            effective_body=raw,
-            raw_sha256=raw_sha,
-            effective_sha256=raw_sha,
-            repaired=False,
-            rule_version=None,
-            patches=(),
+        raw_sha = hashlib.sha256(raw.encode("utf-8", errors="surrogatepass")).hexdigest()
+        return (
+            NormalizationResult(
+                effective_body=raw,
+                raw_sha256=raw_sha,
+                effective_sha256=raw_sha,
+                repaired=False,
+                rule_version=None,
+                patches=(),
+            ),
+            parsed,
         )
 
     pieces: list[str] = []
     patches: list[NormalizationPatch] = []
+    raw_hasher = hashlib.sha256()
+    eff_hasher = hashlib.sha256()
     prev = 0
     utf8_cursor = 0
     for pos, field_name in insertions:
         segment = raw[prev:pos]
-        utf8_cursor += len(segment.encode("utf-8", errors="surrogatepass"))
+        seg_bytes = segment.encode("utf-8", errors="surrogatepass")
+        raw_hasher.update(seg_bytes)
+        eff_hasher.update(seg_bytes)
+        eff_hasher.update(b"0")
+        utf8_cursor += len(seg_bytes)
         patches.append(NormalizationPatch(field_path=f"/{field_name}", utf8_offset=utf8_cursor))
         pieces.append(segment)
         pieces.append("0")
         prev = pos
-    pieces.append(raw[prev:])
+    tail = raw[prev:]
+    tail_bytes = tail.encode("utf-8", errors="surrogatepass")
+    raw_hasher.update(tail_bytes)
+    eff_hasher.update(tail_bytes)
+    pieces.append(tail)
     candidate = "".join(pieces)
 
-    try:
-        _strict_loads(candidate)
-    except (ValueError, RecursionError):
-        return NormalizationResult(
-            effective_body=raw,
-            raw_sha256=raw_sha,
-            effective_sha256=raw_sha,
-            repaired=False,
-            rule_version=None,
-            patches=(),
-        )
-
-    effective_sha = hashlib.sha256(candidate.encode("utf-8", errors="surrogatepass")).hexdigest()
-    return NormalizationResult(
-        effective_body=candidate,
-        raw_sha256=raw_sha,
-        effective_sha256=effective_sha,
-        repaired=True,
-        rule_version=NORMALIZER_RULE_VERSION,
-        patches=tuple(patches),
+    return (
+        NormalizationResult(
+            effective_body=candidate,
+            raw_sha256=raw_hasher.hexdigest(),
+            effective_sha256=eff_hasher.hexdigest(),
+            repaired=True,
+            rule_version=NORMALIZER_RULE_VERSION,
+            patches=tuple(patches),
+        ),
+        parsed,
     )
+
+
+def normalize_leading_zero_json(raw: str) -> NormalizationResult:
+    """Repair only root-level `temperature`/`top_p` missing-leading-zero decimals."""
+    result, _ = normalize_and_parse_leading_zero_json(raw)
+    return result
 
 
 def measure_json_complexity(raw: str) -> tuple[int, int]:
     """Count lexical JSON nodes and max nesting depth identically to runtime_v3.guard_json."""
     depth = max_depth = nodes = 0
-    quoted = escaped = scalar = False
-    for character in raw:
-        if quoted:
-            if escaped:
-                escaped = False
-            elif character == "\\":
-                escaped = True
-            elif character == '"':
-                quoted = False
-            continue
-        if character == '"':
-            quoted, scalar = True, False
-            nodes += 1
-        elif character in "[{":
+    for m in _COMPLEXITY_TOKEN_RE.finditer(raw):
+        start = m.start()
+        ch = raw[start]
+        if ch == "[" or ch == "{":
             depth += 1
             if depth > max_depth:
                 max_depth = depth
             nodes += 1
-            scalar = False
-        elif character in "]}":
+        elif ch == "]" or ch == "}":
             depth -= 1
-            scalar = False
-        elif character in ",: \t\r\n":
-            scalar = False
-        elif not scalar:
-            scalar = True
+        elif ch == '"' and m.end() - start == 1:
+            nodes += 1
+            break
+        else:
+            nodes += 1
+    return nodes, max_depth
+
+
+def measure_parsed_json_complexity(parsed: Any) -> tuple[int, int]:
+    """Count exact JSON nodes & max depth directly from parsed Python object (zero text scan)."""
+    nodes = 0
+    max_depth = 0
+    stack: list[tuple[Any, int]] = [(parsed, 0)]
+    while stack:
+        value, depth = stack.pop()
+        if isinstance(value, dict):
+            next_depth = depth + 1
+            if next_depth > max_depth:
+                max_depth = next_depth
+            nodes += 1 + len(value)
+            for v in value.values():
+                if isinstance(v, (dict, list)):
+                    stack.append((v, next_depth))
+                else:
+                    nodes += 1
+        elif isinstance(value, list):
+            next_depth = depth + 1
+            if next_depth > max_depth:
+                max_depth = next_depth
+            nodes += 1
+            for item in value:
+                if isinstance(item, (dict, list)):
+                    stack.append((item, next_depth))
+                else:
+                    nodes += 1
+        else:
             nodes += 1
     return nodes, max_depth
 

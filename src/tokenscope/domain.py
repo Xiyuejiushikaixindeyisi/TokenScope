@@ -181,7 +181,7 @@ DEFAULT_SETTINGS: dict[str, ModelSettings] = {
         mtp=False,
         block_size=896,
         cache_mode="full_block_approximation",
-        model_aliases=("qwen3.8-27b", "Qwen-V3.8-27B"),
+        model_aliases=("qwen3.8-27b", "Qwen-V3.8-27B", "Qwen-V3.8-27B-Core-200K"),
     ),
     "Qwen3.8-Flash-Next": ModelSettings(
         model_id="Qwen3.8-Flash-Next",
@@ -247,6 +247,40 @@ class Quality(StrictModel):
     valid_requests: NonnegativeInt = 0
     skipped_rows: NonnegativeInt = 0
     duplicate_hash_id_rows: NonnegativeInt = 0
+
+
+def check_model_mismatch_probe(
+    probe_rows: int,
+    mismatch_count: int,
+    observed_models: dict[str, int],
+    settings: ModelSettings,
+    *,
+    threshold: float = 0.90,
+) -> dict[str, Any] | None:
+    """Return a structured early warning when >threshold of probed rows hit MODEL_MISMATCH."""
+    if probe_rows <= 0:
+        return None
+    ratio = mismatch_count / probe_rows
+    if ratio <= threshold:
+        return None
+    top_observed = dict(
+        sorted(observed_models.items(), key=lambda kv: (-kv[1], kv[0]))[:10]
+    )
+    observed_summary = ", ".join(list(top_observed)[:5]) or "<unknown>"
+    return {
+        "code": "HIGH_MODEL_MISMATCH_RATIO",
+        "model_id": settings.model_id,
+        "expected_aliases": [settings.model_id, *settings.model_aliases],
+        "probe_rows": probe_rows,
+        "mismatch_count": mismatch_count,
+        "mismatch_ratio": round(ratio, 6),
+        "observed_models": top_observed,
+        "message": (
+            f"High MODEL_MISMATCH ratio ({mismatch_count}/{probe_rows} = {ratio:.1%}) "
+            f"for model_id={settings.model_id}; observed model names: {observed_summary}. "
+            "Check model_id selection or model_aliases."
+        ),
+    }
 
     @model_validator(mode="after")
     def conserve(self) -> "Quality":

@@ -11,7 +11,22 @@
 - 当前产出：B0–B4 后端实现与 17 项专项单测、F0 前端实现与 369 项 Vitest/构建产物、`A0_LOCAL_ACCEPTANCE_20261130.md`、三份固定个人操作 prompt、D0 技术审查报告、开发方案 R2、D1 协议冻结规范（`v5-opt-d1-frozen-1.0.0`）与 `contracts-d1/`。
 - 副本维护`docs/tasks/product-v5/product-optimization/`内产品方案与本记忆，并在获准批次内完成本机源码/前端实现与验收；不维护KV cache主线、不接管V4.1、未改统一 HTML、未修改共享全局文件（`SESSIONS.md`/`CURRENT.md`/`product-v5/ENTRY.md`），未打包镜像或推远端。
 
-## 当前：2026-11-30 打包审查 Stage B.3 `#/users` 质量溯源 422 缺陷修复并推送 `origin/main`
+## 当前：2026-12-01 V5.1-A + V5.1-C 开发、100 MB 红队基准测试与第一顺位 `origin/main` 推送
+
+- **依据**：按用户 2026-12-01 决策 1/2/3 与 [HANDOFF_V51_DEVELOPMENT_20261201.md](../../docs/tasks/delivery/HANDOFF_V51_DEVELOPMENT_20261201.md) 第一顺位完成 V5.1-A + V5.1-C（严格零冲突，未修改 `kv_workbench/`、`models/`、`env/encoding-assets.lock.json`、`docs/contracts/kv-workbench/`、`apps/viewer/src/features/kv/`、`docs/huawei/`、`docs/tasks/delivery/` 及共享全局文件）。
+- **V5.1-A（基础可靠性与 20 GB 导入性能）**：
+  1. `src/tokenscope/domain.py` + `src/tokenscope/monitoring/storage.py`：将 `"Qwen-V3.8-27B-Core-200K"` 正式纳入 `Qwen3.8-27B` `model_aliases`（已核查其余 7 模型现网服务名）；并在 `ControlStore._initialize()` 中增加 V5 → V5.1 `control.sqlite3` 只读兼容升级（对未定制的旧 `revision=1` 自动追加 `revision=2`，保留不可变 `revision=1`，确保华为 `$JOB/state` 原封复用立即可识别 Q38）；在 `csv_reader.py` / `storage.py` / `service.py` / `ma/{single_source,ingest}.py` 增加首批 1,000 行 `>90% MODEL_MISMATCH` 结构化快速告警（`HIGH_MODEL_MISMATCH_RATIO` + 观测模型名 Top 列表）。
+  2. `src/tokenscope/monitoring/ma/single_source.py` & `ma/ingest.py`：修复 `candidate=False` 拒收行落入 `else:` 将 GB 级 `request_input` inline 写入 SQLite 缺陷（改为 `request_input=NULL`、`body_layout='rejected_omitted_v1'`，保留 `body_length_bytes` 与 `issues` 溯源，100% 兼容 V5 `legacy_sqlite_inline` 只读）。
+  3. `deploy/monitoring/compose.yaml` + `src/tokenscope/resources.py` + `monitoring/service.py`：配置 `SQLITE_TMPDIR=/state/.sqlite_tmp` 并在服务初始化时自动创建可写目录，根除 SQLite 临时排序打爆 `512m` `/tmp` tmpfs。
+  4. `src/tokenscope/ingestion/normalizer.py` + `csv_reader.py`：改用 CPython 编译 C 扩展 `json.JSONDecoder.raw_decode` + `scanstring` 单遍解析根对象并就地修复根级 `temperature`/`top_p` 缺前导零，单遍双 SHA256 与对象级 `measure_parsed_json_complexity`；**实测 105.66 MB JSON / 109.94 MB 全补零 CSV 基准（对比 `be1951b` 原版）**：
+     - `_scan_leading_zero_insertions`：`27.32 MB/s` → **`764.11 MB/s`**（**27.97×**）
+     - `normalize_leading_zero_json`：`23.97 MB/s` → **`441.05 MB/s`**（**18.40×**，远超 ≥10× & ≥20 MB/s 门禁，输出与原版 100% 字节一致）
+     - `validate_and_normalize_request`（含全校验与复杂度）：`15.39 MB/s` → **`289.96 MB/s`**（**18.84×**）
+- **V5.1-C（独立离线流式预处理 CLI：`tokenscope ingest-prepare`）**：
+  - 新增 `src/tokenscope/ingest_prepare/{__init__.py,prepare.py}` 并接入 `src/tokenscope/cli.py`（独立运行，无需 `--input-root`/`--state-root`）；支持 `--mode <user|ma_single|ma_pair>`、`--model`、`--column-map`（严禁静默猜列，缺列立报检测表头）、`--timezone`（严禁静默猜时区）、`--split-window-seconds`、`--empty-completion-policy <zero|drop|keep>`；输出标准 CSV、逐行 `row_lineage.csv`、1 页式 `data_reality_card.json` & `.md`（含原始/产物双 SHA256）。
+  - 独立子进程流式实测 109.94 MB CSV：耗时 **2.20 s（50.07 MB/s）**，真实峰值 RSS **139.79 MiB**（`< 512 MiB`）。
+
+## 历史：2026-11-30 打包审查 Stage B.3 `#/users` 质量溯源 422 缺陷修复并推送 `origin/main`
 
 - **问题根因**（源自打包线 `95d583b5-1cc1-440d-9947-3224eaf99eab` 在 `c290ee9` 容器浏览器实测）：`apps/viewer/src/features/v2/UserMonitor.tsx` 中 `loadQualityProvenance()` 仅传 `{ appid }` 未传 `scope`，触发后端冻结 2.2.0 校验 `scope="file" and appid is not None` 返回 HTTP 422。
 - **修复口径**（严格遵循 D1 契约，后端零改动）：

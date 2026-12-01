@@ -24,6 +24,7 @@ from tokenscope.monitoring.statistics import LENGTHS, WIDTHS
 from tokenscope.monitoring.storage import ControlStore, RawRequestStore
 from tokenscope.monitoring.views import MonitoringViewService
 from tokenscope.paths import InputRoot
+from tokenscope.resources import ensure_sqlite_tmpdir
 
 
 class MonitoringService:
@@ -38,6 +39,7 @@ class MonitoringService:
     ) -> None:
         self.inputs = InputRoot(input_root)
         self.state_root = state_root.resolve()
+        ensure_sqlite_tmpdir(self.state_root)
         self.control = ControlStore(self.state_root / "control.sqlite3")
         self.publications = PublicationRepository(self.control)
         self.assets = AssetRegistry(asset_root or Path(__file__).resolve().parents[3])
@@ -279,6 +281,7 @@ class MonitoringService:
             "input_sha256": checksum,
             "settings_revision": settings.revision,
             "quality": quality.model_dump(),
+            "early_warnings": store.early_warnings,
             "elapsed_seconds": time.monotonic() - started,
             "token_metrics": None,
         }

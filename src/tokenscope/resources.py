@@ -29,6 +29,23 @@ def configure_process(cpu_budget: int) -> None:
         os.sched_setaffinity(0, available[:cpu_budget])
 
 
+def ensure_sqlite_tmpdir(state_root: Path | None = None) -> Path | None:
+    """Ensure SQLITE_TMPDIR points to a writable directory outside small /tmp tmpfs."""
+    raw = os.environ.get("SQLITE_TMPDIR", "").strip()
+    if raw:
+        target = Path(raw)
+    elif state_root is not None:
+        target = state_root / ".sqlite_tmp"
+        os.environ["SQLITE_TMPDIR"] = str(target)
+    else:
+        return None
+    try:
+        target.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        return None
+    return target
+
+
 def _read_int(path: Path) -> int | None:
     try:
         text = path.read_text(encoding="utf-8").strip()
