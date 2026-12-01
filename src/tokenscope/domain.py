@@ -248,6 +248,14 @@ class Quality(StrictModel):
     skipped_rows: NonnegativeInt = 0
     duplicate_hash_id_rows: NonnegativeInt = 0
 
+    @model_validator(mode="after")
+    def conserve(self) -> "Quality":
+        if self.records_read != self.valid_requests + self.skipped_rows:
+            raise ValueError("quality counts do not conserve records")
+        if self.duplicate_hash_id_rows > self.valid_requests:
+            raise ValueError("duplicate rows are a subset of valid requests")
+        return self
+
 
 def check_model_mismatch_probe(
     probe_rows: int,
@@ -255,6 +263,7 @@ def check_model_mismatch_probe(
     observed_models: dict[str, int],
     settings: ModelSettings,
     *,
+    extra_aliases: tuple[str, ...] = (),
     threshold: float = 0.90,
 ) -> dict[str, Any] | None:
     """Return a structured early warning when >threshold of probed rows hit MODEL_MISMATCH."""
@@ -263,32 +272,36 @@ def check_model_mismatch_probe(
     ratio = mismatch_count / probe_rows
     if ratio <= threshold:
         return None
+    expected_aliases = list(dict.fromkeys([settings.model_id, *settings.model_aliases, *extra_aliases]))
+    allowed = set(expected_aliases)
     top_observed = dict(
         sorted(observed_models.items(), key=lambda kv: (-kv[1], kv[0]))[:10]
     )
-    observed_summary = ", ".join(list(top_observed)[:5]) or "<unknown>"
+    unmatched_observed = [name for name in top_observed if name not in allowed]
+    observed_summary = ", ".join(unmatched_observed[:5] or list(top_observed)[:5]) or "<unknown>"
+    remediation_endpoint = f"PUT /monitoring/models/{settings.model_id}/settings"
+    remediation_hint = (
+        f"若确认同模型规格，请先 GET /monitoring/models/{settings.model_id}/settings "
+        f"读取当前 revision 与已有 model_aliases，合并追加新别名后再 {remediation_endpoint}"
+        "（避免全量覆盖误删旧别名）。"
+    )
     return {
         "code": "HIGH_MODEL_MISMATCH_RATIO",
         "model_id": settings.model_id,
-        "expected_aliases": [settings.model_id, *settings.model_aliases],
+        "expected_aliases": expected_aliases,
         "probe_rows": probe_rows,
         "mismatch_count": mismatch_count,
         "mismatch_ratio": round(ratio, 6),
         "observed_models": top_observed,
+        "unmatched_observed_models": unmatched_observed,
+        "remediation_endpoint": remediation_endpoint,
+        "remediation_hint": remediation_hint,
         "message": (
             f"High MODEL_MISMATCH ratio ({mismatch_count}/{probe_rows} = {ratio:.1%}) "
-            f"for model_id={settings.model_id}; observed model names: {observed_summary}. "
-            "Check model_id selection or model_aliases."
+            f"for model_id={settings.model_id}; unmatched observed model names: {observed_summary}. "
+            f"{remediation_hint}"
         ),
     }
-
-    @model_validator(mode="after")
-    def conserve(self) -> "Quality":
-        if self.records_read != self.valid_requests + self.skipped_rows:
-            raise ValueError("quality counts do not conserve records")
-        if self.duplicate_hash_id_rows > self.valid_requests:
-            raise ValueError("duplicate rows are a subset of valid requests")
-        return self
 
 
 class RunState(StrictModel):

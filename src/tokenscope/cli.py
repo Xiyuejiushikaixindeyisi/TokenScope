@@ -46,6 +46,12 @@ def main(argv: list[str] | None = None) -> int:
         choices=("zero", "drop", "keep"),
         default="keep",
     )
+    prep.add_argument(
+        "--extra-alias",
+        action="append",
+        default=[],
+        help="Additional exact model alias to allow alongside model defaults (repeatable)",
+    )
     for name in ("version", "models", "ready", "schema", "work-once"):
         subcommands.add_parser(name)
     settings = subcommands.add_parser("settings")
@@ -108,6 +114,7 @@ def main(argv: list[str] | None = None) -> int:
                     timezone_name=args.timezone,
                     split_window_seconds=args.split_window_seconds,
                     empty_completion_policy=args.empty_completion_policy,
+                    extra_aliases=tuple(args.extra_alias),
                 )
             )
             print(json.dumps(card, ensure_ascii=False, sort_keys=True))

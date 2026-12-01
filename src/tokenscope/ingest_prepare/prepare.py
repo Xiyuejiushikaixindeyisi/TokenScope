@@ -74,6 +74,7 @@ class PrepareConfig:
     timezone_name: str = "UTC"
     split_window_seconds: int | None = None
     empty_completion_policy: EmptyCompletionPolicy = "keep"
+    extra_aliases: tuple[str, ...] = ()
 
 
 class _HashingBinaryReader(io.RawIOBase):
@@ -332,9 +333,24 @@ def _render_reality_card_md(card: dict[str, Any]) -> str:
         if card["model_alias_match_rate"] is not None
         else "N/A (no --model specified)"
     )
+    extra_aliases_md = (
+        ", ".join(f"`{a}`" for a in card["extra_aliases"]) if card.get("extra_aliases") else "None"
+    )
+    unmatched_md = (
+        ", ".join(f"`{m}`" for m in card["unmatched_observed_models"])
+        if card.get("unmatched_observed_models")
+        else "None"
+    )
+    remediation_row = ""
+    if card.get("unmatched_observed_models") and card.get("remediation_endpoint"):
+        remediation_row = (
+            f"| Alias remediation (`{card['remediation_endpoint']}`) | "
+            f"{card['remediation_hint']} |\n"
+        )
     return (
         f"# Data Reality Card (`tokenscope ingest-prepare`)\n\n"
         f"- **Mode**: `{card['mode']}` · **Model**: `{card['model_id'] or 'unspecified'}` · "
+        f"**Extra aliases**: {extra_aliases_md} · "
         f"**Timezone**: `{card['timezone']}` · **Empty completion policy**: `{card['empty_completion_policy']}`\n"
         f"- **Input**: `{card['input_path']}` ({card['input_bytes']:,} B) · "
         f"**Input SHA256**: `{card['input_sha256']}`\n"
@@ -351,6 +367,8 @@ def _render_reality_card_md(card: dict[str, Any]) -> str:
         f"| --- | --- |\n"
         f"| Observed `request_input.model` | {models_top} |\n"
         f"| Alias match rate | {match_rate} |\n"
+        f"| Unmatched `request_input.model` | {unmatched_md} |\n"
+        f"{remediation_row}"
         f"| `leading-zero-v1` repaired | {card['normalization']['repaired_rows']:,} "
         f"({card['normalization']['repair_rate']:.2%}) |\n"
         f"| Empty `completion_tokens` | {card['empty_field_counts'].get('completion_tokens', 0):,} "
@@ -381,8 +399,22 @@ def prepare_csv(config: PrepareConfig) -> dict[str, Any]:
             f"Unsupported empty_completion_policy: {config.empty_completion_policy}",
             422,
         )
+    cleaned_extra_aliases: list[str] = []
+    for raw_alias in config.extra_aliases:
+        alias = raw_alias.strip()
+        if not alias:
+            raise TokenScopeError(
+                "INVALID_EXTRA_ALIAS",
+                "--extra-alias values must be non-empty exact model names",
+                422,
+            )
+        if alias not in cleaned_extra_aliases:
+            cleaned_extra_aliases.append(alias)
+    extra_aliases_tuple = tuple(cleaned_extra_aliases)
+
     settings: ModelSettings | None = None
     allowed_models: set[str] | None = None
+    allowed_aliases_ordered: list[str] | None = None
     if config.model_id is not None:
         if config.model_id not in DEFAULT_SETTINGS:
             raise TokenScopeError(
@@ -391,7 +423,16 @@ def prepare_csv(config: PrepareConfig) -> dict[str, Any]:
                 422,
             )
         settings = DEFAULT_SETTINGS[config.model_id]
-        allowed_models = {settings.model_id, *settings.model_aliases}
+        allowed_aliases_ordered = list(
+            dict.fromkeys([settings.model_id, *settings.model_aliases, *extra_aliases_tuple])
+        )
+        allowed_models = set(allowed_aliases_ordered)
+    elif extra_aliases_tuple:
+        raise TokenScopeError(
+            "INVALID_REQUEST",
+            "--extra-alias requires --model to be specified",
+            422,
+        )
 
     default_tz = resolve_timezone(config.timezone_name)
     col_map = dict(config.column_map or {})
@@ -611,7 +652,11 @@ def prepare_csv(config: PrepareConfig) -> dict[str, Any]:
                     if settings is not None and not probe_checked and total_rows_read == probe_limit:
                         probe_checked = True
                         warn = check_model_mismatch_probe(
-                            probe_limit, probe_mismatches, dict(probe_observed), settings
+                            probe_limit,
+                            probe_mismatches,
+                            dict(probe_observed),
+                            settings,
+                            extra_aliases=extra_aliases_tuple,
                         )
                         if warn is not None:
                             early_warnings.append(warn)
@@ -671,12 +716,32 @@ def prepare_csv(config: PrepareConfig) -> dict[str, Any]:
 
     if settings is not None and not probe_checked and total_rows_read > 0:
         warn = check_model_mismatch_probe(
-            total_rows_read, probe_mismatches, dict(probe_observed), settings
+            total_rows_read,
+            probe_mismatches,
+            dict(probe_observed),
+            settings,
+            extra_aliases=extra_aliases_tuple,
         )
         if warn is not None:
             early_warnings.append(warn)
 
     peak_rss_bytes = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
+    observed_top = dict(model_names_observed.most_common(20))
+    unmatched_observed_models = (
+        [name for name in observed_top if name not in allowed_models]
+        if allowed_models is not None
+        else []
+    )
+    remediation_endpoint = (
+        f"PUT /monitoring/models/{settings.model_id}/settings" if settings is not None else None
+    )
+    remediation_hint = (
+        f"若确认同模型规格，请先 GET /monitoring/models/{settings.model_id}/settings "
+        f"读取当前 revision 与已有 model_aliases，合并追加新别名后再 {remediation_endpoint}"
+        "（避免全量覆盖误删旧别名）。"
+        if settings is not None and unmatched_observed_models
+        else None
+    )
     outputs = [
         {
             "key": k,
@@ -691,6 +756,8 @@ def prepare_csv(config: PrepareConfig) -> dict[str, Any]:
         "schema_version": "data-reality-card-1",
         "mode": config.mode,
         "model_id": config.model_id,
+        "extra_aliases": list(extra_aliases_tuple),
+        "allowed_model_aliases": allowed_aliases_ordered,
         "timezone": config.timezone_name,
         "empty_completion_policy": config.empty_completion_policy,
         "column_map": col_map,
@@ -703,7 +770,10 @@ def prepare_csv(config: PrepareConfig) -> dict[str, Any]:
         "total_rows_read": total_rows_read,
         "written_rows": written_rows,
         "dropped_rows": dropped_rows,
-        "model_names_observed": dict(model_names_observed.most_common(20)),
+        "model_names_observed": observed_top,
+        "unmatched_observed_models": unmatched_observed_models,
+        "remediation_endpoint": remediation_endpoint,
+        "remediation_hint": remediation_hint,
         "model_alias_match_count": model_match_count if allowed_models is not None else None,
         "model_alias_checked_count": model_checked_count if allowed_models is not None else None,
         "model_alias_match_rate": (

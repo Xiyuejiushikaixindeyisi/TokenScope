@@ -192,3 +192,92 @@ def test_ingest_prepare_cli_ma_pair_split_and_invalid_timezone(
     assert rc_bad == 2
     err = json.loads(capsys.readouterr().out)
     assert err["error"]["code"] == "INVALID_TIMEZONE"
+
+
+def test_ingest_prepare_extra_alias_exact_match_and_remediation_guidance(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    body_64k = '{"model":"Qwen-V3.8-27B-64K","messages":[{"role":"user","content":"a"}]}'.replace('"', '""')
+    body_128k = '{"model":"Qwen-V3.8-27B-128K","messages":[{"role":"user","content":"b"}]}'.replace('"', '""')
+    raw_csv = tmp_path / "q38_multi_suffix.csv"
+    raw_csv.write_text(
+        "hash_id,appid,model_handle_start_time,completion_tokens,request_input\n"
+        f'h1,app1,2026-12-01T08:00:00Z,5,"{body_64k}"\n'
+        f'h2,app1,2026-12-01T08:01:00Z,6,"{body_128k}"\n',
+        encoding="utf-8",
+    )
+
+    # 1. Without --extra-alias: emits unmatched_observed_models & GET-merge-PUT remediation
+    out_unmatched = tmp_path / "out_unmatched"
+    card_unmatched = prepare_csv(
+        PrepareConfig(
+            input_path=raw_csv,
+            output_dir=out_unmatched,
+            mode="user",
+            model_id="Qwen3.8-27B",
+        )
+    )
+    assert card_unmatched["model_alias_match_rate"] == 0.0
+    assert set(card_unmatched["unmatched_observed_models"]) == {
+        "Qwen-V3.8-27B-64K",
+        "Qwen-V3.8-27B-128K",
+    }
+    assert card_unmatched["remediation_endpoint"] == "PUT /monitoring/models/Qwen3.8-27B/settings"
+    assert "GET" in card_unmatched["remediation_hint"]
+    assert "revision" in card_unmatched["remediation_hint"]
+    md_text = (out_unmatched / "data_reality_card.md").read_text(encoding="utf-8")
+    assert "PUT /monitoring/models/Qwen3.8-27B/settings" in md_text
+    assert "Qwen-V3.8-27B-64K" in md_text
+
+    # 2. Wildcard string passed as --extra-alias MUST NOT fuzzy-match (exact equality only)
+    card_wild = prepare_csv(
+        PrepareConfig(
+            input_path=raw_csv,
+            output_dir=tmp_path / "out_wild",
+            mode="user",
+            model_id="Qwen3.8-27B",
+            extra_aliases=("Qwen-V3.8-27B-*",),
+        )
+    )
+    assert card_wild["model_alias_match_rate"] == 0.0
+    assert len(card_wild["unmatched_observed_models"]) == 2
+
+    # 3. CLI repeatable --extra-alias merges exact aliases and records them in data_reality_card.json
+    out_exact = tmp_path / "out_exact"
+    rc = cli_main(
+        [
+            "ingest-prepare",
+            "--input",
+            str(raw_csv),
+            "--output-dir",
+            str(out_exact),
+            "--mode",
+            "user",
+            "--model",
+            "Qwen3.8-27B",
+            "--extra-alias",
+            "Qwen-V3.8-27B-64K",
+            "--extra-alias",
+            "Qwen-V3.8-27B-128K",
+        ]
+    )
+    assert rc == 0
+    card_exact = json.loads(capsys.readouterr().out)
+    assert card_exact["model_alias_match_rate"] == 1.0
+    assert card_exact["extra_aliases"] == ["Qwen-V3.8-27B-64K", "Qwen-V3.8-27B-128K"]
+    assert "Qwen-V3.8-27B-64K" in card_exact["allowed_model_aliases"]
+    assert "Qwen-V3.8-27B-Core-200K" in card_exact["allowed_model_aliases"]
+    assert card_exact["unmatched_observed_models"] == []
+    assert card_exact["early_warnings"] == []
+
+    # 4. --extra-alias without --model fails fast
+    with pytest.raises(TokenScopeError) as exc_info:
+        prepare_csv(
+            PrepareConfig(
+                input_path=raw_csv,
+                output_dir=tmp_path / "out_no_model",
+                mode="user",
+                extra_aliases=("Qwen-V3.8-27B-64K",),
+            )
+        )
+    assert exc_info.value.code == "INVALID_REQUEST"

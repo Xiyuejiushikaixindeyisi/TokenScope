@@ -8,8 +8,15 @@ import os
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
-from tokenscope.domain import DEFAULT_SETTINGS, ModelSettings, RunSubmission
+from tokenscope.domain import (
+    DEFAULT_SETTINGS,
+    ModelSettings,
+    Quality,
+    RunSubmission,
+    check_model_mismatch_probe,
+)
 from tokenscope.ingestion.csv_reader import validate_and_normalize_request
 from tokenscope.ingestion.normalizer import (
     NORMALIZER_RULE_VERSION,
@@ -122,7 +129,37 @@ def test_high_model_mismatch_early_warning_in_user_and_ma(
     assert warn["probe_rows"] == 1000
     assert warn["mismatch_count"] == 1000
     assert warn["observed_models"]["Wrong-Service-Alias-200K"] == 1000
+    assert warn["unmatched_observed_models"] == ["Wrong-Service-Alias-200K"]
+    assert warn["remediation_endpoint"] == "PUT /monitoring/models/GLM-5.2/settings"
+    assert "GET /monitoring/models/GLM-5.2/settings" in warn["message"]
+    assert "revision" in warn["message"]
+    assert "model_aliases" in warn["message"]
     assert "Wrong-Service-Alias-200K" in caplog.text
+
+
+def test_quality_conserve_validator_and_probe_unmatched_filtering() -> None:
+    with pytest.raises(ValidationError):
+        Quality(records_read=10, valid_requests=5, skipped_rows=1)
+    with pytest.raises(ValidationError):
+        Quality(records_read=10, valid_requests=5, skipped_rows=5, duplicate_hash_id_rows=6)
+    ok = Quality(records_read=10, valid_requests=8, skipped_rows=2, duplicate_hash_id_rows=1)
+    assert ok.records_read == 10
+
+    q38 = DEFAULT_SETTINGS["Qwen3.8-27B"]
+    warn = check_model_mismatch_probe(
+        100,
+        95,
+        {
+            "Qwen-V3.8-27B-64K": 60,
+            "Qwen-V3.8-27B-128K": 35,
+            "Qwen-V3.8-27B-Core-200K": 5,
+        },
+        q38,
+    )
+    assert warn is not None
+    assert warn["unmatched_observed_models"] == ["Qwen-V3.8-27B-64K", "Qwen-V3.8-27B-128K"]
+    assert warn["remediation_endpoint"] == "PUT /monitoring/models/Qwen3.8-27B/settings"
+    assert "GET" in warn["remediation_hint"] and "PUT" in warn["remediation_hint"]
 
 
 def test_b2b_rejected_ma_rows_never_inline_large_bodies_and_keep_v5_compat(tmp_path: Path) -> None:

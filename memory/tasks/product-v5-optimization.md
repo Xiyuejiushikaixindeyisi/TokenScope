@@ -23,8 +23,12 @@
      - `normalize_leading_zero_json`：`23.97 MB/s` → **`441.05 MB/s`**（**18.40×**，远超 ≥10× & ≥20 MB/s 门禁，输出与原版 100% 字节一致）
      - `validate_and_normalize_request`（含全校验与复杂度）：`15.39 MB/s` → **`289.96 MB/s`**（**18.84×**）
 - **V5.1-C（独立离线流式预处理 CLI：`tokenscope ingest-prepare`）**：
-  - 新增 `src/tokenscope/ingest_prepare/{__init__.py,prepare.py}` 并接入 `src/tokenscope/cli.py`（独立运行，无需 `--input-root`/`--state-root`）；支持 `--mode <user|ma_single|ma_pair>`、`--model`、`--column-map`（严禁静默猜列，缺列立报检测表头）、`--timezone`（严禁静默猜时区）、`--split-window-seconds`、`--empty-completion-policy <zero|drop|keep>`；输出标准 CSV、逐行 `row_lineage.csv`、1 页式 `data_reality_card.json` & `.md`（含原始/产物双 SHA256）。
+  - 新增 `src/tokenscope/ingest_prepare/{__init__.py,prepare.py}` 并接入 `src/tokenscope/cli.py`（独立运行，无需 `--input-root`/`--state-root`）；支持 `--mode <user|ma_single|ma_pair>`、`--model`、`--column-map`（严禁静默猜列，缺列立报检测表头）、`--timezone`（严禁静默猜时区）、`--split-window-seconds`、`--empty-completion-policy <zero|drop|keep>`、可重复 `--extra-alias`（精确相等匹配、严禁通配符模糊匹配，合并写入 `data_reality_card.json`）；输出标准 CSV、逐行 `row_lineage.csv`、1 页式 `data_reality_card.json` & `.md`（含原始/产物双 SHA256、`unmatched_observed_models`、`remediation_endpoint` 及先 `GET` 读取 `revision`/已有 `model_aliases` 合并追加再 `PUT` 的安全指引）。
   - 独立子进程流式实测 109.94 MB CSV：耗时 **2.20 s（50.07 MB/s）**，真实峰值 RSS **139.79 MiB**（`< 512 MiB`）。
+- **2026-12-01 抽检修复与追加增强（响应打包线 `95d583b5`）**：
+  1. 修复 `src/tokenscope/domain.py` 中 `check_model_mismatch_probe` 误插在 `class Quality` 字段与 `@model_validator def conserve` 之间的阻断级缺陷，恢复 `Quality.conserve` 守恒校验，并新增 `ValidationError` 单测断言。
+  2. 为 `check_model_mismatch_probe` 与 `data_reality_card.json/.md` 补齐 `unmatched_observed_models`、`remediation_endpoint`（`PUT /monitoring/models/{model_id}/settings`）及 GET-合并-PUT 防覆盖提示；为 `tokenscope ingest-prepare` 新增可重复 `--extra-alias` 精确匹配参数。
+  3. 回归验证：`pytest`（V5.1-A/C、V5 B0–B4、`ingestion`、`monitoring` 共 262 项）全通过，`ruff` 0 错。
 
 ## 历史：2026-11-30 打包审查 Stage B.3 `#/users` 质量溯源 422 缺陷修复并推送 `origin/main`
 
